@@ -43,6 +43,7 @@ from validation.mast_source_artifact_reader import (
     read_verified_npz_artifact,
 )
 from validation.mast_source_object_manifest import canonical_json_sha256
+from validation.report_output_paths import checked_report_destination
 from validation.verify_mast_real_object_smoke import RealObjectSmokeError, read_pinned_real_object
 
 REAL_OBJECT_ALIGNMENT_SCHEMA = "scpn-control.mast-real-object-alignment.v1.0.0"
@@ -238,8 +239,18 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run one bounded real-object alignment proof and write its report."""
+    """Run one bounded real-object alignment proof and write its report.
+
+    Before any input is read, the JSON destination is checked with
+    ``checked_report_destination`` against the manifest, the artefact root and
+    this module's source. The artefact the manifest selects under the root is
+    not listed and so is not protected. Direct calls propagate the refusal,
+    alignment and I/O errors; the module command maps value, I/O, type, key and
+    runtime errors to a fixed stderr sentence and exit ``2`` without internal
+    exception text.
+    """
     args = _parse_args(argv)
+    checked_report_destination(args.json_out, inputs=[args.manifest, args.artifact_root, Path(__file__)])
     report = verify_real_object_alignment(
         args.manifest,
         manifest_format=cast(ManifestFormat, args.manifest_format),
@@ -260,4 +271,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError):
+        print("Could not verify the MAST real-object alignment.", file=sys.stderr)
+        raise SystemExit(2) from None

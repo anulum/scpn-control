@@ -293,6 +293,13 @@ promotion causes a domain error. Cross-stage set mismatches remain reportable
 blockers, while corrupt or ambiguous input structure fails before a report is
 written.
 
+Before either command reads an input, `--json-out` must not name the campaign
+root, one of its input files (the reconciliation spec, and for the lineage
+builder also the reconciliation report and the transform spec) or the
+command's own source. Run with `python -m`, both commands report such a
+refusal or a domain error as one fixed stderr sentence and exit 2; direct
+`main()` calls raise the error.
+
 After the reconciliation report exists, build the immutable post-hoc lineage
 manifest with:
 

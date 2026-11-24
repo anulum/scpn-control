@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+### MAST disruption commands — outputs cannot replace their inputs
+
+- **Fixed:** eleven MAST disruption commands wrote their reports without
+  checking the destination against their inputs, so for example
+  `--json-out` equal to `--dataset-report` replaced the source report. They
+  are `audit_mast_disruption_feature_sources`,
+  `audit_mast_label_proxy_sensitivity`, `build_fairmast_disruption_manifest`,
+  `design_mast_matched_cohort`, `evaluate_mast_disruption`,
+  `extract_mast_disruption_channels`, `build_mast_dataset_lineage_manifest`,
+  `reconcile_mast_campaign_lineage`, `verify_mast_pilot_replay`,
+  `verify_mast_real_object_smoke` and `verify_mast_real_object_alignment`.
+  Before any input is read, each destination is now checked with
+  `checked_report_destination` against every input file and directory named
+  on the command line, the command's own source and its other destination.
+  The evaluation also protects each `.npz` shot it loads. Files that an input
+  only names inside a directory (dataset artefacts, native objects) are not
+  listed and stay unprotected. The two lineage commands still also require
+  their output outside the campaign root.
+- **Fixed:** run as commands, the eleven reported refusals and input
+  failures as tracebacks. They now print one fixed sentence to stderr and
+  exit 2, as the acquisition, dataset and replay builders of the family
+  already do; direct `main()` calls still raise.
+- **Fixed:** `evaluate_mast_disruption` now puts the checkout on the import
+  path when run as a file, like the rest of the family, and
+  `audit_mast_efm_original_feature_sources` and
+  `convert_mast_efm_neural_equilibrium_reference` no longer add a second copy
+  of the checkout when it is already on the path.
+
 ## [0.24.0] - 2026-11-24
 
 ### Rust lock — `url` 2.5.9 for RUSTSEC-2026-0592

@@ -48,6 +48,7 @@ from validation.reconcile_mast_campaign_lineage import (
     REPLAY_SCHEMA,
     reconcile_campaign,
 )
+from validation.report_output_paths import checked_report_destination
 
 DATASET_LINEAGE_TRANSFORM_SCHEMA = "scpn-control.mast-dataset-transform-spec.v1.0.0"
 DATASET_LINEAGE_MANIFEST_SCHEMA = "scpn-control.mast-dataset-lineage-manifest.v1.0.0"
@@ -664,8 +665,21 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Build and write one immutable lineage manifest outside the campaign."""
+    """Build and write one immutable lineage manifest outside the campaign.
+
+    Before any input is read, the JSON destination is checked with
+    ``checked_report_destination`` against the campaign root, the
+    reconciliation spec, the reconciliation report, the transform spec and this
+    module's source; after the build it must also lie outside the campaign
+    root. Direct calls propagate the refusal, lineage and I/O errors; the
+    module command maps value, I/O, type, key and runtime errors to a fixed
+    stderr sentence and exit ``2`` without internal exception text.
+    """
     args = _parse_args(argv)
+    checked_report_destination(
+        args.json_out,
+        inputs=[args.campaign_root, args.spec, args.reconciliation_report, args.transform_spec, Path(__file__)],
+    )
     manifest = build_dataset_lineage_manifest(
         campaign_root=args.campaign_root,
         spec_path=args.spec,
@@ -684,4 +698,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError):
+        print("Could not build the MAST dataset lineage manifest.", file=sys.stderr)
+        raise SystemExit(2) from None

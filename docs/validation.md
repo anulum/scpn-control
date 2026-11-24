@@ -402,7 +402,10 @@ saddle-angle units and probe alignment, and cross-group timebase alignment are
 not yet bound. The gate does not accept old `shots[].local_path` manifests or
 invent aliases for top-level names. Eleven-channel extraction remains disabled
 until a versioned MAST signal-binding specification supplies those physical
-contracts.
+contracts. Before it reads the manifest, the extractor refuses a `--json-out`
+that names the manifest, the artefact root or its own source. Run as a
+command, it reports a refusal or an input failure as one fixed stderr sentence
+and exit 2.
 
 For regenerated proxy-labelled datasets, run
 `validation.verify_mast_lineage_bound_regeneration` after two fixed-time fresh

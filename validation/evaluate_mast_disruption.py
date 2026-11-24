@@ -30,6 +30,7 @@ import argparse
 import dataclasses
 import hashlib
 import json
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -48,6 +49,14 @@ from scpn_control.core.real_data_manifest import (
     load_real_data_manifest,
     verify_manifest_artifact,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
+# Run as a script, put the checkout on the import path; an import as
+# ``validation.<module>`` leaves the caller's import path unchanged.
+if __package__ in {None, ""} and str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from validation.report_output_paths import checked_report_destination
 
 REPORT_SCHEMA = "scpn-control.mast-disruption-evaluation.v1"
 DEFAULT_WINDOW_SIZE = 128
@@ -295,8 +304,21 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point: evaluate shots and write the JSON + Markdown report."""
+    """Evaluate the shots and write the JSON and Markdown reports.
+
+    Before any shot is read, each destination is checked with
+    ``checked_report_destination``: the JSON path against the shots directory,
+    every ``.npz`` file the evaluation will load from it, the manifest, this
+    module's source and the Markdown path, the Markdown path against the same
+    inputs without the JSON path. Direct calls propagate the refusal, shot and
+    I/O errors; the module command maps value, I/O, type, key and runtime
+    errors to a fixed stderr sentence and exit ``2`` without internal exception
+    text.
+    """
     args = _parse_args(argv)
+    sources = [args.shots_dir, *sorted(args.shots_dir.glob("*.npz")), args.manifest, Path(__file__)]
+    checked_report_destination(args.json_out, inputs=[*sources, args.report_out])
+    checked_report_destination(args.report_out, inputs=sources)
     generated_at = args.generated_at or datetime.now(UTC).isoformat()
     shots = load_shots(args.shots_dir)
     report = build_report(
@@ -317,4 +339,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError):
+        print("Could not evaluate the MAST disruption shots.", file=sys.stderr)
+        raise SystemExit(2) from None

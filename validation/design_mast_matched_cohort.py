@@ -40,6 +40,7 @@ if __package__ in {None, ""} and str(ROOT) not in sys.path:
 
 from validation.audit_mast_label_proxy_sensitivity import AUDIT_SCHEMA
 from validation.mast_source_object_manifest import canonical_json_sha256
+from validation.report_output_paths import checked_report_destination
 
 COHORT_DESIGN_SCHEMA = "scpn-control.mast-matched-cohort-design.v1.0.0"
 COHORT_DESIGN_REPORT_SCHEMA = "scpn-control.mast-matched-cohort-design-report.v1.0.0"
@@ -629,8 +630,17 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the matched-cohort design and write its deterministic report."""
+    """Run the matched-cohort design and write its deterministic report.
+
+    Before any input is read, the JSON destination is checked with
+    ``checked_report_destination`` against the design specification, the
+    proxy-sensitivity report and this module's source. Direct calls propagate
+    the refusal, design and I/O errors; the module command maps value, I/O,
+    type, key and runtime errors to a fixed stderr sentence and exit ``2``
+    without internal exception text.
+    """
     args = _parse_args(argv)
+    checked_report_destination(args.json_out, inputs=[args.design_spec, args.proxy_sensitivity, Path(__file__)])
     report = design_matched_cohort(
         design_spec_path=args.design_spec,
         proxy_sensitivity_path=args.proxy_sensitivity,
@@ -648,4 +658,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError):
+        print("Could not write the MAST matched-cohort design.", file=sys.stderr)
+        raise SystemExit(2) from None

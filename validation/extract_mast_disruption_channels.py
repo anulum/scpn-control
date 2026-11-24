@@ -41,6 +41,7 @@ from validation.mast_source_artifact_reader import (
     read_verified_npz_artifact,
 )
 from validation.mast_source_object_manifest import canonical_json_sha256
+from validation.report_output_paths import checked_report_destination
 
 BINDING_READINESS_SCHEMA = "scpn-control.mast-disruption-binding-readiness.v1"
 
@@ -246,8 +247,18 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Verify acquired artefacts and write the fail-closed readiness report."""
+    """Verify acquired artefacts and write the fail-closed readiness report.
+
+    Before any input is read, the JSON destination is checked with
+    ``checked_report_destination`` against the source-object manifest, the
+    artefact root and this module's source. The artefacts the manifest declares
+    under the root are not listed and so are not protected. Direct calls
+    propagate the refusal, manifest and I/O errors; the module command maps
+    value, I/O, type, key and runtime errors to a fixed stderr sentence and
+    exit ``2`` without internal exception text.
+    """
     args = _parse_args(argv)
+    checked_report_destination(args.json_out, inputs=[args.manifest, args.artifact_root, Path(__file__)])
     report = inspect_manifest_binding_readiness(args.manifest, artifact_root=args.artifact_root)
     args.json_out.parent.mkdir(parents=True, exist_ok=True)
     args.json_out.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
@@ -260,4 +271,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError):
+        print("Could not write the MAST disruption binding-readiness report.", file=sys.stderr)
+        raise SystemExit(2) from None

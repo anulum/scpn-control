@@ -46,6 +46,7 @@ from validation.mast_source_object_manifest import (
     canonical_json_sha256,
 )
 from validation.migrate_mast_source_object_manifest import migrate_material_manifest_v1
+from validation.report_output_paths import checked_report_destination
 
 RECONCILIATION_SPEC_SCHEMA = "scpn-control.mast-campaign-reconciliation-spec.v1.0.0"
 RECONCILIATION_REPORT_SCHEMA = "scpn-control.mast-campaign-lineage-reconciliation.v1.0.0"
@@ -634,8 +635,18 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run reconciliation and write one deterministic JSON report."""
+    """Run reconciliation and write one deterministic JSON report.
+
+    Before any input is read, the JSON destination is checked with
+    ``checked_report_destination`` against the campaign root, the
+    reconciliation spec and this module's source; after reconciliation it must
+    also lie outside the campaign root. Direct calls propagate the refusal,
+    reconciliation and I/O errors; the module command maps value, I/O, type,
+    key and runtime errors to a fixed stderr sentence and exit ``2`` without
+    internal exception text.
+    """
     args = _parse_args(argv)
+    checked_report_destination(args.json_out, inputs=[args.campaign_root, args.spec, Path(__file__)])
     report = reconcile_campaign(
         campaign_root=args.campaign_root,
         spec_path=args.spec,
@@ -655,4 +666,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError):
+        print("Could not reconcile the MAST campaign lineage.", file=sys.stderr)
+        raise SystemExit(2) from None

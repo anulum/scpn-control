@@ -45,6 +45,7 @@ from validation.mast_source_artifact_reader import (
 )
 from validation.mast_source_object_manifest import SourceObjectManifestError, canonical_json_sha256
 from validation.migrate_mast_source_object_manifest import migrate_material_manifest_v1
+from validation.report_output_paths import checked_report_destination
 
 REAL_OBJECT_SMOKE_SCHEMA = "scpn-control.mast-real-object-smoke.v1"
 
@@ -250,8 +251,18 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the pinned external-object smoke and write its bounded report."""
+    """Run the pinned external-object smoke and write its bounded report.
+
+    Before any input is read, the JSON destination is checked with
+    ``checked_report_destination`` against the manifest, the artefact root and
+    this module's source. The artefact the manifest selects under the root is
+    not listed and so is not protected. Direct calls propagate the refusal,
+    smoke and I/O errors; the module command maps value, I/O, type, key and
+    runtime errors to a fixed stderr sentence and exit ``2`` without internal
+    exception text.
+    """
     args = _parse_args(argv)
+    checked_report_destination(args.json_out, inputs=[args.manifest, args.artifact_root, Path(__file__)])
     report = verify_real_object_smoke(
         args.manifest,
         artifact_root=args.artifact_root,
@@ -269,4 +280,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError):
+        print("Could not verify the MAST real-object smoke.", file=sys.stderr)
+        raise SystemExit(2) from None

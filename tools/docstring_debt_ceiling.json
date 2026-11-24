@@ -1,15 +1,15 @@
 {
-  "total": 5319,
+  "total": 5298,
   "scope": [
     "tests",
     "tools",
     "validation"
   ],
   "by_code": {
-    "D100": 99,
+    "D100": 98,
     "D101": 510,
     "D102": 1895,
-    "D103": 2750,
+    "D103": 2730,
     "D200": 6,
     "D205": 47,
     "D400": 3,
@@ -89,9 +89,6 @@
       "D102": 1
     },
     "tests/test_boundary_variant_dispatch.py": {
-      "D103": 7
-    },
-    "tests/test_build_fairmast_disruption_manifest.py": {
       "D103": 7
     },
     "tests/test_burn_control_validation.py": {
@@ -392,9 +389,6 @@
     },
     "tests/test_equilibrium_shape.py": {
       "D103": 18
-    },
-    "tests/test_evaluate_mast_disruption.py": {
-      "D103": 11
     },
     "tests/test_external_profile_mode.py": {
       "D100": 1,
@@ -699,10 +693,6 @@
     },
     "tests/test_marfe_onset_validation.py": {
       "D103": 21
-    },
-    "tests/test_mast_efm_neural_equilibrium_campaign.py": {
-      "D100": 1,
-      "D103": 2
     },
     "tests/test_mdsplus_acquisition.py": {
       "D100": 1,
@@ -1195,7 +1185,6 @@
     "tests/test_blob_transport.py": "fc8f0b6a2acad201d72953dceed083a06cf1af27db4abf8e4e722c808716641f",
     "tests/test_boris_pyo3_bridge.py": "58302fe1dd9ff41f580447351eae0f112b31b839afa58501993c9dfd279ec1f3",
     "tests/test_boundary_variant_dispatch.py": "76ed2071b89fac85f3aba05ef71d0fead736aba0d6ce8bd0c41b86a1139c4c80",
-    "tests/test_build_fairmast_disruption_manifest.py": "d67553c44c0a5be38c271e98e39a1189236d661402f4363f8218ab500d0fb5ee",
     "tests/test_burn_control_validation.py": "504d5713e1246da4dcfed3cb95273f832a6368526a8c7f917fa5207cbccfcfa3",
     "tests/test_burn_controller.py": "393e494d64211e819647cbead42d8b1ccf4ad719ef7282b965026603cd463ff7",
     "tests/test_capacitor_bank_compatibility.py": "c419dcc638383442c8dc20162f3c316bbfa6a30aa8109b63698d0c97ffaeb4ba",
@@ -1277,7 +1266,6 @@
     "tests/test_eqdsk.py": "d375f880d373f80c5c4192243c9fb2ef0cd3e7fde28e0fe34a2fd3e5046cd687",
     "tests/test_eqdsk_psi_to_norm.py": "52d5cdc6d7e2c4667f0e430e5bca6de875900959b0b87aa1545a7d3d0adbff02",
     "tests/test_equilibrium_shape.py": "4af6ac9c995277728d212601e4800b2b69d38a720495045b0adfd1ca5e46e0e9",
-    "tests/test_evaluate_mast_disruption.py": "e49722313980d36e7e5bedefcbe4703da584bacfc863ee37d1287132ceb64e7d",
     "tests/test_external_profile_mode.py": "1a64a17ede55f5700892ab2aa89d5e4664549ec32846ff3b4efd4ebe0db581f1",
     "tests/test_fault_tolerant_control.py": "263820ffa5d1a761da851da277697e9a1098566d0f261a76fa78a0a061bf0540",
     "tests/test_federated_disruption.py": "23c68dcbff5f76bb46eff632dc3eaed39d58d9217e22ef121a4a75d37530989c",
@@ -1354,7 +1342,6 @@
     "tests/test_lyapunov_guard.py": "33bef7b96756e8781639e43cbd803c4085edc9ff81072ed03ad4d29f70265c14",
     "tests/test_marfe.py": "797df4193f9f3f2146c4433d9b9f21866dbfd9a9b144ef0f83ae7ec22903c6fa",
     "tests/test_marfe_onset_validation.py": "2bf6012470eaaef46f72d1e58295205a4a36fb2b76ebcf2ad56afdcb1769614d",
-    "tests/test_mast_efm_neural_equilibrium_campaign.py": "dbd5808cc4846a7c32ab3171a3711b2fbdea3f748cf52c99765eafddb72be443",
     "tests/test_mdsplus_acquisition.py": "f313b85de2f16de5c18e27b5b340f568f579750b5a72b81beac3ab6cc8d93d23",
     "tests/test_mesh_convergence.py": "c41ad21c190a0f8026429c3ab2013013862af6febd279abcd1c260c4f6231932",
     "tests/test_mhd_stability_validation.py": "c3f3cfd4efe6078ed63154539e94a970de0ddf68cee95a38155322a0231219e5",

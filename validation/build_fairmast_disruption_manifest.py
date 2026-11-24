@@ -39,6 +39,7 @@ if __package__ in {None, ""} and str(ROOT) not in sys.path:
 
 from validation.audit_mast_disruption_feature_sources import LABEL_ALGORITHM
 from validation.fair_mast_source_policy import fair_mast_provenance
+from validation.report_output_paths import checked_report_destination
 
 CAMPAIGN_SCHEMA = "scpn-control.mast-disruption-acquisition-campaign.v1"
 S3_BUCKET = "s3://mast"
@@ -192,8 +193,20 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point: select shots and write the acquisition campaign spec."""
+    """Select shots and write the acquisition campaign JSON and Markdown.
+
+    Before the CPF rows are read, each destination is checked with
+    ``checked_report_destination``: the JSON path against the CPF file, this
+    module's source and the Markdown path, the Markdown path against the CPF
+    file and this module's source. Direct calls propagate the refusal, row and
+    I/O errors; the module command maps value, I/O, type, key and runtime
+    errors to a fixed stderr sentence and exit ``2`` without internal exception
+    text.
+    """
     args = _parse_args(argv)
+    sources = [args.cpf_json, Path(__file__)]
+    checked_report_destination(args.json_out, inputs=[*sources, args.report_out])
+    checked_report_destination(args.report_out, inputs=sources)
     cpf_rows = _load_cpf_rows(args.cpf_json)
     report = build_campaign(
         cpf_rows,
@@ -210,4 +223,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError):
+        print("Could not build the FAIR-MAST disruption acquisition campaign.", file=sys.stderr)
+        raise SystemExit(2) from None

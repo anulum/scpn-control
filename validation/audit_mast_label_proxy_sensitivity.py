@@ -37,6 +37,7 @@ if __package__ in {None, ""} and str(ROOT) not in sys.path:
 
 from validation.mast_disruption_shot_label import ProgrammeClass, derive_ip_quench_proxy
 from validation.mast_source_object_manifest import canonical_json_sha256, file_sha256
+from validation.report_output_paths import checked_report_destination
 
 AUDIT_SCHEMA = "scpn-control.mast-label-proxy-sensitivity-audit.v1.0.0"
 PROGRAMME_LABEL_MANIFEST_SCHEMA = "scpn-control.mast-programme-weak-labels.v1.0.0"
@@ -487,8 +488,21 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the verified audit and write its deterministic JSON report."""
+    """Run the verified audit and write its deterministic JSON report.
+
+    Before any input is read, the JSON destination is checked with
+    ``checked_report_destination`` against the dataset report, the dataset
+    directory, the optional programme-label manifest and this module's source.
+    The artefacts the report names inside the dataset directory are not listed
+    and so are not protected. Direct calls propagate the refusal, audit and I/O
+    errors; the module command maps value, I/O, type, key and runtime errors to
+    a fixed stderr sentence and exit ``2`` without internal exception text.
+    """
     args = _parse_args(argv)
+    inputs = [args.dataset_report, args.dataset_dir, Path(__file__)]
+    if args.programme_labels is not None:
+        inputs.append(args.programme_labels)
+    checked_report_destination(args.json_out, inputs=inputs)
     report = audit_label_proxy_sensitivity(
         dataset_report_path=args.dataset_report,
         dataset_dir=args.dataset_dir,
@@ -508,4 +522,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError):
+        print("Could not write the MAST label-proxy sensitivity audit.", file=sys.stderr)
+        raise SystemExit(2) from None

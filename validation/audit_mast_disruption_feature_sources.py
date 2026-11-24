@@ -42,6 +42,7 @@ from validation.mast_disruption_shot_label import (
     SHOT_LABEL_RECORD_SCHEMA,
     ip_quench_proxy_algorithm,
 )
+from validation.report_output_paths import checked_report_destination
 
 REPORT_SCHEMA = "scpn-control.mast-disruption-feature-source-audit.v1"
 
@@ -302,8 +303,19 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """CLI entry point: build and write the feature-source audit report."""
+    """Build the feature-source audit and write its JSON and Markdown reports.
+
+    The audit reads no data file. Before it is built, each destination is
+    checked with ``checked_report_destination``: the JSON path against this
+    module's source and the Markdown path, the Markdown path against this
+    module's source. Direct calls propagate the refusal and I/O errors; the
+    module command maps value, I/O, type, key and runtime errors to a fixed
+    stderr sentence and exit ``2`` without internal exception text.
+    """
     args = _parse_args(argv)
+    sources = [Path(__file__)]
+    checked_report_destination(args.json_out, inputs=[*sources, args.report_out])
+    checked_report_destination(args.report_out, inputs=sources)
     report = build_feature_source_audit(ip_max_floor_ka=args.ip_max_floor_ka)
     args.json_out.parent.mkdir(parents=True, exist_ok=True)
     args.report_out.parent.mkdir(parents=True, exist_ok=True)
@@ -314,4 +326,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError):
+        print("Could not write the MAST disruption feature-source audit.", file=sys.stderr)
+        raise SystemExit(2) from None

@@ -55,6 +55,7 @@ from validation.mast_source_object_manifest import (
     finalise_source_object_manifest,
     validate_source_object_manifest,
 )
+from validation.report_output_paths import checked_report_destination
 from validation.verify_mast_real_object_alignment import verify_real_object_alignment
 
 PILOT_PROVENANCE_SCHEMA = "scpn-fusion-open-disruption-data-provenance.v1"
@@ -557,8 +558,18 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the exact-object pilot replay and write its bounded evidence report."""
+    """Run the exact-object pilot replay and write its bounded evidence report.
+
+    Before any input is read, the JSON destination is checked with
+    ``checked_report_destination`` against the provenance file, the object root
+    and this module's source. The native objects the provenance names under the
+    root are not listed and so are not protected. Direct calls propagate the
+    refusal, replay and I/O errors; the module command maps value, I/O, type,
+    key and runtime errors to a fixed stderr sentence and exit ``2`` without
+    internal exception text.
+    """
     args = _parse_args(argv)
+    checked_report_destination(args.json_out, inputs=[args.provenance, args.object_root, Path(__file__)])
     report = verify_mast_pilot_replay(
         args.provenance,
         object_root=args.object_root,
@@ -577,4 +588,8 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    try:
+        raise SystemExit(main())
+    except (ValueError, OSError, TypeError, KeyError, RuntimeError):
+        print("Could not verify the MAST pilot replay.", file=sys.stderr)
+        raise SystemExit(2) from None
