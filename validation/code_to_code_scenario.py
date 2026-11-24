@@ -132,52 +132,52 @@ def initial_profiles(scenario: dict[str, Any], rho: NDArray[np.float64]) -> dict
 
 
 def _torax_config_dict(scenario: dict[str, Any]) -> dict[str, Any]:
-    """Map declared high-level inputs to the existing TORAX configuration schema.
+    """Map declared high-level inputs to the TORAX 2.0 configuration schema.
 
     Temperatures are keV, densities m^-3, current A and heat power W.
-    The fixed dt now equals the local declared dt. Profile edges use the same
-    policy as initial_profiles. Circular geometry, Ne/Zeff1.6, constant
-    transport and TORAX source/current evolution still differ from CONTROL.
-    API compatibility and a successful provider run must be verified against
-    the installed TORAX; constructing this mapping establishes neither.
+    The fixed time step equals the local declared dt and ends at t_final.
+    Profile edges use the same policy as initial_profiles; the initial poloidal
+    flux follows the current formula (``psi_source='j'``). Circular geometry,
+    Ne/Zeff1.6, prescribed constant transport (TORAX defaults) and TORAX
+    source/current evolution still differ from CONTROL. The current-diffusion
+    time is reduced fifty-fold on the poloidal-flux transient only; unlike the
+    1.x ``resistivity_multiplier``, TORAX 2.0 leaves conductivity, loop voltage
+    and Ohmic heating physical. Constructing this mapping establishes neither
+    API compatibility nor a provider run; both are checked against TORAX 2.0.0.
     Unit reference: https://torax.readthedocs.io/en/stable/configuration.html.
     """
     scenario = validate_scenario(scenario)
     ion_edge_temp = max(0.1, min(float(scenario["T_i0"]) * 0.05, 1.0))
     edge_temp = max(0.1, min(float(scenario["T_e0"]) * 0.05, 1.0))
     edge_density = float(scenario["n_e0"]) * 1.0e18
-    fixed_dt = float(scenario["dt"])
     return {
         "plasma_composition": {
             "main_ion": {"D": 0.5, "T": 0.5},
-            "impurity": "Ne",
+            "impurity": {"impurity_mode": "fractions", "species": "Ne"},
             "Z_eff": 1.6,
         },
         "profile_conditions": {
-            "Ip": float(scenario["I_p"]),
+            "I_p": float(scenario["I_p"]),
             "T_i": {0.0: {0.0: float(scenario["T_i0"]), 1.0: ion_edge_temp}},
             "T_i_right_bc": ion_edge_temp,
             "T_e": {0.0: {0.0: float(scenario["T_e0"]), 1.0: edge_temp}},
             "T_e_right_bc": edge_temp,
             "n_e": {0.0: {0.0: float(scenario["n_e0"]) * 1.0e19, 1.0: edge_density}},
             "n_e_right_bc": edge_density,
-            "nbar": float(scenario["n_e0"]) * 0.8e19,
-            "n_e_nbar_is_fGW": False,
-            "normalize_n_e_to_nbar": False,
-            "initial_psi_mode": "j",
+            "n_e_bar": float(scenario["n_e0"]) * 0.8e19,
+            "n_e_bar_is_f_GW": False,
+            "normalize_n_e": False,
+            "psi_source": "j",
         },
         "numerics": {
-            "t_final": float(scenario["t_final"]),
-            "fixed_dt": fixed_dt,
             "evolve_ion_heat": True,
             "evolve_electron_heat": True,
             "evolve_current": True,
             "evolve_density": True,
-            "resistivity_multiplier": 50.0,
-            "max_dt": fixed_dt,
+            "current_diffusion_time_reduction_factor": 50.0,
         },
         "geometry": {
-            "geometry_type": "circular",
+            "model_name": "circular",
             "n_rho": int(scenario["n_rho"]),
             "R_major": float(scenario["R0"]),
             "a_minor": float(scenario["a"]),
@@ -219,12 +219,14 @@ def _torax_config_dict(scenario: dict[str, Any]) -> dict[str, Any]:
         },
         "pedestal": {},
         "transport": {
-            "model_name": "constant",
+            "core_transport_models": {"constant": {"model_name": "prescribed"}},
         },
         "solver": {
             "solver_type": "linear",
         },
         "time_step_calculator": {
             "calculator_type": "fixed",
+            "dt": float(scenario["dt"]),
+            "t_final": float(scenario["t_final"]),
         },
     }

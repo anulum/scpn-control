@@ -9,7 +9,7 @@
 schema = "scpn-control.coverage-exception-policy.v1"
 last_review = "2026-11-18"
 expected_total = 391
-expected_sha256 = "d35bc9c9358e4aaeac72d655b0e158a47bb070e13192bdf95cd9d24ce89b0115"
+expected_sha256 = "de3ef12bbf9f07a81c903d6fd77fe1818d0889a1b6a32c15d11ed87e98d6df49"
 
 [[rules]]
 id = "spo-installation-boundary"
@@ -230,10 +230,10 @@ workflow_evidence = ""
 
 [[rules]]
 id = "torax-external-runtime"
-pattern = "TORAX 1.4 must be installed to run the provider path"
-last_review = "2026-11-23"
-external_dependency = "installed TORAX 1.4 provider and its JAX runtime"
-execution_lane = "manual focused tests with an installed TORAX 1.4 provider"
+pattern = "TORAX 2.0 must be installed to run the provider path"
+last_review = "2026-11-24"
+external_dependency = "installed TORAX 2.0 provider and its JAX runtime"
+execution_lane = "manual focused tests with an installed TORAX 2.0 provider"
 status = "explicit-environment-blocker"
 removal_condition = "Remove when a maintained named CI lane runs these exact provider tests with a recorded TORAX version, or the provider tests are retired."
 workflow_evidence = ""

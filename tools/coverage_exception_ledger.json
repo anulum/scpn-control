@@ -2770,15 +2770,15 @@
     {
       "classification": "torax-external-runtime",
       "condition": "runtime call",
-      "execution_lane": "manual focused tests with an installed TORAX 1.4 provider",
-      "external_dependency": "installed TORAX 1.4 provider and its JAX runtime",
-      "id": "covexc-699593e59dc14be2",
+      "execution_lane": "manual focused tests with an installed TORAX 2.0 provider",
+      "external_dependency": "installed TORAX 2.0 provider and its JAX runtime",
+      "id": "covexc-dba106a5fd05537e",
       "kind": "pytest-runtime-skip",
-      "last_review": "2026-11-23",
-      "line": 40,
+      "last_review": "2026-11-24",
+      "line": 41,
       "owner": "tests/code_to_code_torax_provider",
       "path": "tests/test_code_to_code_torax_provider.py",
-      "reason": "TORAX 1.4 must be installed to run the provider path",
+      "reason": "TORAX 2.0 must be installed to run the provider path",
       "removal_condition": "Remove when a maintained named CI lane runs these exact provider tests with a recorded TORAX version, or the provider tests are retired.",
       "status": "explicit-environment-blocker"
     },
@@ -5874,7 +5874,7 @@
     }
   ],
   "entry_count": 391,
-  "entry_sha256": "d35bc9c9358e4aaeac72d655b0e158a47bb070e13192bdf95cd9d24ce89b0115",
+  "entry_sha256": "de3ef12bbf9f07a81c903d6fd77fe1818d0889a1b6a32c15d11ed87e98d6df49",
   "generated_from": [
     "src/scpn_control/**/*.py",
     "tests/**/*.py",

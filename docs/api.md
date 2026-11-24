@@ -5735,10 +5735,14 @@ The actual local config uses a unique caller-cwd directory and is cleaned up.
 Standalone TORAX configuration export uses exclusive file creation and refuses
 an existing destination. The legacy optional runtime path remains dependent
 on the actual installed provider API; missing TORAX returns an explicit block.
-The configuration builds and runs with TORAX 1.4.3; TORAX 1.0.3 rejects
-`profile_conditions.initial_psi_mode` and TORAX 2.0.0 rejects the
-configuration schema. Even a completed run keeps physical admission blocked
-by the unmatched transport closures, current/geometry and source channels.
+The configuration builds and runs with TORAX 2.0.0 (with JAX 0.11.2 on CPUs
+without AVX2, since jaxlib 0.12 needs AVX2); TORAX 1.x uses the earlier
+configuration schema and is not supported. A run that TORAX stops with an
+error state (for example `DID_NOT_REACH_T_FINAL`) raises instead of reporting
+partial profiles. The fifty-fold current-diffusion reduction now acts on the
+poloidal-flux transient only; TORAX 1.x's `resistivity_multiplier` also scaled
+Ohmic heating. Even a completed run keeps physical admission blocked by the
+unmatched transport closures, current/geometry and source channels.
 
 ### Synthetic disturbance rejection API
 

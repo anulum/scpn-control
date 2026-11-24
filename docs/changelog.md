@@ -30,6 +30,31 @@
   `convert_mast_efm_neural_equilibrium_reference` no longer add a second copy
   of the checkout when it is already on the path.
 
+### Code-to-code TORAX path — TORAX 2.0.0
+
+- **Changed:** the optional `--with-torax` path of
+  `validation/code_to_code_benchmark.py` now targets TORAX 2.0.0, the newest
+  release; TORAX 1.x is no longer supported. The configuration uses the 2.0
+  schema with the same declared inputs: `I_p`, `n_e_bar`, `normalize_n_e`,
+  `n_e_bar_is_f_GW` and `psi_source="j"` in `profile_conditions`; the Ne
+  impurity as a `fractions` object; `model_name="circular"` geometry; the
+  constant transport as one `prescribed` core model with the same defaults
+  (chi 1, D_e 1, V_e -0.33); and the fixed time step and end time under
+  `time_step_calculator`. TORAX 2.0.0 runs on CPUs without AVX2 with JAX
+  0.11.2; the install hint says so.
+- **Changed:** the fifty-fold current-diffusion reduction is now
+  `current_diffusion_time_reduction_factor`, which in TORAX 2.0 acts on the
+  poloidal-flux transient only; the 1.x `resistivity_multiplier` also scaled
+  Ohmic heating. On the ITER baseline the diagnostic comparison moves from
+  Te RMSE 5.48 keV, Ti RMSE 3.32 keV and tau_E 0.824 s (TORAX 1.4.3) to
+  Te RMSE 4.76 keV, Ti RMSE 5.17 keV and tau_E 0.770 s (TORAX 2.0.0). It stays
+  a blocked diagnostic comparison: transport closures, current and geometry,
+  and source channels are not matched.
+- **Fixed:** the adapter now reads TORAX 2.0's state history and refuses a run
+  that TORAX stops with an error state (for example `DID_NOT_REACH_T_FINAL`)
+  instead of reporting partial profiles; before, a stopped run was never
+  checked.
+
 ## [0.24.0] - 2026-11-24
 
 ### Rust lock — `url` 2.5.9 for RUSTSEC-2026-0592

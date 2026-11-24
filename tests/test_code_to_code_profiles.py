@@ -337,8 +337,11 @@ def test_exported_provider_controls_match_actual_local_initialization(tmp_path: 
     config_module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(config_module)
     config = config_module.CONFIG
-    assert config["numerics"]["fixed_dt"] == local["dt"]
-    assert config["numerics"]["t_final"] == local["t_final"]
+    assert config["time_step_calculator"] == {
+        "calculator_type": "fixed",
+        "dt": local["dt"],
+        "t_final": local["t_final"],
+    }
     assert config["geometry"]["n_rho"] == len(local["rho"])
     for name, channel in (("T_e", "Te"), ("T_i", "Ti")):
         assert config["profile_conditions"][name][0.0][0.0] == local[channel + "_initial"][0]

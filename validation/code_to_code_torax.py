@@ -10,9 +10,9 @@
 
 Provider configuration/output compatibility depends on the installed TORAX.
 This optional adapter is not exercised by a fake backend when TORAX is absent.
-Its configuration builds and its simulation runs with TORAX 1.4.3 (with JAX
-0.11.2). TORAX 1.0.3 rejects ``profile_conditions.initial_psi_mode``, and
-TORAX 2.0.0 rejects the configuration schema, so neither is supported.
+Its configuration builds and its simulation runs with TORAX 2.0.0 (with JAX
+0.11.2; jaxlib 0.12 needs AVX2). TORAX 1.x uses an earlier configuration schema
+and simulation return value, so it is not supported.
 """
 
 from __future__ import annotations
@@ -64,7 +64,7 @@ _write_torax_config = write_torax_config
 
 
 def _extract_torax_result(data_tree: Any, scenario: dict[str, Any], wall_time: float) -> dict[str, Any]:
-    """Read the final time slice from the legacy TORAX DataTree shape.
+    """Read the final time slice from the TORAX 2.0 output tree.
 
     profiles.dataset must provide rho_norm coordinates and time-indexed
     T_e/T_i [keV] and n_e [m^-3]. scalars.dataset may provide W_thermal_total
@@ -105,8 +105,11 @@ def _run_torax(scenario: dict[str, Any]) -> dict[str, Any] | None:
     """Invoke the installed provider with the configured diagnostic scenario.
 
     ImportError prints the unavailable-provider notice and returns None.
-    Otherwise exclusively create TORAX_TMP_CONFIG, call the existing
-    build_torax_config_from_file/run_simulation API and extract its last state.
+    Otherwise exclusively create TORAX_TMP_CONFIG, build it with
+    build_torax_config_from_file, run run_simulation and extract the last
+    state of its output tree. A simulation that stops with a TORAX error state
+    (NaN, minimum time step, collapse, t_final not reached) raises
+    RuntimeError naming that state instead of reporting partial profiles.
     A pre-existing config is refused without removal. After successful creation,
     cleanup runs even if provider build/run/extraction fails; errors propagate.
     This legacy fixed filename is sequential, without a concurrent writer
@@ -117,15 +120,17 @@ def _run_torax(scenario: dict[str, Any]) -> dict[str, Any] | None:
         import torax
     except ImportError:
         print("TORAX not installed — skipping TORAX comparison.")
-        print("Install with: pip install 'torax==1.4.3' (TORAX 2.0 changed the configuration schema)")
+        print("Install with: pip install 'torax==2.0.0' (on CPUs without AVX2 also 'jax==0.11.2' 'jaxlib==0.11.2')")
         return None
 
     _write_torax_config(TORAX_TMP_CONFIG, scenario)
     try:
         cfg = torax.build_torax_config_from_file(TORAX_TMP_CONFIG.resolve())
         t0 = time.perf_counter()
-        data_tree, _ = torax.run_simulation(cfg, progress_bar=False)
+        history = torax.run_simulation(cfg, progress_bar=False)
         wall_time = time.perf_counter() - t0
-        return _extract_torax_result(data_tree, scenario, wall_time)
+        if history.sim_error.name != "NO_ERROR":
+            raise RuntimeError(f"TORAX simulation stopped with {history.sim_error.name}")
+        return _extract_torax_result(history.simulation_output_to_xr(), scenario, wall_time)
     finally:
         TORAX_TMP_CONFIG.unlink(missing_ok=True)

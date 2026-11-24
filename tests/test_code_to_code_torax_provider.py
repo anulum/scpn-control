@@ -5,20 +5,21 @@
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Code-to-code TORAX path against an installed provider.
-"""The optional TORAX path of the code-to-code command against an installed TORAX 1.4.
+"""The optional TORAX path of the code-to-code command against an installed TORAX 2.0.
 
 These tests run the actual provider: TORAX builds the written configuration,
-runs the simulation and returns its output tree. Without TORAX they skip; the
-absent-provider path is observed by ``tests/test_code_to_code_commands.py``.
-The temporary configuration path is relative to the working directory, so
-every test runs in its own directory. TORAX 1.4 imports jaxopt, which warns
-on import that it is no longer maintained; the repository turns every
-DeprecationWarning into an error, so that one third-party warning is ignored
-here and nowhere else.
+runs the simulation and returns its state history, whose output tree the
+adapter reads. Without TORAX they skip; the absent-provider path is observed by
+``tests/test_code_to_code_commands.py``. The temporary configuration path is
+relative to the working directory, so every test runs in its own directory.
+TORAX imports jaxopt, which warns on import that it is no longer maintained;
+the repository turns every DeprecationWarning into an error, so that one
+third-party warning is ignored here and nowhere else.
 """
 
 from __future__ import annotations
 
+import functools
 import importlib.util
 import json
 import math
@@ -37,7 +38,7 @@ pytestmark = pytest.mark.filterwarnings("ignore:JAXopt is no longer maintained:D
 def torax_installed() -> None:
     """Skip unless an installed TORAX can be imported."""
     if importlib.util.find_spec("torax") is None:
-        pytest.skip("TORAX 1.4 must be installed to run the provider path")
+        pytest.skip("TORAX 2.0 must be installed to run the provider path")
 
 
 def test_real_torax_run_returns_its_final_profiles(
@@ -67,6 +68,19 @@ def test_existing_temporary_config_is_refused_and_kept(
     with pytest.raises(FileExistsError):
         torax_adapter._run_torax(ITER_SCENARIO)
     assert existing.read_text(encoding="utf-8") == "CONFIG = {}\n"
+
+
+def test_a_simulation_stopped_by_torax_is_refused_and_cleans_up(
+    torax_installed: None, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A run TORAX itself stops before t_final raises with its error state; no partial profiles, no config left."""
+    import torax
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(torax, "run_simulation", functools.partial(torax.run_simulation, max_steps=3))
+    with pytest.raises(RuntimeError, match="^TORAX simulation stopped with DID_NOT_REACH_T_FINAL$"):
+        torax_adapter._run_torax(ITER_SCENARIO)
+    assert not (tmp_path / torax_adapter.TORAX_TMP_CONFIG).exists()
 
 
 def test_command_with_torax_reports_a_blocked_diagnostic_comparison(

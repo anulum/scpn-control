@@ -88,10 +88,22 @@ class _FakeDataTree:
 
 
 def test_torax_config_maps_scenario_fields() -> None:
-    """Torax config maps scenario fields."""
+    """The TORAX 2.0 configuration carries the scenario fields under their 2.0 names."""
     cfg = c2c._torax_config_dict(c2c.ITER_SCENARIO)
 
-    assert cfg["profile_conditions"]["Ip"] == c2c.ITER_SCENARIO["I_p"]
+    assert cfg["profile_conditions"]["I_p"] == c2c.ITER_SCENARIO["I_p"]
+    assert cfg["profile_conditions"]["psi_source"] == "j"
+    assert cfg["profile_conditions"]["n_e_bar"] == c2c.ITER_SCENARIO["n_e0"] * 0.8e19
+    assert cfg["profile_conditions"]["normalize_n_e"] is False and cfg["profile_conditions"]["n_e_bar_is_f_GW"] is False
+    assert cfg["plasma_composition"]["impurity"] == {"impurity_mode": "fractions", "species": "Ne"}
+    assert cfg["numerics"]["current_diffusion_time_reduction_factor"] == 50.0
+    assert cfg["geometry"]["model_name"] == "circular"
+    assert cfg["transport"] == {"core_transport_models": {"constant": {"model_name": "prescribed"}}}
+    assert cfg["time_step_calculator"] == {
+        "calculator_type": "fixed",
+        "dt": c2c.ITER_SCENARIO["dt"],
+        "t_final": c2c.ITER_SCENARIO["t_final"],
+    }
     assert cfg["geometry"]["R_major"] == c2c.ITER_SCENARIO["R0"]
     assert cfg["geometry"]["a_minor"] == c2c.ITER_SCENARIO["a"]
     assert cfg["geometry"]["B_0"] == c2c.ITER_SCENARIO["B0"]
