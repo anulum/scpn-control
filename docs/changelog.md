@@ -84,6 +84,12 @@
   SHA-256 `RUSTUP_INIT_SHA256`, and the check before the install. No workflow
   builds this image.
 
+### README — published releases in the project table
+
+- **Documentation:** the README's project table named SPO 1.4.3 and this
+  package 0.23.0 as the published releases. It now names SPO 1.5.0 and
+  scpn-control 0.24.0, and that this release requires SPO `>=1.4.3,<1.5`.
+
 ## [0.24.0] - 2026-11-24
 
 ### Rust lock — `url` 2.5.9 for RUSTSEC-2026-0592
