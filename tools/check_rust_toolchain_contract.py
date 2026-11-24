@@ -8,12 +8,14 @@
 # SCPN Control — Reproducible Rust toolchain contract gate
 """Check exact local Rust pins and real YAML action-input declarations.
 
-This read-only repository policy checks one fixed TOML table and seven fixed
-workflow files. Workflow actions count only inside jobs' step sequences and
-their toolchain/components values come only from each action's own ``with``
-mapping. YAML nodes are composed without constructing tags. The policy validates
+This read-only repository policy checks one fixed TOML table, seven fixed
+workflow files and the container build's rustup step in the Dockerfile.
+Workflow actions count only inside jobs' step sequences and their
+toolchain/components values come only from each action's own ``with`` mapping.
+YAML nodes are composed without constructing tags. The policy validates
 declarations, not Rust installation, hosted execution, action authenticity,
-conditional reachability, compiler behaviour, or scientific/native admission.
+installer digest authenticity, conditional reachability, compiler behaviour, or
+scientific/native admission.
 """
 
 from __future__ import annotations
@@ -40,6 +42,11 @@ EXPECTED_WORKFLOWS: Final = {
     ".github/workflows/fuzz-nightly.yml": (NIGHTLY_TOOLCHAIN, 2, None),
 }
 _FULL_SHA_RE: Final = re.compile(r"[0-9a-f]{40}")
+DOCKERFILE: Final = "Dockerfile"
+_DOCKER_ARG_RE: Final = re.compile(r"^ARG (RUST_TOOLCHAIN|RUSTUP_INIT_SHA256)=(\S*)$", re.MULTILINE)
+_SHA256_RE: Final = re.compile(r"[0-9a-f]{64}")
+DOCKER_VERIFY_STEP: Final = 'echo "${RUSTUP_INIT_SHA256}  /tmp/rustup-init" | sha256sum -c -'
+DOCKER_INSTALL_STEP: Final = '/tmp/rustup-init -y --profile minimal --default-toolchain "${RUST_TOOLCHAIN}"'
 
 
 class _WorkflowContractError(ValueError):
@@ -162,6 +169,59 @@ def _toolchain_steps(path: Path) -> list[tuple[str, str | None, str | None]]:
     return steps
 
 
+def _dockerfile_findings(path: Path) -> list[str]:
+    """Return findings for the container build's rustup declarations.
+
+    Parameters
+    ----------
+    path : pathlib.Path
+        The repository's Dockerfile.
+
+    Returns
+    -------
+    list[str]
+        Empty when the file declares exactly one ``ARG RUST_TOOLCHAIN`` equal to
+        the stable channel, exactly one ``ARG RUSTUP_INIT_SHA256`` holding a
+        lowercase SHA-256, and exactly one installer check that precedes
+        exactly one install of that toolchain. An unreadable file is one finding.
+
+    Raises
+    ------
+    UnicodeError
+        The file is present but not UTF-8.
+
+    Notes
+    -----
+    Text is matched literally, line continuations included; the digest's
+    agreement with the published installer digest is not checked here.
+    """
+    try:
+        text = path.read_text(encoding="utf-8")
+    except OSError as exc:
+        return [f"cannot read {DOCKERFILE}: {exc}"]
+    declared: dict[str, list[str]] = {"RUST_TOOLCHAIN": [], "RUSTUP_INIT_SHA256": []}
+    for name, value in _DOCKER_ARG_RE.findall(text):
+        declared[name].append(value)
+    findings: list[str] = []
+    if declared["RUST_TOOLCHAIN"] != [STABLE_TOOLCHAIN]:
+        findings.append(
+            f"{DOCKERFILE}: expected one ARG RUST_TOOLCHAIN={STABLE_TOOLCHAIN}, got {declared['RUST_TOOLCHAIN'] or 'none'}"
+        )
+    digests = declared["RUSTUP_INIT_SHA256"]
+    if len(digests) != 1 or _SHA256_RE.fullmatch(digests[0]) is None:
+        findings.append(
+            f"{DOCKERFILE}: expected one ARG RUSTUP_INIT_SHA256 with a lowercase SHA-256, got {digests or 'none'}"
+        )
+    steps = {"verify": DOCKER_VERIFY_STEP, "install": DOCKER_INSTALL_STEP}
+    counts = {name: text.count(step) for name, step in steps.items()}
+    for name, step in steps.items():
+        if counts[name] != 1:
+            findings.append(f"{DOCKERFILE}: expected one rustup {name} step `{step}`, found {counts[name]}")
+    if counts == {"verify": 1, "install": 1} and text.index(DOCKER_INSTALL_STEP) < text.index(DOCKER_VERIFY_STEP):
+        findings.append(f"{DOCKERFILE}: the rustup installer runs before its digest is checked")
+    return findings
+
+
 def check_rust_toolchain_contract(root: Path = ROOT) -> list[str]:
     """Compare one repository's Rust declarations with the fixed local policy.
 
@@ -174,12 +234,15 @@ def check_rust_toolchain_contract(root: Path = ROOT) -> list[str]:
     Returns
     -------
     list[str]
-        Fresh findings in local-table then declared-workflow/step order. The
-        stable channel is 1.98.0, ordered local components are clippy/rustfmt,
-        profile is minimal, and no other TOML table/key is allowed. Seven fixed
-        workflows require exact counts, literal channels/component strings and
-        40 lowercase hexadecimal action refs. SHA syntax is not authentication.
-        Missing/unreadable inputs and TOML/YAML/structure errors are findings.
+        Fresh findings in local-table, declared-workflow/step, then Dockerfile
+        order. The stable channel is 1.98.0, ordered local components are
+        clippy/rustfmt, profile is minimal, and no other TOML table/key is
+        allowed. Seven fixed workflows require exact counts, literal
+        channels/component strings and 40 lowercase hexadecimal action refs.
+        The Dockerfile must install the stable channel with a rustup installer
+        it checks against a declared SHA-256 first. SHA syntax is not
+        authentication. Missing/unreadable inputs and TOML/YAML/structure
+        errors are findings.
 
     Raises
     ------
@@ -236,6 +299,7 @@ def check_rust_toolchain_contract(root: Path = ROOT) -> list[str]:
                     f"{relative_path}: expected components {expected_components or 'none'}, "
                     f"got {actual_components or 'none'}"
                 )
+    errors.extend(_dockerfile_findings(root / DOCKERFILE))
     return errors
 
 

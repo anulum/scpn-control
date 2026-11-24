@@ -71,6 +71,19 @@
   report already does. The differentiable-scenario validator still admits the
   recorded command. The API registry counts the new function.
 
+### Container build — digest-checked rustup and the pinned toolchain
+
+- **Security:** the Dockerfile downloaded the rustup 1.28.1 installer from its
+  versioned archive path without checking it, and installed the floating
+  `stable` channel. It now checks the installer with `sha256sum -c` against
+  its published digest (`a3339fb0...3e7f`, read from the archive's
+  `rustup-init.sha256` and recomputed from the downloaded file) before running
+  it, and installs `1.98.0`, the channel `rust-toolchain.toml` pins, with the
+  minimal profile. `tools/check_rust_toolchain_contract.py` now also holds the
+  Dockerfile: one `RUST_TOOLCHAIN` equal to the stable pin, one lowercase
+  SHA-256 `RUSTUP_INIT_SHA256`, and the check before the install. No workflow
+  builds this image.
+
 ## [0.24.0] - 2026-11-24
 
 ### Rust lock — `url` 2.5.9 for RUSTSEC-2026-0592

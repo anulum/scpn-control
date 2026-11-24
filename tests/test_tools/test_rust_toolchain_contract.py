@@ -14,12 +14,16 @@ import os
 import shutil
 import subprocess
 import sys
+from collections.abc import Callable
 from pathlib import Path
 
 import pytest
 from pytest import CaptureFixture
 
 from tools.check_rust_toolchain_contract import (
+    DOCKER_INSTALL_STEP,
+    DOCKER_VERIFY_STEP,
+    DOCKERFILE,
     EXPECTED_WORKFLOWS,
     NIGHTLY_TOOLCHAIN,
     ROOT,
@@ -30,16 +34,27 @@ from tools.check_rust_toolchain_contract import (
 )
 
 ACTION_SHA = "6" * 40
+INSTALLER_SHA256 = "a" * 64
+DOCKERFILE_TEXT = (
+    "ARG RUSTUP_VERSION=1.28.1\n"
+    f"ARG RUSTUP_INIT_SHA256={INSTALLER_SHA256}\n"
+    f"ARG RUST_TOOLCHAIN={STABLE_TOOLCHAIN}\n"
+    "RUN curl -sSf https://static.rust-lang.org/rustup/archive/1.28.1/rustup-init -o /tmp/rustup-init && \\\n"
+    f"    {DOCKER_VERIFY_STEP} && \\\n"
+    f"    {DOCKER_INSTALL_STEP} && \\\n"
+    "    rm /tmp/rustup-init\n"
+)
 
 
 def _write_contract(root: Path) -> None:
-    """Write all local policy inputs as actual minimal workflow job mappings.
+    """Write all local policy inputs: the toolchain table, minimal workflow jobs and the Dockerfile.
 
     Parameters
     ----------
     root : pathlib.Path
         Existing physical fixture directory.
     """
+    (root / DOCKERFILE).write_text(DOCKERFILE_TEXT, encoding="utf-8")
     (root / "rust-toolchain.toml").write_text(
         '[toolchain]\nchannel = "1.98.0"\ncomponents = ["clippy", "rustfmt"]\nprofile = "minimal"\n',
         encoding="utf-8",
@@ -148,6 +163,62 @@ def test_contract_reports_missing_workflow(tmp_path: Path) -> None:
     assert any(
         "cannot read .github/workflows/pre-commit.yml" in error for error in check_rust_toolchain_contract(tmp_path)
     )
+
+
+def _swap_rustup_steps(text: str) -> str:
+    """Return the Dockerfile text with the install step moved ahead of the digest check."""
+    return (
+        text.replace(DOCKER_VERIFY_STEP, "\0")
+        .replace(DOCKER_INSTALL_STEP, DOCKER_VERIFY_STEP)
+        .replace("\0", DOCKER_INSTALL_STEP)
+    )
+
+
+@pytest.mark.parametrize(
+    ("edit", "match"),
+    [
+        (
+            lambda text: text.replace(f"ARG RUST_TOOLCHAIN={STABLE_TOOLCHAIN}", "ARG RUST_TOOLCHAIN=stable"),
+            f"expected one ARG RUST_TOOLCHAIN={STABLE_TOOLCHAIN}, got ['stable']",
+        ),
+        (
+            lambda text: text + f"ARG RUST_TOOLCHAIN={STABLE_TOOLCHAIN}\n",
+            f"got ['{STABLE_TOOLCHAIN}', '{STABLE_TOOLCHAIN}']",
+        ),
+        (
+            lambda text: text.replace(f"ARG RUST_TOOLCHAIN={STABLE_TOOLCHAIN}\n", ""),
+            f"expected one ARG RUST_TOOLCHAIN={STABLE_TOOLCHAIN}, got none",
+        ),
+        (
+            lambda text: text.replace(INSTALLER_SHA256, INSTALLER_SHA256.upper()),
+            "expected one ARG RUSTUP_INIT_SHA256 with a lowercase SHA-256",
+        ),
+        (
+            lambda text: text.replace(f"ARG RUSTUP_INIT_SHA256={INSTALLER_SHA256}\n", ""),
+            "expected one ARG RUSTUP_INIT_SHA256 with a lowercase SHA-256, got none",
+        ),
+        (lambda text: text.replace(DOCKER_VERIFY_STEP, "true"), "expected one rustup verify step"),
+        (
+            lambda text: text.replace(DOCKER_INSTALL_STEP, "/tmp/rustup-init -y --default-toolchain stable"),
+            "expected one rustup install step",
+        ),
+        (_swap_rustup_steps, "the rustup installer runs before its digest is checked"),
+    ],
+)
+def test_contract_rejects_dockerfile_rustup_drift(tmp_path: Path, edit: Callable[[str], str], match: str) -> None:
+    """The container build must check its rustup installer first and install the pinned stable channel."""
+    _write_contract(tmp_path)
+    path = tmp_path / DOCKERFILE
+    path.write_text(edit(path.read_text(encoding="utf-8")), encoding="utf-8")
+    errors = check_rust_toolchain_contract(tmp_path)
+    assert len(errors) == 1 and match in errors[0]
+
+
+def test_contract_reports_missing_dockerfile(tmp_path: Path) -> None:
+    """A missing Dockerfile is a named fail-closed error."""
+    _write_contract(tmp_path)
+    (tmp_path / DOCKERFILE).unlink()
+    assert [error for error in check_rust_toolchain_contract(tmp_path) if error.startswith(f"cannot read {DOCKERFILE}")]
 
 
 def test_main_reports_pass_and_failure(tmp_path: Path, capsys: CaptureFixture[str]) -> None:
@@ -328,7 +399,7 @@ def test_real_policy_aliases_extra_jobs_and_tags(physical_contract: Path) -> Non
     assert check_rust_toolchain_contract(physical_contract) == []
 
 
-@pytest.mark.parametrize("input_name", ["rust-toolchain.toml", ".github/workflows/ci-rust-benchmark.yml"])
+@pytest.mark.parametrize("input_name", ["rust-toolchain.toml", ".github/workflows/ci-rust-benchmark.yml", DOCKERFILE])
 @pytest.mark.parametrize("fault", ["directory", "invalid_utf8"])
 def test_real_policy_native_input_failures(physical_contract: Path, input_name: str, fault: str) -> None:
     """Preserve native UTF-8 errors and authored read findings on actual files.

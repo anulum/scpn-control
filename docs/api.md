@@ -7042,9 +7042,9 @@ assert header[0] == "/-" and header[-1] == "-/"
 ## Rust toolchain declaration contract
 
 `tools.check_rust_toolchain_contract.check_rust_toolchain_contract(root: Path = ROOT)
--> list[str]` checks one repository's `rust-toolchain.toml` and seven fixed
-workflow files. The default root resolves from this script; explicitly supplied
-relative paths resolve from caller cwd. Reads retain ordinary symlink behaviour.
+-> list[str]` checks one repository's `rust-toolchain.toml`, seven fixed
+workflow files and the Dockerfile's rustup step. The default root resolves from
+this script; explicitly supplied relative paths resolve from caller cwd. Reads retain ordinary symlink behaviour.
 The fresh returned list belongs to the caller. No files are written, compiler or
 network process is launched, or numerical/controller state is inspected.
 
@@ -7054,7 +7054,11 @@ declare seven stable Rust action steps; `fuzz-nightly.yml` declares two
 `nightly-2026-08-18` steps. Counts, literal channel strings, exact stable
 `"rustfmt, clippy"` component strings, absent nightly components, and lowercase
 40-hexadecimal action refs are checked. Ref syntax does not authenticate action
-content or installed compiler versions.
+content or installed compiler versions. The Dockerfile must declare exactly one
+`ARG RUST_TOOLCHAIN=1.98.0` and one `ARG RUSTUP_INIT_SHA256` holding a lowercase
+SHA-256, and check the downloaded installer with `sha256sum -c` before its one
+`--profile minimal --default-toolchain "${RUST_TOOLCHAIN}"` install. Whether the
+declared digest is the published one is not checked offline.
 
 Workflow YAML is composed into nodes without constructing tags. Only actual
 `jobs → steps` action mappings count; each action's own `with` mapping supplies

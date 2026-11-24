@@ -1102,8 +1102,11 @@ CLI checks are documented in the [API reference](api.md#joss-local-editorial-and
 ## Rust toolchain declarations
 
 Run `python tools/check_rust_toolchain_contract.py` to compare the current
-`rust-toolchain.toml` and seven fixed workflow files with the local pinned
-policy. `--root PATH` selects another physical repository; a relative path uses
+`rust-toolchain.toml`, seven fixed workflow files and the Dockerfile's rustup
+step with the local pinned policy. The container build checks its versioned
+rustup installer against the published SHA-256 before it installs the pinned
+stable toolchain; when the installer version changes, update the digest from
+the archive's `rustup-init.sha256` and verify it against the downloaded file. `--root PATH` selects another physical repository; a relative path uses
 caller cwd. The guard reads actual YAML action steps and each action's own
 `with` inputs. Named steps and aliases work; text inside `run`, comments,
 environment values and subsequent steps do not count as toolchain inputs.
