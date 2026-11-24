@@ -55,6 +55,22 @@
   instead of reporting partial profiles; before, a stopped run was never
   checked.
 
+### Benchmark evidence — no host paths for the checkout
+
+- **Fixed:** two benchmark producers recorded absolute host paths, so a
+  committed report regenerated through the recorded runner would publish the
+  host's directory layout. `validation/benchmark_differentiable_scenario.py`
+  wrote its output paths into `benchmark_context.command` as given, and
+  `validation/benchmark_capacitor_bank_state.py` wrote the absolute
+  `project_root` and the raw command line, and its Markdown named the JSON
+  evidence by its absolute default path. Both now pass every recorded path
+  through the new `scpn_control.benchmark_records.portable_argument`: an
+  absolute path inside the checkout is written relative to it, while relative
+  paths and paths outside the checkout keep the caller's spelling. The
+  capacitor report names the checkout as `<repo-root>`, as its committed
+  report already does. The differentiable-scenario validator still admits the
+  recorded command. The API registry counts the new function.
+
 ## [0.24.0] - 2026-11-24
 
 ### Rust lock — `url` 2.5.9 for RUSTSEC-2026-0592

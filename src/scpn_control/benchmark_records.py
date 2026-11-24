@@ -88,6 +88,42 @@ def redact_command(command: Sequence[str]) -> list[str]:
     return redacted
 
 
+def portable_argument(argument: str, repository_root: Path) -> str:
+    """Return a recorded argument without the checkout's location on this host.
+
+    Parameters
+    ----------
+    argument : str
+        One command-line argument or recorded path. For ``--option=value`` only
+        the value is converted.
+    repository_root : pathlib.Path
+        Checkout root the evidence belongs to.
+
+    Returns
+    -------
+    str
+        The repository-relative POSIX path when the argument (or its value) is
+        an absolute path that resolves inside ``repository_root``; otherwise the
+        argument unchanged.
+
+    Notes
+    -----
+    Relative arguments stay as the caller gave them, and absolute paths
+    outside the checkout keep the caller's spelling. Symbolic links are resolved
+    on both sides before the comparison; a link loop raises as in
+    ``Path.resolve``. Nothing is read or created.
+    """
+    option, separator, value = argument.partition("=") if argument.startswith("--") else ("", "", argument)
+    candidate = Path(value)
+    if not candidate.is_absolute():
+        return argument
+    try:
+        relative = candidate.resolve().relative_to(repository_root.resolve())
+    except ValueError:
+        return argument
+    return f"{option}{separator}{relative.as_posix()}"
+
+
 def require_recorded_campaign(*outputs: Path, repository_root: Path) -> str | None:
     """Require wrapper custody before a producer writes persistent evidence.
 
@@ -670,6 +706,7 @@ __all__ = [
     "RUN_SCHEMA",
     "load_verified_latest",
     "new_campaign_id",
+    "portable_argument",
     "redact_command",
     "require_recorded_campaign",
 ]

@@ -3678,7 +3678,10 @@ evidence and persistence.
 `scpn_control.benchmark_records` provides the public immutable-run contract used
 by benchmark producers. It reserves a campaign before execution, retains legacy
 fixed-name artifacts, seals complete or failed runs, and exposes a digest-bound
-`latest` index without treating that index as evidence custody.
+`latest` index without treating that index as evidence custody. Producers pass
+recorded command arguments and evidence paths through `portable_argument`, so an
+absolute path inside the checkout is written relative to it and a committed
+report does not carry the host's directory layout.
 
 ::: scpn_control.benchmark_records
 

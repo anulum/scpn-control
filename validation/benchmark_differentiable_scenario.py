@@ -28,7 +28,7 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 if (__name__ == "__main__" or __package__ in {None, ""}) and str(REPO_ROOT / "src") not in sys.path:
     sys.path.insert(0, str(REPO_ROOT / "src"))
 
-from scpn_control.benchmark_records import require_recorded_campaign
+from scpn_control.benchmark_records import portable_argument, require_recorded_campaign
 
 REPORT_DIR = Path(__file__).resolve().parent / "reports"
 JSON_REPORT = REPORT_DIR / "differentiable_scenario_readiness.json"
@@ -164,15 +164,20 @@ def _parse_args(argv: list[str] | None) -> argparse.Namespace:
 
 
 def _producer_command(json_out: Path, md_out: Path) -> str:
-    """Return the shell-quoted command line that reproduces this run's outputs."""
+    """Return the shell-quoted command line that reproduces this run's outputs.
+
+    Absolute output paths inside the checkout are recorded relative to it, so a
+    committed report does not carry the host's directory layout; other paths
+    keep the caller's spelling.
+    """
     return shlex.join(
         [
             "python",
             "validation/benchmark_differentiable_scenario.py",
             "--json-out",
-            json_out.as_posix(),
+            portable_argument(json_out.as_posix(), REPO_ROOT),
             "--md-out",
-            md_out.as_posix(),
+            portable_argument(md_out.as_posix(), REPO_ROOT),
         ]
     )
 

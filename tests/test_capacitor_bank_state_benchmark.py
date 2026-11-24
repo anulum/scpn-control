@@ -188,3 +188,22 @@ def test_script_entry_refuses_the_committed_report_without_a_campaign(monkeypatc
     with pytest.raises(RuntimeError, match="requires tools/run_recorded_benchmark.py"):
         runpy.run_path(str(bench.__file__), run_name="__main__")
     assert (bench.DEFAULT_JSON.read_bytes() if bench.DEFAULT_JSON.exists() else None) == before
+
+
+def test_report_names_the_checkout_without_its_host_location(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The checkout is ``<repo-root>``; an absolute script path inside it is recorded relative, others as given."""
+    monkeypatch.delenv(CAMPAIGN_ENV, raising=False)
+    monkeypatch.setattr(shutil, "which", lambda name: None)
+    json_out = tmp_path / "out" / "capacitor.json"
+    argv = _argv(json_out)
+    argv[0] = str(bench.PROJECT_ROOT / "validation" / "benchmark_capacitor_bank_state.py")
+    monkeypatch.setattr(sys, "argv", argv)
+
+    bench.main()
+
+    report = json.loads(json_out.read_text(encoding="utf-8"))
+    assert report["project_root"] == "<repo-root>"
+    recorded = report["command"].split(" ")
+    assert recorded[1:4] == ["validation/benchmark_capacitor_bank_state.py", "--json-out", str(json_out)]
+    in_checkout = bench.PROJECT_ROOT / "validation" / "reports" / "capacitor.json"
+    assert "- JSON evidence: `validation/reports/capacitor.json`" in bench._markdown_report(report, in_checkout)

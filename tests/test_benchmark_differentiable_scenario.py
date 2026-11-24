@@ -188,3 +188,13 @@ def test_import_path_changes_only_for_a_script_run(monkeypatch: pytest.MonkeyPat
     with pytest.raises(SystemExit):
         runpy.run_path(str(benchmark.__file__), run_name="__main__")
     assert sys.path[0] == str(root / "src")
+
+
+def test_producer_command_records_checkout_outputs_relative_to_the_checkout() -> None:
+    """Absolute output paths inside the checkout are recorded relative to it, still shell-quoted."""
+    reports = benchmark.REPO_ROOT / "validation" / "reports"
+    command = benchmark._producer_command(reports / "a.json", reports / "a b.md")
+    assert command == (
+        "python validation/benchmark_differentiable_scenario.py "
+        "--json-out validation/reports/a.json --md-out 'validation/reports/a b.md'"
+    )

@@ -162,6 +162,7 @@ assert load_verified_latest(root / "records", "host-metadata")[0]["campaign_id"]
 
 
 def _begin(records: Path, output: Path, campaign_id: str) -> BenchmarkRun:
+    """Begin a controller-latency run that records ``output`` under ``records``."""
     return BenchmarkRun.begin(
         repository_root=records.parent,
         records_root=records,
@@ -521,10 +522,13 @@ def test_dependency_and_cpu_fallback_branches_are_deterministic(
     assert included == []
 
     class _CpuInfoWithoutModel:
+        """Stand in for the procfs path with a cpuinfo that names no CPU model."""
+
         def __init__(self, *_args: object) -> None:
-            pass
+            """Accept and ignore the path arguments."""
 
         def read_text(self, **_kwargs: object) -> str:
+            """Return a cpuinfo body without a ``model name`` line."""
             return "processor: 0\n"
 
     monkeypatch.setattr(records_module, "Path", _CpuInfoWithoutModel)
@@ -542,6 +546,7 @@ def test_concurrent_legacy_copy_races_reuse_digest_identical_objects(
     original_file_copy = records_module._copy_file_exclusive
 
     def _raced_file_copy(source: Path, destination: Path) -> None:
+        """Copy the archive, then report the race a concurrent writer would cause."""
         original_file_copy(source, destination)
         raise FileExistsError(destination)
 
@@ -555,6 +560,7 @@ def test_concurrent_legacy_copy_races_reuse_digest_identical_objects(
     original_copytree = shutil.copytree
 
     def _raced_copytree(source: Path, destination: Path) -> str:
+        """Copy the directory archive, then report the race a concurrent writer would cause."""
         original_copytree(source, destination)
         raise FileExistsError(destination)
 
@@ -1171,3 +1177,21 @@ def test_archive_reuse_refuses_a_digest_identical_symlink(tmp_path: Path) -> Non
     assert archive.is_symlink() and archive.resolve() == output.resolve()
     assert output.read_bytes() == source.read_bytes()
     assert not list((tmp_path / "artifacts/benchmarks/output-leases").glob("*.json"))
+
+
+def test_portable_argument_records_checkout_paths_relative_and_keeps_others(tmp_path: Path) -> None:
+    """Absolute paths inside the checkout become repository-relative; relative, outside and plain values stay."""
+    root = tmp_path / "checkout"
+    root.mkdir()
+    inside = root / "validation" / "reports" / "x.json"
+    outside = tmp_path / "elsewhere" / "x.json"
+    portable = records_module.portable_argument
+    assert portable(inside.as_posix(), root) == "validation/reports/x.json"
+    assert portable(str(inside), root) == "validation/reports/x.json"
+    assert portable((root / "a" / ".." / "b.md").as_posix(), root) == "b.md"
+    assert portable(root.as_posix(), root) == "."
+    assert portable(f"--json-out={inside.as_posix()}", root) == "--json-out=validation/reports/x.json"
+    assert portable(outside.as_posix(), root) == outside.as_posix()
+    assert portable(f"--json-out={outside.as_posix()}", root) == f"--json-out={outside.as_posix()}"
+    for unchanged in ("validation/reports/x.json", "--json-out", "--warmup=200", "200", "--"):
+        assert portable(unchanged, root) == unchanged

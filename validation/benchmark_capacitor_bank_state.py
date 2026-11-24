@@ -22,7 +22,7 @@ import time
 from collections.abc import Callable
 from pathlib import Path
 
-from scpn_control.benchmark_records import require_recorded_campaign
+from scpn_control.benchmark_records import portable_argument, require_recorded_campaign
 from scpn_control.control.capacitor_bank_state import CapacitorBank, CapacitorBankSpec, PulseSpec, free_response
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
@@ -31,7 +31,13 @@ DEFAULT_JSON = PROJECT_ROOT / "validation" / "reports" / "capacitor_bank_state_s
 
 
 def main() -> None:
-    """Run the capacitor-bank state benchmark and write requested reports."""
+    """Run the capacitor-bank state benchmark and write requested reports.
+
+    The report names the checkout as ``<repo-root>``; absolute paths inside it,
+    in the recorded command and the Markdown's JSON evidence line, are written
+    relative to it, so a committed report does not carry the host's directory
+    layout. Paths outside the checkout keep the caller's spelling.
+    """
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json-out", type=Path, default=DEFAULT_JSON)
     parser.add_argument("--md-out", type=Path)
@@ -69,8 +75,8 @@ def main() -> None:
             "soft-isolated local benchmark evidence only; not target-hardware, HIL, "
             "facility interlock, or plant PCS timing evidence"
         ),
-        "project_root": str(PROJECT_ROOT),
-        "command": " ".join([Path(sys.executable).name, *sys.argv]),
+        "project_root": "<repo-root>",
+        "command": " ".join([Path(sys.executable).name, *(portable_argument(arg, PROJECT_ROOT) for arg in sys.argv)]),
         "started_unix_ns": started_ns,
         "finished_unix_ns": finished_ns,
         "duration_s": (finished_ns - started_ns) / 1.0e9,
@@ -286,7 +292,7 @@ def _markdown_report(report: dict[str, object], json_path: Path) -> str:
             "",
             "# Capacitor-Bank State Model Benchmark",
             "",
-            f"- JSON evidence: `{json_path.as_posix()}`",
+            f"- JSON evidence: `{portable_argument(json_path.as_posix(), PROJECT_ROOT)}`",
             f"- Claim boundary: {report['claim_boundary']}",
             f"- Command: `{report['command']}`",
             f"- Duration: {report['duration_s']:.3f} s",
