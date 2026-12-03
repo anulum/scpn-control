@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+### DIII-D IDA adapter — FUSION 4.1 with its JAX
+
+- **Fixed:** `pip install "scpn-control[fusion]"`, the install line documented
+  for the DIII-D IDA free-boundary adapter, installed FUSION without JAX, so
+  the adapter refused every solve with "requires scpn-fusion 4.x with JAX".
+  FUSION requires JAX only through its `ml` extra. The `fusion` and `all`
+  extras now require `scpn-fusion[ml]>=4.1,<5.0`, so FUSION's own JAX range
+  applies (`jax>=0.7.1,<0.8` on 4.1).
+- **Changed:** the floor is FUSION 4.1, decided with the FUSION owner. FUSION
+  4.1 changed the IDA semantics (axis-connected plasma current, central-chamber
+  axis search, and changed solver, free-boundary and O-point modules), so the
+  same request gives a different flux on 4.0 and 4.1. The adapter's runtime
+  admission now refuses a FUSION 4.0 backend before any solve, also when an
+  environment bypasses the installer. The refusal reads "requires scpn-fusion
+  >=4.1,<5".
+- **Release spelling:** the adapter admits only FUSION's canonical public-release
+  spelling `X.Y.Z`, optionally with `.postN`, as a final release in `>=4.1,<5`.
+  It refuses pre-releases, development releases, local builds such as
+  `4.1.0+cpu`, the spellings `4.1` and `4.1.0.0`, and padded spellings such as
+  `04.1.0` or `4.1.0.post01`, also where the installer's
+  specifier would accept them: FUSION publishes three-component versions, and a
+  local build has no public provenance.
+- **Checked installed:** in clean Python 3.12 environments, the extra at its
+  minimum (FUSION 4.1.0 with JAX 0.7.1) and as resolved (JAX 0.7.2) gave a
+  finite solve and finite vector-Jacobian products through the public adapter
+  with JAX FP64, and a forced FUSION 4.0.0 install was refused before the
+  solve. The released 0.24.0 extra refused every solve for lack of JAX.
+
 ### Rust linear algebra — the system OpenBLAS, without advisory exceptions
 
 - **Security:** the Rust workspace no longer uses the Intel MKL backend of

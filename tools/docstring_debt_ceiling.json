@@ -1162,7 +1162,7 @@
   },
   "profile": {
     "ruff_version": "0.16.10",
-    "configuration_sha256": "5e2b79b2b191f27017e9d155e9ecdf5013205121feeb47ce866809cc86805841"
+    "configuration_sha256": "6d90c07569ce1f0afa9fcd357fb278d0c862b65dd8cf46f25f716bcdf37dac11"
   },
   "source_fingerprints": {
     "tests/test_adaptive_knm.py": "05244a5872a455cc4f16ae3ea9e86eae7f8a5d346eb512534935f61c4bb59f55",
@@ -1463,6 +1463,6 @@
     "tests/test_z3_model_checking_paths.py": "b75df61b4e373410c6cbae62f835fd26329ac00d8d7e3213c935b971131f5c77"
   },
   "source_fingerprint_protocol": "sha256-utf8-universal-newlines-v1",
-  "origin_revision": "fdbb9dc36f6ac9685f616caf4dc13195bb70bc97",
+  "origin_revision": "f0b289409c975327227355a84bd985f6f0b522df",
   "note": "Measured ceiling. Lower it by documenting code; never raise it."
 }

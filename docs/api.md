@@ -1418,9 +1418,22 @@ Requires `pip install "scpn-control[jax]"`. GPU execution automatic when jaxlib 
 
 ### DIII-D IDA Free-Boundary Adapter
 
-Requires `pip install "scpn-control[fusion]"`. The adapter validates uniform SI
+Requires `pip install "scpn-control[fusion]"`. The extra installs FUSION 4.1 or
+a later 4.x release with its `ml` extra, which brings the JAX and jaxlib range
+FUSION supports for that release (FUSION 4.1: `jax>=0.7.1,<0.8`). Enable FP64
+before the first solve, with `JAX_ENABLE_X64=1` or
+`jax.config.update("jax_enable_x64", True)`. FUSION 4.1 changed the IDA
+semantics: plasma current comes only from the axis-connected region and the
+magnetic axis is searched in the central chamber. The adapter therefore
+refuses a FUSION 4.0 backend before any solve, also in an environment that
+bypassed the installer; results recorded on FUSION 4.0 keep that version in
+their evidence. It admits only the canonical public-release spelling `X.Y.Z`
+(optionally `.postN`), final, in `>=4.1,<5`, and refuses pre-releases,
+development releases, local builds such as `4.1.0+cpu`, the spellings `4.1`
+and `4.1.0.0`, and padded spellings such as `04.1.0` or `4.1.0.post01`, which the
+installer's specifier would accept. The adapter validates uniform SI
 grids, PF-coil geometry and currents, normalised-flux knots, and compact
-p-prime/FF-prime B-spline coefficients before calling the FUSION 4.x implicit
+p-prime/FF-prime B-spline coefficients before calling the FUSION 4.1+ implicit
 free-boundary solver. It requires JAX FP64, records the JAX and jaxlib versions,
 hashes the exact upstream solver and profile-basis source files used at runtime,
 and exposes a vector-Jacobian product for coil-current and compact-profile

@@ -65,7 +65,7 @@ formal = ["z3-solver>=4.12"]
 ml = ["torch>=2.0"]
 facility = ["mdsthin>=1.6.3"]
 jax = ["jax>=0.4.20", "jaxlib>=0.4.20"]
-fusion = ["scpn-fusion>=4.0,<5.0"]  # FUSION-owned IDA free-boundary solver facade
+fusion = ["scpn-fusion[ml]>=4.1,<5.0"]  # FUSION-owned IDA free-boundary solver facade; FUSION's ml extra brings the JAX range it supports
 imas = ["imas-python[netcdf]>=2.3,<3"]
 omas = ["omas>=0.95,<1"]
 fusion-data = ["imas-python[netcdf]>=2.3,<3", "omas>=0.95,<1"]
@@ -106,7 +106,7 @@ all = [
     "optuna>=3.0",
     "freegs>=0.6",
     "z3-solver>=4.12",
-    "scpn-fusion>=4.0,<5.0",
+    "scpn-fusion[ml]>=4.1,<5.0",
     "imas-python[netcdf]>=2.3,<3",
     "omas>=0.95,<1",
 ]
