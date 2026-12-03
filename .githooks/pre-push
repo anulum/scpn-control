@@ -18,5 +18,14 @@ set -euo pipefail
 
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 
+# Git writes the pushed refs on standard input once; keep them for the guard.
+push_lines="$(cat)"
+
+# Private-path guard over every commit of the pushed range and every pushed
+# tip — fail closed. Coordination records, agent instruction files and
+# docs/internal never leave this machine, even in a commit a later commit
+# reverts.
+bash "$REPO_ROOT/tools/check_push_private_paths.sh" pre-push "$@" <<<"$push_lines"
+
 echo "pre-push: running preflight..."
 python "$REPO_ROOT/tools/preflight.py"

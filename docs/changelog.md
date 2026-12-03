@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Private paths refused anywhere in a pushed range
+
+- **Repository hygiene:** `tools/check_push_private_paths.sh` refuses a push
+  that carries coordination records, session logs, agent instruction and rules
+  files, or files under `.coordination/`, `04_ARCANE_SAPIENCE/`,
+  `agentic-shared/`, `docs/internal/` or an agent state directory.
+  Directory names match in any letter case and the last path segment counts,
+  so a symlink or submodule named like a private directory is refused too.
+  It reads every commit of the pushed range and every pushed tip, so a file that one
+  commit adds and a later commit deletes is still refused. Merge commits are
+  compared with each parent. Any git or input error refuses the push.
+- The tracked pre-push hook runs the guard before the preflight. The security
+  and supply-chain CI category runs it as the `private-paths` job over the
+  pushed or pull-request range and the tree of the checked-out head; when
+  the previous tip cannot be read, as after a force-push, it reads the whole
+  history of the head.
+
 ### DIII-D IDA adapter — FUSION 4.1 with its JAX
 
 - **Fixed:** `pip install "scpn-control[fusion]"`, the install line documented

@@ -78,6 +78,36 @@ jobs:
           name: bandit-report
           path: bandit-report.json
 
+  # ─── Private-path guard over the pushed range ───
+  private-paths:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Refuse private coordination and agent files in the pushed range
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          set -euo pipefail
+          head="$(git rev-parse HEAD)"
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            base="$PR_BASE"
+          else
+            base="$PUSH_BEFORE"
+          fi
+          if [ -n "$base" ] && [[ ! $base =~ ^0+$ ]] && git cat-file -e "$base^{commit}" 2>/dev/null; then
+            range="$base..$head"
+          else
+            # A new ref, or an old tip this clone cannot read (a force-push): read the
+            # whole history of the pushed tip, never an empty range.
+            range="$head"
+          fi
+          bash tools/check_push_private_paths.sh check --range "$range" --tree "$head"
+
   # ─── Job 14: Rust audit ───
   rust-audit:
     runs-on: ubuntu-latest

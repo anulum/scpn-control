@@ -132,6 +132,7 @@
         "python-audit",
         "studio-web-audit",
         "python-security",
+        "private-paths",
         "rust-audit",
         "cargo-deny"
       ]
@@ -170,6 +171,7 @@
     "synthetic-diiid-reference",
     "python-lint",
     "python-security",
+    "private-paths",
     "pre-commit",
     "rust-audit",
     "cargo-deny",
