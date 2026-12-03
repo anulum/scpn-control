@@ -110,14 +110,15 @@ def test_facility_optional_extra_declares_mdsplus_thin_client() -> None:
 
 
 def test_fusion_optional_extra_pins_the_ida_solver_major() -> None:
-    """Keep the CONTROL IDA facade on the compatible FUSION 4.x contract."""
+    """Keep the CONTROL IDA facade on FUSION 4.1 or a later 4.x release, with its JAX."""
     pyproject = _load_pyproject()
 
     project = cast("dict[str, Any]", pyproject["project"])
     extras = cast("dict[str, list[str]]", project["optional-dependencies"])
-    requirement = "scpn-fusion>=4.0,<5.0"
-    assert requirement in extras["fusion"]
+    requirement = "scpn-fusion[ml]>=4.1,<5.0"
+    assert extras["fusion"] == [requirement]
     assert requirement in extras["all"]
+    assert not any(r.startswith("scpn-fusion>") for r in extras["all"])
 
 
 def test_mypy_optional_overrides_do_not_hide_removed_first_party_modules() -> None:
@@ -281,7 +282,7 @@ def test_zenodo_relations_match_the_package_dependency_contract() -> None:
 
     assert relations["https://pypi.org/project/scpn-control/"] == "isVariantFormOf"
     assert relations["https://github.com/anulum/scpn-fusion-core"] == "references"
-    assert "scpn-fusion>=4.0,<5.0" in extras["fusion"]
+    assert "scpn-fusion[ml]>=4.1,<5.0" in extras["fusion"]
     assert relations["https://github.com/anulum/scpn-quantum-control"] == "references"
     assert QUANTUM_BACKEND_OWNER == "scpn-quantum-control"
 

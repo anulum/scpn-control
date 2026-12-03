@@ -59,6 +59,8 @@ FloatArray = NDArray[np.float64]
 
 
 class _Backend(Protocol):
+    """Structural interface of the FUSION runtime that the adapter calls."""
+
     version: str
     jax_version: str
     jaxlib_version: str
@@ -76,6 +78,7 @@ class _Backend(Protocol):
 
 
 def _normalise_vector(value: object, *, field: str) -> FloatArray:
+    """Return a finite, non-empty, read-only float64 copy of a one-dimensional input."""
     try:
         array = np.asarray(value, dtype=np.float64)
     except (TypeError, ValueError) as exc:
@@ -90,11 +93,13 @@ def _normalise_vector(value: object, *, field: str) -> FloatArray:
 
 
 def _require_strictly_increasing(value: FloatArray, *, field: str) -> None:
+    """Refuse a vector whose consecutive entries do not strictly increase."""
     if np.any(np.diff(value) <= 0.0):
         raise ValueError(f"{field} must be strictly increasing")
 
 
 def _require_uniform(value: FloatArray, *, field: str) -> None:
+    """Refuse a vector whose spacing is not uniform to 1e-12 relative tolerance."""
     spacing = np.diff(value)
     if not np.allclose(spacing, spacing[0], rtol=1.0e-12, atol=1.0e-15):
         raise ValueError(f"{field} must be uniformly spaced")
@@ -254,11 +259,13 @@ class IDAEquilibriumVJPResult:
 
 
 def _array_digest(value: FloatArray) -> str:
+    """Return the SHA-256 of the little-endian float64 C-order bytes of an array."""
     canonical = np.asarray(value, dtype="<f8", order="C")
     return hashlib.sha256(canonical.tobytes(order="C")).hexdigest()
 
 
 def _request_digest(request: IDAEquilibriumRequest) -> str:
+    """Return the SHA-256 of the canonical JSON of the request's scalars, shapes, units and array digests."""
     fields: dict[str, object] = {
         "profile_degree": request.profile_degree,
         "n_picard": request.n_picard,
@@ -281,14 +288,61 @@ def _request_digest(request: IDAEquilibriumRequest) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
-def _parse_major(version: str) -> int:
-    match = re.fullmatch(r"([0-9]+)\.([0-9]+)\.([0-9]+)(?:[A-Za-z0-9.+-]*)?", version)
+_UPSTREAM_REQUIREMENT = "scpn-fusion >=4.1,<5"
+_UPSTREAM_FLOOR = (4, 1, 0)
+_UPSTREAM_CEILING = (5, 0, 0)
+_NUMBER = r"(?:0|[1-9][0-9]*)"
+_RELEASE_VERSION = re.compile(
+    rf"(?P<major>{_NUMBER})\.(?P<minor>{_NUMBER})\.(?P<micro>{_NUMBER})"
+    rf"(?P<pre>(?:a|b|rc){_NUMBER})?(?P<post>\.post{_NUMBER})?(?P<dev>\.dev{_NUMBER})?"
+    r"(?P<local>\+[a-z0-9]+(?:\.[a-z0-9]+)*)?"
+)
+
+
+def _parse_release(version: str) -> tuple[tuple[int, int, int], bool]:
+    """Return the release triple and whether ``version`` is a final release.
+
+    The accepted form is the normalised PEP 440 version with three release
+    components, written literally: no numeric component has a leading zero, so
+    ``04.1.0``, ``4.01.0``, ``4.1.00`` and ``4.1.0.post01`` are not accepted.
+    A pre-release, development release or local build is not final.
+    """
+    match = _RELEASE_VERSION.fullmatch(version)
     if match is None:
         raise IDAEquilibriumAdapterError("scpn-fusion version is not a semantic numeric version")
-    return int(match.group(1))
+    release = (int(match["major"]), int(match["minor"]), int(match["micro"]))
+    final = match["pre"] is None and match["dev"] is None and match["local"] is None
+    return release, final
+
+
+def _require_supported_release(version: str) -> None:
+    """Admit a final FUSION release in ``>=4.1,<5`` (post-releases included).
+
+    FUSION 4.1 changed the IDA semantics (axis-connected plasma current and the
+    central-chamber axis search), so a FUSION 4.0 backend is refused before any
+    solve, also when an environment bypasses the installer's requirement.
+
+    The runtime policy stands on its own, independently of dependency
+    resolution: it admits only FUSION's canonical public-release spelling
+    ``X.Y.Z``, optionally with ``.postN``, as a final release in ``>=4.1,<5``.
+    It refuses pre-releases, development releases and local builds, and the
+    spellings ``4.1``, ``4.1.0.0`` and any padded spelling such as ``04.1.0`` or
+    ``4.1.0.post01`` are not semantic numeric versions here.
+    The ``fusion`` extra's specifier admits ``4.1``, ``4.1.0.0`` and local
+    builds such as ``4.1.0+cpu``; the runtime refuses them, because FUSION
+    publishes three-component versions and a local build has no public
+    provenance. ``4.1.0rc1`` and ``4.1.0.dev1`` precede 4.1 and are refused by
+    both.
+    """
+    release, final = _parse_release(version)
+    if not final or not _UPSTREAM_FLOOR <= release < _UPSTREAM_CEILING:
+        raise IDAEquilibriumAdapterError(
+            f"IDA equilibrium adapter requires {_UPSTREAM_REQUIREMENT}, a final release, observed {version!r}"
+        )
 
 
 def _source_file_sha256(module: object, *, label: str) -> str:
+    """Return the SHA-256 of a loaded module's non-empty source file, refusing an unreadable one."""
     raw_path = getattr(module, "__file__", None)
     if not isinstance(raw_path, str) or not raw_path:
         raise IDAEquilibriumAdapterError(f"{label} does not expose a source file")
@@ -303,9 +357,10 @@ def _source_file_sha256(module: object, *, label: str) -> str:
 
 
 class _LoadedBackend:
-    """Runtime binding to the FUSION 4.x JAX implementation."""
+    """Runtime binding to the FUSION 4.1+ JAX implementation."""
 
     def __init__(self) -> None:
+        """Import FUSION and JAX, admit the release and record versions, FP64 state and source digests."""
         try:
             package = importlib.import_module("scpn_fusion")
             solver_module = importlib.import_module("scpn_fusion.core.jax_free_boundary_gs_implicit")
@@ -314,15 +369,14 @@ class _LoadedBackend:
             jaxlib_module = importlib.import_module("jaxlib")
             jnp_module = importlib.import_module("jax.numpy")
         except ImportError as exc:
-            raise IDAEquilibriumAdapterError("IDA equilibrium adapter requires scpn-fusion 4.x with JAX") from exc
+            raise IDAEquilibriumAdapterError(
+                f"IDA equilibrium adapter requires {_UPSTREAM_REQUIREMENT} with JAX"
+            ) from exc
 
         self.version = str(getattr(package, "__version__", ""))
         self.jax_version = str(getattr(jax_module, "__version__", ""))
         self.jaxlib_version = str(getattr(jaxlib_module, "__version__", ""))
-        if _parse_major(self.version) != 4:
-            raise IDAEquilibriumAdapterError(
-                f"IDA equilibrium adapter requires scpn-fusion 4.x, observed {self.version!r}"
-            )
+        _require_supported_release(self.version)
         config = getattr(jax_module, "config", None)
         self.x64_enabled = bool(getattr(config, "x64_enabled", False))
         self.solver_file_sha256 = _source_file_sha256(solver_module, label="FUSION implicit solver")
@@ -389,10 +443,8 @@ class _LoadedBackend:
 
 
 def _require_backend(backend: _Backend) -> None:
-    if _parse_major(backend.version) != 4:
-        raise IDAEquilibriumAdapterError(
-            f"IDA equilibrium adapter requires scpn-fusion 4.x, observed {backend.version!r}"
-        )
+    """Admit only a supported FUSION release on FP64 JAX with recorded versions and source digests."""
+    _require_supported_release(backend.version)
     if not backend.x64_enabled:
         raise IDAEquilibriumAdapterError("IDA equilibrium adapter requires JAX FP64 mode")
     if not backend.jax_version or not backend.jaxlib_version:
@@ -407,6 +459,7 @@ def _model(
     request: IDAEquilibriumRequest,
     backend: _Backend,
 ) -> Callable[[object, object, object], object]:
+    """Bind the fixed grid, coils and profile designs into a three-input differentiable model."""
     pprime_design = backend.design_matrix(
         request.psin_knots,
         request.pprime_coefficients_pa_per_wb.size,
@@ -424,6 +477,7 @@ def _model(
     psin_knots = backend.asarray(request.psin_knots)
 
     def solve(coil_current: object, pprime_coefficients: object, ffprime_coefficients: object) -> object:
+        """Evaluate both profiles from their coefficients and call the FUSION solver."""
         pprime_values = backend.evaluate_profile(pprime_coefficients, pprime_design)
         ffprime_values = backend.evaluate_profile(ffprime_coefficients, ffprime_design)
         return backend.solve(
@@ -443,6 +497,7 @@ def _model(
 
 
 def _normalise_output(value: object, *, shape: tuple[int, ...], field: str) -> FloatArray:
+    """Return a finite, read-only float64 copy of an upstream output of the expected shape."""
     try:
         array = np.asarray(value, dtype=np.float64)
     except (TypeError, ValueError) as exc:
@@ -457,6 +512,7 @@ def _normalise_output(value: object, *, shape: tuple[int, ...], field: str) -> F
 
 
 def _result(request: IDAEquilibriumRequest, backend: _Backend, value: object) -> IDAEquilibriumResult:
+    """Wrap a validated flux field with its bounded evidence record."""
     psi = _normalise_output(value, shape=(request.z_grid_m.size, request.r_grid_m.size), field="psi_wb")
     evidence = IDAEquilibriumEvidence(
         schema_version=IDA_ADAPTER_SCHEMA,
@@ -478,6 +534,7 @@ def _result(request: IDAEquilibriumRequest, backend: _Backend, value: object) ->
 
 
 def _solve_with_backend(request: IDAEquilibriumRequest, backend: _Backend) -> IDAEquilibriumResult:
+    """Solve one request through an admitted backend."""
     _require_backend(backend)
     model = _model(request, backend)
     value = model(
@@ -489,7 +546,7 @@ def _solve_with_backend(request: IDAEquilibriumRequest, backend: _Backend) -> ID
 
 
 def solve_ida_equilibrium(request: IDAEquilibriumRequest) -> IDAEquilibriumResult:
-    """Solve the bounded IDA equilibrium request through FUSION 4.x.
+    """Solve the bounded IDA equilibrium request through FUSION 4.1 or a later 4.x release.
 
     Parameters
     ----------
@@ -515,6 +572,7 @@ def _vjp_with_backend(
     cotangent: object,
     backend: _Backend,
 ) -> IDAEquilibriumVJPResult:
+    """Pull a flux cotangent back to the coil currents and compact profile coefficients."""
     _require_backend(backend)
     cotangent_array = _normalise_output(
         cotangent,
