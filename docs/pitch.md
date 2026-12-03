@@ -200,6 +200,8 @@ scpn-control benchmark            # PID vs SNN timing
 scpn-control live --zeta 0.5      # Real-time WS phase sync
 ```
 
+The Rust crates link the system OpenBLAS, so install its development files first, where `pkg-config` can find them (Debian and Ubuntu: `sudo apt-get install libopenblas-dev`).
+
 ```bash
 # Rust acceleration (optional)
 cd scpn-control-rs

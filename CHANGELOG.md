@@ -2,6 +2,35 @@
 
 ## Unreleased
 
+### Rust linear algebra — the system OpenBLAS, without advisory exceptions
+
+- **Security:** the Rust workspace no longer uses the Intel MKL backend of
+  `ndarray-linalg` (`intel-mkl-static`), whose build script downloaded MKL
+  through `ocipkg` 0.2.x and `chrono` (RUSTSEC-2026-0449, RUSTSEC-2026-0450,
+  RUSTSEC-2026-0543; no `intel-mkl-src` release avoids them). The build-only
+  exceptions for the three advisories expired on 2026-12-01 and are removed
+  from `.github/rust-advisory-exceptions.json`, `scpn-control-rs/deny.toml`
+  and `scpn-control-rs/.cargo/audit.toml`, with the MKL-only licence
+  exception and clarification. `cargo audit` on both locks and
+  `cargo deny check` pass with no exception.
+- **Changed:** `ndarray-linalg` links the operating system's OpenBLAS
+  (feature `openblas-system`), found through `pkg-config`; nothing is
+  downloaded at build time. `control-math` declares `openblas-src` with its
+  `rustls` feature only because the build dependency `openblas-build` does not
+  compile without a TLS feature; with `system` that code does not run. Both
+  Cargo locks drop the MKL download chain.
+- **Changed:** building the Rust crates or the Python extension needs the
+  OpenBLAS development files (`libopenblas-dev` on Debian and Ubuntu). The CI
+  jobs that compile Rust install the distribution package and print its
+  version, and the build guides name the prerequisite. The Rust benchmark job
+  no longer turns off `rust-lld`, which only the MKL archive order needed. The
+  package on PyPI does not contain the Rust extension and is unaffected.
+- **Changed:** with OpenBLAS 0.3.26 the pivoted tridiagonal solve (LAPACK
+  `dgtsvx`) returns bit-identical solutions to the MKL build for 64, 512 and
+  4096 unknowns, the H-infinity controller output differs from it by at most
+  1.1e-16 over the tested sequence, and the Rust–Python parity suite gives the
+  same result as before (121 passed, 20 skipped, 2 expected failures).
+
 ### MAST disruption commands — outputs cannot replace their inputs
 
 - **Fixed:** eleven MAST disruption commands wrote their reports without

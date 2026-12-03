@@ -578,6 +578,8 @@ To deploy your own instance:
 
 ## Rust Acceleration
 
+The Rust crates link the system OpenBLAS, so install its development files first, where `pkg-config` can find them (Debian and Ubuntu: `sudo apt-get install libopenblas-dev`).
+
 ```bash
 cd scpn-control-rs
 cargo test --workspace --exclude scpn-control-rs

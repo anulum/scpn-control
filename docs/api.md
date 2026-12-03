@@ -4277,6 +4277,8 @@ kernel = FusionKernel(R0=6.2, a=2.0, B0=5.3)
 
 Build Rust bindings:
 
+The Rust crates link the system OpenBLAS, so install its development files first, where `pkg-config` can find them (Debian and Ubuntu: `sudo apt-get install libopenblas-dev`).
+
 ```bash
 cd scpn-control-rs/crates/control-python
 maturin develop --release

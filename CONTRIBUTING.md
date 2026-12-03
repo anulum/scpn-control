@@ -30,6 +30,8 @@ cargo clippy -- -D warnings
 
 To build the Python extension module from Rust:
 
+The Rust crates link the system OpenBLAS, so install its development files first, where `pkg-config` can find them (Debian and Ubuntu: `sudo apt-get install libopenblas-dev`).
+
 ```bash
 pip install maturin
 cd scpn-control-rs/crates/control-python

@@ -39,7 +39,11 @@ rand_distr = "0.5"
 pyo3 = "0.29"
 numpy = "0.29"
 ndarray-npy = "0.10"
-ndarray-linalg = { version = "0.17", features = ["intel-mkl-static"] }
+ndarray-linalg = { version = "0.17", features = ["openblas-system"] }
+# ndarray-linalg links the distribution OpenBLAS. openblas-build, a build
+# dependency of openblas-src, does not compile without a TLS feature, although
+# with `system` its build script only probes pkg-config and downloads nothing.
+openblas-src = { version = "0.10.16", default-features = false, features = ["cblas", "system", "rustls"] }
 criterion = { version = "0.8" }
 
 [profile.release]

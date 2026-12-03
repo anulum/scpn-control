@@ -281,6 +281,8 @@ rather than synthetic line-hit tests.
 
 ## Rust workspace checks
 
+The Rust crates link the system OpenBLAS, so install its development files first, where `pkg-config` can find them (Debian and Ubuntu: `sudo apt-get install libopenblas-dev`).
+
 ```bash
 cd scpn-control-rs
 cargo build --workspace

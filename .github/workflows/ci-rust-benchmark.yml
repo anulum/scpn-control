@@ -21,10 +21,6 @@ jobs:
   # ─── Job 8: Rust benchmarks ───
   rust-benchmarks:
     runs-on: ubuntu-latest
-    env:
-      # Intel MKL's static archive ordering is not preserved by rust-lld 21;
-      # use the platform linker for the benchmark-only LAPACK binaries.
-      RUSTFLAGS: -C linker-features=-lld
     defaults:
       run:
         working-directory: scpn-control-rs
@@ -34,6 +30,14 @@ jobs:
         with:
           toolchain: 1.98.0
           components: rustfmt, clippy
+      - name: Install the system OpenBLAS
+        # ndarray-linalg links the distribution's signed OpenBLAS (feature
+        # openblas-system); the installed version is printed for the record.
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libopenblas-dev
+          dpkg-query --show libopenblas-dev
       - name: Bench
         run: cargo bench --workspace --exclude scpn-control-rs
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2

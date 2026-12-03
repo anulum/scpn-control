@@ -71,6 +71,8 @@ certificate monitor.
 
 Build the editable extension from the PyO3 crate:
 
+The Rust crates link the system OpenBLAS, so install its development files first, where `pkg-config` can find them (Debian and Ubuntu: `sudo apt-get install libopenblas-dev`).
+
 ```bash
 python -m pip install maturin
 cd scpn-control-rs/crates/control-python

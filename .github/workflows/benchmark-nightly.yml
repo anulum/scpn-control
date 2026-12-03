@@ -35,6 +35,14 @@ jobs:
         with:
           toolchain: 1.98.0
           components: rustfmt, clippy
+      - name: Install the system OpenBLAS
+        # ndarray-linalg links the distribution's signed OpenBLAS (feature
+        # openblas-system); the installed version is printed for the record.
+        working-directory: .
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends libopenblas-dev
+          dpkg-query --show libopenblas-dev
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12"
