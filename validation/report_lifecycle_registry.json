@@ -1521,7 +1521,7 @@
         "locally_rerunnable": false,
         "status": "external_artifact_blocked"
       },
-      "report_commit": "314c352a90a2704d5b3c98312fde8853c4c6d933",
+      "report_commit": "d8a815c8729e0afb91e9140d8f89d2e8ea68c140",
       "report_sha256": "b8e479be160682d721d8b2075ceb0fb6edd51f995ed5c2310a18e36e0c17e286",
       "source_claim_boundary_present": true,
       "storage_class": "git_tracked"
@@ -2622,7 +2622,7 @@
         "locally_rerunnable": false,
         "status": "external_artifact_blocked"
       },
-      "report_commit": "9abeda4eab71ef8e267d3611500c99bf3268fd50",
+      "report_commit": "d8a815c8729e0afb91e9140d8f89d2e8ea68c140",
       "report_sha256": "79ccc78507a1161f0ad721178fcccb6ac935e1b8041936ce65aa362a0b64937b",
       "source_claim_boundary_present": true,
       "storage_class": "git_tracked"

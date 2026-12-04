@@ -8,7 +8,7 @@
   "claims": [],
   "generated_from": {
     "lifecycle_registry_path": "validation/report_lifecycle_registry.json",
-    "lifecycle_registry_sha256": "11e21d48a93ba901cd26fcc252bdb3a6354469c54a987bdcbef8223bfca0f8d5",
+    "lifecycle_registry_sha256": "a956fb7d2af393af8871244046fc848ce3ef41d030c2e8c5aade633f73bce2f3",
     "registry_source_commit": "a0e2cdfc30ef2b31c46fa318edaa0e91cd51488f"
   },
   "public_claim_count": 0,
