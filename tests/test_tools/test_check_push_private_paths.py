@@ -149,7 +149,11 @@ def repo(tmp_path: Path) -> Path:
         "GEMINI.md",
         "agentic/SHARED_RULES.md",
         "SHARED_INSTRUCTIONS.md",
-        "docs/team_rules.md",
+        "team_rules.md",
+        "Mixed_Instructions.md",
+        "docs/TEAM_RULES.md",
+        "x/y/AGENT_INSTRUCTIONS.md",
+        "docs/SHARED_RULES.MD",
         "HANDOVER_2026-12-03T001148Z_seat_boot.md",
         "x/SESSION_20261203T0140Z_notes.md",
         "BROADCAST_2026-12-02T2130Z_push.md",
@@ -231,6 +235,10 @@ def test_rule_refuses_private_paths(path: str) -> None:
         "RETURN_POLICY.md",
         "docs/routing_2026.md",
         "docs/internals/overview.md",
+        "docs/team_rules.md",
+        "docs/tutorials/28_learning_rules.md",
+        "sub/agent_instructions.md",
+        "docs/Learning_Rules.md",
     ],
 )
 def test_rule_allows_public_paths(path: str) -> None:

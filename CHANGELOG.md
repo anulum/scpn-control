@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-04 — the private-path guard no longer refuses ordinary rules pages
+
+- `tools/check_push_private_paths.sh` refused any `*_rules.md` or
+  `*_instructions.md` in any letter case at any depth, so a tutorial such as
+  `docs/tutorials/28_learning_rules.md` blocked a push. Such names are now
+  refused when written in capitals at any depth, as agent rule files are
+  (`SHARED_RULES.md`), and in any letter case at the repository root; a
+  lower-case page in a subdirectory is allowed. The exact agent file names
+  (`AGENTS.md`, `CLAUDE.md` and the others) and every other rule are unchanged.
+
 ### Private paths refused anywhere in a pushed range
 
 - **Repository hygiene:** `tools/check_push_private_paths.sh` refuses a push

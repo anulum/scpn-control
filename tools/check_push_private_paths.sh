@@ -20,7 +20,11 @@
 #     letter case; the last segment counts too, so a symlink or a submodule
 #     with such a name is refused like the directory;
 #   * agent instruction files: AGENTS.md, CLAUDE.md, CODEX.md, GEMINI.md,
-#     GROK.md, KIMI.md, *_RULES.md and *_INSTRUCTIONS.md, in any letter case;
+#     GROK.md and KIMI.md, in any letter case at any depth; *_RULES.md and
+#     *_INSTRUCTIONS.md at any depth when the name is written in capitals, as
+#     agent rule files are (SHARED_RULES.md), and in any letter case at the
+#     repository root; a lower-case document such as
+#     docs/tutorials/28_learning_rules.md is an ordinary page and is allowed;
 #   * coordination records: a name that starts with ACK_, AUDIT_INDEX_,
 #     BACKLOG_, BROADCAST_, CROSSCHECK_, DECISION_, HANDOVER_, NOTE_, NOTICE_,
 #     PICKUP_, READBACK_, REPLY_, REQUEST_, RESPONSE_, RETURN_, REVIEW_,
@@ -83,9 +87,16 @@ rule_for() {
         previous=$segment
     done
     case ${name,,} in
-        agents.md | claude.md | codex.md | gemini.md | grok.md | kimi.md | *_rules.md | *_instructions.md)
+        agents.md | claude.md | codex.md | gemini.md | grok.md | kimi.md)
             RULE="an agent instruction or rules file"
             return 0
+            ;;
+        *_rules.md | *_instructions.md)
+            local stem=${name%.*}
+            if [[ $path != */* || $stem == "${stem^^}" ]]; then
+                RULE="an agent instruction or rules file"
+                return 0
+            fi
             ;;
     esac
     local record='^(ACK|AUDIT_INDEX|BACKLOG|BROADCAST|CROSSCHECK|DECISION|HANDOVER|NOTE|NOTICE|PICKUP|READBACK|REPLY|REQUEST|RESPONSE|RETURN|REVIEW|ROUTING|RULING|SESSION|SIGN_OFF|SUPERSESSION)_(.*[^0-9])?[0-9]{4}-?[0-9]{2}-?[0-9]{2}T[0-9]{4}'
