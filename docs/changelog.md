@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-04 — the machine-path guard also catches bare user directories and upper-case suffixes
+
+- A per-user or mounted-volume directory without a further path segment,
+  such as a bare home directory at the end of a line or before a quote, is
+  now a finding, and data-surface suffixes match in any letter case.
+
 ### Security — 2026-12-04 — public data and documentation name no machine-local path
 
 - Two retained validation reports recorded paths of the machines that produced

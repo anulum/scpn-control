@@ -239,7 +239,10 @@ DATA_SURFACE_SUFFIXES: Final = frozenset(
 )
 
 WORKSTATION_PATH_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
-    ("workstation path", re.compile(r"(?<![\w.])/(?:home|media|mnt|Users)/[^\s\"'`/\\]+/")),
+    (
+        "workstation path",
+        re.compile(r"(?<![\w.])/(?:home|media|mnt|Users)/[^\s\"'`/\\]+(?:/|(?=[\s\"'`,;)\]]|$))"),
+    ),
     (
         "workstation path",
         re.compile(r"(?<![\w])[A-Za-z]:(?:\\\\|\\|/)(?:Users|Documents and Settings)(?:\\\\|\\|/)", re.IGNORECASE),
@@ -521,7 +524,7 @@ def scan_text(path: str, text: str) -> list[Finding]:
             if pattern.search(line) is not None:
                 findings.append(Finding(path, line_number, category, line.strip()))
                 break
-        if Path(path).suffix in DATA_SURFACE_SUFFIXES:
+        if Path(path).suffix.lower() in DATA_SURFACE_SUFFIXES:
             for category, pattern in WORKSTATION_PATH_PATTERNS:
                 applies = category != "private workspace path" or _is_public_planning_surface(path)
                 if applies and pattern.search(line) is not None:

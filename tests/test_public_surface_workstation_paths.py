@@ -108,3 +108,28 @@ def test_repository_data_surfaces_carry_no_workstation_path() -> None:
         if finding.category in {"workstation path", "private workspace path"}
     ]
     assert findings == []
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "owner directory /home/someone",
+        '"root": "/home/someone"',
+        "mounted at /media/someone, then copied",
+        "see (/Users/someone)",
+    ],
+)
+def test_a_bare_user_or_volume_directory_is_a_finding(line: str) -> None:
+    """A per-user or mounted directory without a further path segment still names a machine."""
+    assert _categories("docs/example.md", line + "\n") == ["workstation path"]
+
+
+@pytest.mark.parametrize("suffix", [".JSON", ".Md", ".YAML", ".TXT"])
+def test_data_surface_suffixes_match_in_any_letter_case(suffix: str) -> None:
+    """Upper-case and mixed-case suffixes are data surfaces too."""
+    assert _categories(f"validation/reports/example{suffix}", "/home/someone/x\n") == ["workstation path"]
+
+
+def test_home_like_words_are_not_findings() -> None:
+    """Words that merely contain a user-directory name are not paths."""
+    assert _categories("docs/example.md", "homepage /homework mnt.example\n") == []
