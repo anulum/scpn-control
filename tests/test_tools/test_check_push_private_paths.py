@@ -190,6 +190,9 @@ def repo(tmp_path: Path) -> Path:
         "DOCS/INTERNAL/plan.md",
         ".Coordination/a.md",
         ".handovers/X/notes.md",
+        "docs/session_logs/day.md",
+        "Session_Logs/x.md",
+        "session_logs",
         "ACK_20261203T223230Z_x.md",
         "CROSSCHECK_20261203T2005Z_x.md",
         "PICKUP_2026-12-03T221900Z_x.md",
@@ -239,6 +242,9 @@ def test_rule_refuses_private_paths(path: str) -> None:
         "docs/tutorials/28_learning_rules.md",
         "sub/agent_instructions.md",
         "docs/Learning_Rules.md",
+        "docs/session_log.md",
+        "session_logs.md",
+        "docs/session_logs_guide/overview.md",
     ],
 )
 def test_rule_allows_public_paths(path: str) -> None:

@@ -15,8 +15,8 @@
 #
 # Refused paths:
 #   * any path that is, or lies inside, a .coordination, .handovers,
-#     04_ARCANE_SAPIENCE, agentic-shared, agentic_project_memory, .claude,
-#     .codex or .gemini directory, or docs/internal, at any depth and in any
+#     session_logs, 04_ARCANE_SAPIENCE, agentic-shared, agentic_project_memory,
+#     .claude, .codex or .gemini directory, or docs/internal, at any depth and in any
 #     letter case; the last segment counts too, so a symlink or a submodule
 #     with such a name is refused like the directory;
 #   * agent instruction files: AGENTS.md, CLAUDE.md, CODEX.md, GEMINI.md,
@@ -75,7 +75,7 @@ rule_for() {
             rest=""
         fi
         case $segment in
-            .coordination | .handovers | 04_arcane_sapience | agentic-shared | agentic_project_memory | .claude | .codex | .gemini)
+            .coordination | .handovers | session_logs | 04_arcane_sapience | agentic-shared | agentic_project_memory | .claude | .codex | .gemini)
                 RULE="inside a private '$segment' directory"
                 return 0
                 ;;
