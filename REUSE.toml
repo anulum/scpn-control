@@ -33,3 +33,15 @@ path = [
 precedence = "override"
 SPDX-FileCopyrightText = "2022 aqkuang"
 SPDX-License-Identifier = "MIT"
+
+# Brand logos identify their owner and are not covered by the AGPL; see
+# LICENSES/LicenseRef-ANULUM-Brand.txt.
+[[annotations]]
+path = [
+    "docs/assets/anulum_logo.png",
+    "docs/assets/fortis_studio_logo.png",
+    "docs/assets/protoscience_logo.png",
+]
+precedence = "override"
+SPDX-FileCopyrightText = "Miroslav Šotek <protoscience@anulum.li>"
+SPDX-License-Identifier = "LicenseRef-ANULUM-Brand"
