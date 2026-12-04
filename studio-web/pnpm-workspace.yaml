@@ -31,6 +31,13 @@ overrides:
   # ^10 but use only the Minimatch class (constructor, match, pattern), which
   # 11.x keeps.
   minimatch: ">=11.0.1 <12.0.0"
+  # cross-spawn, used by ESLint (^7.0.6): GHSA-ghv9-86vm-4v8m (critical) and
+  # GHSA-m6qr-m48x-3xhh (high), Windows command and argument injection, are fixed
+  # in 7.1.0.
+  cross-spawn: ">=7.1.0 <8.0.0"
+  # ws, used by @module-federation/dts-plugin through isomorphic-ws (8.x):
+  # GHSA-37g9-w4hg-h9qr (high, unbounded automatic pong responses) is fixed in 8.23.0.
+  ws: ">=8.23.0 <9.0.0"
   # Require the patched PostCSS line for transitive users; the direct
   # development dependency has its own exact pin in package.json.
   postcss: ">=8.5.18"
