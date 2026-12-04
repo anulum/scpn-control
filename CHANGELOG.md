@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-04 — the plasma coupling direction and mode scope are documented as the code behaves
+
+- `phase.plasma_knm` said `K[i,j]` couples layer j into layer i. The executable
+  convention of `KnmSpec` and `UPDESystem.step` is the reverse: row i is the
+  source and column j the target (`K[0, 1]` alone moves only layer 1). The
+  module text now says so; the built matrices are symmetrised, so no matrix
+  changes.
+- The mode biases act only on the 8- and 16-layer hierarchies. For one to
+  seven layers every mode returns the baseline matrix; the module and
+  `build_knm_plasma` documentation now say this, so a reduced-layer mode is not
+  taken for a distinct model condition.
+- New tests pin both: identical matrices for every mode at one to seven layers,
+  five distinct matrices at eight and sixteen, and the source-row target-column
+  effect of a single directed coupling in `UPDESystem.step`.
+
 ### Fixed — 2026-12-04 — the private-path guard refuses session_logs directories
 
 - `tools/check_push_private_paths.sh` matched session logs only by their file
@@ -23,8 +38,8 @@
 
 - **Repository hygiene:** `tools/check_push_private_paths.sh` refuses a push
   that carries coordination records, session logs, agent instruction and rules
-  files, or files under `.coordination/`, `04_ARCANE_SAPIENCE/`,
-  `agentic-shared/`, `docs/internal/` or an agent state directory.
+  files, or files under the private coordination, memory, shared-agent and
+  internal-documentation directories or an agent state directory.
   Directory names match in any letter case and the last path segment counts,
   so a symlink or submodule named like a private directory is refused too.
   It reads every commit of the pushed range and every pushed tip, so a file that one

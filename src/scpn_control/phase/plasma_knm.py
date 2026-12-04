@@ -41,7 +41,9 @@ Layer hierarchy (8-layer default)
 
 Coupling physics
 ----------------
-K[i,j] encodes the coupling from layer j → layer i.
+K[i, j] is the coupling from layer i (source, row) to layer j (target,
+column), the ``KnmSpec`` and ``UPDESystem.step`` convention. The built
+matrices are symmetrised, so both directions of a pair carry one value.
 
   Micro ↔ Zonal:     Drift-wave / zonal-flow predator–prey
                       Ref: Diamond et al., Plasma Phys. Control. Fusion 47, R35 (2005)
@@ -66,6 +68,11 @@ matrix toward the dominant instability:
   ntm      : example P2↔P5 emphasis
   sawtooth : example P3↔P5 emphasis
   hybrid   : example uniform coupling increase
+
+The biases address layers of the eight-layer hierarchy and its sixteen-layer
+refinement. For the reduced prefixes with one to seven layers no bias applies,
+so every mode returns the baseline matrix and does not define a distinct
+model condition.
 """
 
 from __future__ import annotations
@@ -233,7 +240,11 @@ def _apply_physics_couplings(K: NDArray[np.float64]) -> None:
 
 
 def _apply_mode_bias(K: NDArray[np.float64], mode: str) -> None:
-    """Amplify couplings for a specific instability scenario."""
+    """Amplify couplings for a specific instability scenario.
+
+    Only the eight- and sixteen-layer hierarchies are biased; for ``L < 8`` the
+    matrix is returned unchanged whatever the mode.
+    """
     L = K.shape[0]
     if L < 8:
         return
@@ -331,7 +342,8 @@ def build_knm_plasma(
     ----------
     mode : str
         Instability scenario bias.  One of: baseline, elm, ntm,
-        sawtooth, hybrid.
+        sawtooth, hybrid. The bias applies only for ``L`` of 8 or 16; for
+        ``L`` from 1 to 7 every mode gives the baseline matrix.
     L : int
         Number of plasma layers. The built-in ontology supports ordered
         prefixes from 1 through 8 and the explicit 16-layer refinement.
