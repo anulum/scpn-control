@@ -266,6 +266,35 @@ def test_clean_push_passes(repo: Path) -> None:
     assert "1 commit(s) and 1 tree(s) clean" in run.stderr
 
 
+def test_pre_push_lines_ending_in_crlf_are_read(repo: Path) -> None:
+    """Read a pre-push line that ends in CRLF, as Git for Windows can pass it."""
+    remote = _git(repo, "rev-parse", "origin/main")
+    head = _commit(repo, "feature", {"src/feature.py": "y = 2\n"})
+    line = f"refs/heads/main {head} refs/heads/main {remote}\r\n"
+    run = _guard(repo, "pre-push", "origin", "unused-url", stdin=line)
+    assert run.returncode == 0, run.stderr
+    assert "1 commit(s) and 1 tree(s) clean" in run.stderr
+
+
+def test_crlf_input_still_refuses_a_private_path(repo: Path) -> None:
+    """A CRLF line ending never hides a private path in the pushed range."""
+    remote = _git(repo, "rev-parse", "origin/main")
+    head = _commit(repo, "plant", {".coordination/sessions/log.md": "x\n"})
+    line = f"refs/heads/main {head} refs/heads/main {remote}\r\n"
+    run = _guard(repo, "pre-push", "origin", "unused-url", stdin=line)
+    assert run.returncode == 1
+    assert ".coordination/sessions/log.md" in run.stderr
+
+
+def test_crlf_does_not_turn_a_fifth_field_into_a_valid_line(repo: Path) -> None:
+    """A line with an extra field stays malformed when it ends in CRLF."""
+    remote = _git(repo, "rev-parse", "origin/main")
+    line = f"refs/heads/main {remote} refs/heads/main {remote} extra\r\n"
+    run = _guard(repo, "pre-push", "origin", "unused-url", stdin=line)
+    assert run.returncode == 2
+    assert "malformed pre-push input line" in run.stderr
+
+
 def test_path_planted_in_a_non_head_commit_is_refused(repo: Path) -> None:
     """Refuse a private file that a later commit of the range deletes."""
     remote = _git(repo, "rev-parse", "origin/main")

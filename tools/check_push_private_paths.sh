@@ -46,11 +46,17 @@ set -euo pipefail
 export LC_ALL=C
 
 declare -a COMMITS=() TREES=() REFUSALS=()
-declare -A SEEN_COMMIT=()
+# Bash 3.2 (the macOS /bin/bash) has no associative arrays: commits are then
+# remembered in a newline-separated list instead.
+if ((BASH_VERSINFO[0] >= 4)); then
+    declare -A SEEN_COMMIT=()
+fi
+SEEN_COMMIT_LIST=$'\n'
 RULE=""
 LISTING=""
-# The temporary listing file is removed on every exit path.
-trap 'rm -f "${LISTING:-}"' EXIT
+LOWERED=""
+# The temporary listing files are removed on every exit path.
+trap 'rm -f "${LISTING:-}" "${LOWERED:-}"' EXIT
 
 # Report why the push cannot be checked and exit 2: the guard never passes on an error.
 fail() {
@@ -58,17 +64,23 @@ fail() {
     exit 2
 }
 
-# Set RULE to the reason PATH is refused, or to the empty string.
+# Print ARG in ASCII lower case (LC_ALL=C); portable to Bash 3.2.
+lower_case() {
+    printf '%s' "$1" | tr '[:upper:]' '[:lower:]'
+}
+
+# Set RULE to the reason PATH is refused, or to the empty string. LOWER is PATH in
+# ASCII lower case, so that every comparison ignores letter case.
 rule_for() {
-    local path=$1 name rest segment previous=""
+    local path=$1 lower=$2 name lowered_name rest segment previous=""
     RULE=""
     name=${path##*/}
+    lowered_name=${lower##*/}
     # Every segment counts, the last one too: git lists a symlink or a
     # submodule as a leaf path, so `.coordination` itself must be refused.
-    rest=$path
+    rest=$lower
     while [[ -n $rest ]]; do
         segment=${rest%%/*}
-        segment=${segment,,}
         if [[ $rest == */* ]]; then
             rest=${rest#*/}
         else
@@ -86,14 +98,15 @@ rule_for() {
         fi
         previous=$segment
     done
-    case ${name,,} in
+    case $lowered_name in
         agents.md | claude.md | codex.md | gemini.md | grok.md | kimi.md)
             RULE="an agent instruction or rules file"
             return 0
             ;;
         *_rules.md | *_instructions.md)
             local stem=${name%.*}
-            if [[ $path != */* || $stem == "${stem^^}" ]]; then
+            # Written in capitals: the stem has no lower-case ASCII letter.
+            if [[ $path != */* || $stem != *[a-z]* ]]; then
                 RULE="an agent instruction or rules file"
                 return 0
             fi
@@ -112,31 +125,45 @@ add_commits() {
     local listed commit
     listed=$(git rev-list --reverse "$@" </dev/null) || fail "git rev-list $* failed"
     for commit in $listed; do
-        if [[ -z ${SEEN_COMMIT[$commit]:-} ]]; then
+        if ((BASH_VERSINFO[0] >= 4)); then
+            [[ -n ${SEEN_COMMIT[$commit]:-} ]] && continue
             SEEN_COMMIT[$commit]=1
-            COMMITS+=("$commit")
+        else
+            case $SEEN_COMMIT_LIST in
+                *$'\n'"$commit"$'\n'*) continue ;;
+            esac
+            SEEN_COMMIT_LIST+="$commit"$'\n'
         fi
+        COMMITS+=("$commit")
     done
 }
 
-# Read NUL-separated paths from FILE and record every refused one for WHERE.
+# Read NUL-separated paths from FILE and record every refused one for WHERE. The
+# whole listing is lowered once; Bash 3.2 lists a path that a merge brings in from
+# two parents twice instead of skipping the repeat.
 refuse_from() {
-    local where=$1 file=$2 path
-    declare -A seen=()
-    while IFS= read -r -d '' path; do
-        [[ -n ${seen[$path]:-} ]] && continue
-        seen[$path]=1
-        rule_for "$path"
+    local where=$1 file=$2 path lower
+    tr '[:upper:]' '[:lower:]' <"$file" >"$LOWERED" || fail "cannot lower the path listing"
+    if ((BASH_VERSINFO[0] >= 4)); then
+        local -A seen=()
+    fi
+    while IFS= read -r -d '' path <&3 && IFS= read -r -d '' lower <&4; do
+        if ((BASH_VERSINFO[0] >= 4)); then
+            [[ -n ${seen[$path]:-} ]] && continue
+            seen[$path]=1
+        fi
+        rule_for "$path" "$lower"
         if [[ -n $RULE ]]; then
             REFUSALS+=("  $where: $path — $RULE")
         fi
-    done <"$file"
+    done 3<"$file" 4<"$LOWERED"
 }
 
 # Record every refused path of each selected commit and of each pushed tree.
 scan() {
     local commit tree
     LISTING=$(mktemp) || fail "cannot create a temporary file"
+    LOWERED=$(mktemp) || fail "cannot create a temporary file"
     for commit in ${COMMITS[@]+"${COMMITS[@]}"}; do
         # -m compares a merge with each parent, so content that a merge brings in
         # is read too; --diff-filter=d drops deletions, which the guard welcomes.
@@ -157,6 +184,12 @@ read_pre_push_input() {
     local remote=$1 local_ref local_oid remote_ref remote_oid extra
     local oid='^([0-9a-f]{40}|[0-9a-f]{64})$'
     while IFS=' ' read -r local_ref local_oid remote_ref remote_oid extra || [[ -n ${local_ref:-} ]]; do
+        # A CRLF line ending (Git for Windows) leaves a carriage return on the last field.
+        if [[ -n $extra ]]; then
+            extra=${extra%$'\r'}
+        else
+            remote_oid=${remote_oid%$'\r'}
+        fi
         if [[ -z $local_ref && -z $local_oid ]]; then
             continue
         fi
@@ -223,7 +256,7 @@ main() {
         classify)
             local path
             for path in "$@"; do
-                rule_for "$path"
+                rule_for "$path" "$(lower_case "$path")"
                 if [[ -n $RULE ]]; then
                     printf 'refused\t%s\t%s\n' "$path" "$RULE"
                 else
