@@ -234,6 +234,19 @@ PLANNING_CONTEXT_ALLOWLIST: Final[dict[str, tuple[re.Pattern[str], ...]]] = {
     "docs/use_cases.md": (re.compile(r"^\s*##\s+How to apply this page to planning\s*$", re.IGNORECASE),),
 }
 
+DATA_SURFACE_SUFFIXES: Final = frozenset(
+    {".cfg", ".csv", ".html", ".ini", ".json", ".md", ".toml", ".txt", ".yaml", ".yml"}
+)
+
+WORKSTATION_PATH_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
+    ("workstation path", re.compile(r"(?<![\w.])/(?:home|media|mnt|Users)/[^\s\"'`/\\]+/")),
+    (
+        "workstation path",
+        re.compile(r"(?<![\w])[A-Za-z]:(?:\\\\|\\|/)(?:Users|Documents and Settings)(?:\\\\|\\|/)", re.IGNORECASE),
+    ),
+    ("private workspace path", re.compile(r"agentic_group_workspace/|agentic-shared/|04_ARCANE_SAPIENCE/")),
+)
+
 CHANGELOG_INTERNAL_PATTERNS: Final[tuple[tuple[str, re.Pattern[str]], ...]] = (
     (
         "public changelog internal AI profile",
@@ -473,6 +486,10 @@ def scan_text(path: str, text: str) -> list[Finding]:
     identifier/promotion checks still apply. Bounded context matches suppress
     promotion, path-specific and planning rules for that line, after identifier
     inspection. Narrow reviewed planning exceptions depend on the exact path.
+    On data and documentation surfaces (``DATA_SURFACE_SUFFIXES``) a per-user,
+    mounted-volume or Windows user-profile path is a finding on every line,
+    inside fences too, and Markdown or JSON may not name a private workspace
+    directory; source code keeps its synthetic path examples.
     No filesystem access, mutation, cache, rendering or semantic claim proof is
     provided. Findings retain source text for the local operator's report.
 
@@ -504,6 +521,12 @@ def scan_text(path: str, text: str) -> list[Finding]:
             if pattern.search(line) is not None:
                 findings.append(Finding(path, line_number, category, line.strip()))
                 break
+        if Path(path).suffix in DATA_SURFACE_SUFFIXES:
+            for category, pattern in WORKSTATION_PATH_PATTERNS:
+                applies = category != "private workspace path" or _is_public_planning_surface(path)
+                if applies and pattern.search(line) is not None:
+                    findings.append(Finding(path, line_number, category, line.strip()))
+                    break
         if _is_allowed_context(line):
             continue
         for category, pattern in BANNED_PATTERNS:

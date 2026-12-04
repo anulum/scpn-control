@@ -25,7 +25,7 @@
   },
   "data_provenance": {
     "licence": "MIT",
-    "manifest_path": "/media/anulum/GOTM/aaa_God_of_the_Math_Collection/00_DATASETS/mast_disruption/campaign01/dataset/mast-disruption-campaign01.manifest.json",
+    "manifest_path": "<dataset-archive>/mast_disruption/campaign01/dataset/mast-disruption-campaign01.manifest.json",
     "source_kind": "local_archive",
     "source_uri": "s3://mast/level2/shots",
     "synthetic": false

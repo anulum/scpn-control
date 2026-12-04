@@ -1522,7 +1522,7 @@
         "status": "external_artifact_blocked"
       },
       "report_commit": "314c352a90a2704d5b3c98312fde8853c4c6d933",
-      "report_sha256": "3ebbcc0254f28f56ba00d8d800f88b90b6d376c12fc09263d37f544c5d03c458",
+      "report_sha256": "b8e479be160682d721d8b2075ceb0fb6edd51f995ed5c2310a18e36e0c17e286",
       "source_claim_boundary_present": true,
       "storage_class": "git_tracked"
     },
@@ -2623,7 +2623,7 @@
         "status": "external_artifact_blocked"
       },
       "report_commit": "9abeda4eab71ef8e267d3611500c99bf3268fd50",
-      "report_sha256": "015bbc820bdc0790e06b5f6ec60b68ef1a3f18b9851cc790dc57cd2a2d314830",
+      "report_sha256": "79ccc78507a1161f0ad721178fcccb6ac935e1b8041936ce65aa362a0b64937b",
       "source_claim_boundary_present": true,
       "storage_class": "git_tracked"
     },

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Security — 2026-12-04 — public data and documentation name no machine-local path
+
+- Two retained validation reports recorded paths of the machines that produced
+  them: `validation/reports/mast_disruption/auc_campaign01.json` named the local
+  dataset archive, and `validation/reports/free_boundary_tracking_acceptance.json`
+  named nineteen Windows temporary-directory files. They now read
+  `<dataset-archive>/…` and `<temporary-directory>/…`; every number, flag and
+  other value is unchanged, and their lifecycle records carry the new report
+  digests. Both stay external-artifact-blocked with every claim flag false.
+- `tools/check_public_surface_hygiene.py` now refuses, on data and documentation
+  surfaces (JSON, Markdown, text, YAML, TOML, CSV, HTML, CFG, INI), any per-user,
+  mounted-volume or Windows user-profile path on every line, fenced examples
+  included, and refuses Markdown or JSON that names a private workspace
+  directory. Source code keeps its synthetic path examples.
+
 ### Fixed — 2026-12-04 — the plasma coupling direction and mode scope are documented as the code behaves
 
 - `phase.plasma_knm` said `K[i,j]` couples layer j into layer i. The executable

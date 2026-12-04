@@ -81,7 +81,7 @@
           "true_divertor_rms": null,
           "divertor_max_abs": null,
           "true_divertor_max_abs": null,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\nominal.json"
+          "config_path": "<temporary-directory>/nominal.json"
         },
         "thresholds": {
           "max_final_tracking_error_norm": 0.02,
@@ -171,7 +171,7 @@
           "true_divertor_rms": null,
           "divertor_max_abs": null,
           "true_divertor_max_abs": null,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\kick.json"
+          "config_path": "<temporary-directory>/kick.json"
         },
         "thresholds": {
           "max_final_tracking_error_norm": 0.02,
@@ -263,7 +263,7 @@
           "true_divertor_rms": null,
           "divertor_max_abs": null,
           "true_divertor_max_abs": null,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\measurement.json"
+          "config_path": "<temporary-directory>/measurement.json"
         },
         "thresholds": {
           "min_measured_true_gap": 0.02,
@@ -354,7 +354,7 @@
           "true_divertor_rms": null,
           "divertor_max_abs": null,
           "true_divertor_max_abs": null,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\measurement_corrected.json"
+          "config_path": "<temporary-directory>/measurement_corrected.json"
         },
         "thresholds": {
           "max_measured_true_gap": 1e-10,
@@ -449,7 +449,7 @@
           "true_divertor_rms": null,
           "divertor_max_abs": null,
           "true_divertor_max_abs": null,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\latency.json"
+          "config_path": "<temporary-directory>/latency.json"
         },
         "thresholds": {
           "min_delayed_observation_error_norm": 0.005,
@@ -539,7 +539,7 @@
           "true_divertor_rms": null,
           "divertor_max_abs": null,
           "true_divertor_max_abs": null,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\latency_corrected.json"
+          "config_path": "<temporary-directory>/latency_corrected.json"
         },
         "thresholds": {
           "max_estimated_observation_error_norm": 0.01,
@@ -639,7 +639,7 @@
           "true_divertor_rms": 0.0013498774139692926,
           "divertor_max_abs": 0.0018713551631840408,
           "true_divertor_max_abs": 0.0018713551631840408,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\topology_kick.json"
+          "config_path": "<temporary-directory>/topology_kick.json"
         },
         "thresholds": {
           "max_final_tracking_error_norm": 0.02,
@@ -749,7 +749,7 @@
           "true_divertor_rms": 0.0011792788934691404,
           "divertor_max_abs": 0.046011995278248174,
           "true_divertor_max_abs": 0.0013256179592804895,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\topology_supervisor_measurement_fault.json"
+          "config_path": "<temporary-directory>/topology_supervisor_measurement_fault.json"
         },
         "thresholds": {
           "min_x_point_position_gap": 0.1,
@@ -881,7 +881,7 @@
           "true_divertor_rms": 0.0011792745199848077,
           "divertor_max_abs": 0.0013256121803349175,
           "true_divertor_max_abs": 0.0013256121803349175,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\topology_supervisor_measurement_corrected.json"
+          "config_path": "<temporary-directory>/topology_supervisor_measurement_corrected.json"
         },
         "thresholds": {
           "max_x_point_position_gap": 1e-10,
@@ -1013,7 +1013,7 @@
           "true_divertor_rms": 0.0011792788967075437,
           "divertor_max_abs": 0.041011992655269086,
           "true_divertor_max_abs": 0.0013256179628574616,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\topology_supervisor_measurement_latency.json"
+          "config_path": "<temporary-directory>/topology_supervisor_measurement_latency.json"
         },
         "thresholds": {
           "min_x_point_position_gap": 0.1,
@@ -1149,7 +1149,7 @@
           "true_divertor_rms": 0.0011792745199848077,
           "divertor_max_abs": 0.0013256185176179769,
           "true_divertor_max_abs": 0.0013256121803349175,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\topology_supervisor_measurement_latency_corrected.json"
+          "config_path": "<temporary-directory>/topology_supervisor_measurement_latency_corrected.json"
         },
         "thresholds": {
           "max_x_point_position_gap": 1e-10,
@@ -1283,7 +1283,7 @@
           "true_divertor_rms": 0.0013498917998503392,
           "divertor_max_abs": 0.04462267255021818,
           "true_divertor_max_abs": 0.0018713737569623912,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\topology_combined_measurement.json"
+          "config_path": "<temporary-directory>/topology_combined_measurement.json"
         },
         "thresholds": {
           "min_x_point_position_gap": 0.1,
@@ -1401,7 +1401,7 @@
           "true_divertor_rms": 0.0013498774139692926,
           "divertor_max_abs": 0.0018713551631840408,
           "true_divertor_max_abs": 0.0018713551631840408,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\topology_combined_measurement_corrected.json"
+          "config_path": "<temporary-directory>/topology_combined_measurement_corrected.json"
         },
         "thresholds": {
           "max_x_point_position_gap": 1e-10,
@@ -1519,7 +1519,7 @@
           "true_divertor_rms": 0.0011791781658412525,
           "divertor_max_abs": 0.04601193425382849,
           "true_divertor_max_abs": 0.0013254853298026448,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\topology_measurement.json"
+          "config_path": "<temporary-directory>/topology_measurement.json"
         },
         "thresholds": {
           "min_x_point_position_gap": 0.1,
@@ -1637,7 +1637,7 @@
           "true_divertor_rms": 0.0011792620976046613,
           "divertor_max_abs": 0.0013255956317247408,
           "true_divertor_max_abs": 0.0013255956317247408,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\topology_measurement_corrected.json"
+          "config_path": "<temporary-directory>/topology_measurement_corrected.json"
         },
         "thresholds": {
           "max_x_point_position_gap": 1e-10,
@@ -1755,7 +1755,7 @@
           "true_divertor_rms": 0.0011792563954088615,
           "divertor_max_abs": 0.04101198052356561,
           "true_divertor_max_abs": 0.001325589194339366,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\topology_measurement_latency.json"
+          "config_path": "<temporary-directory>/topology_measurement_latency.json"
         },
         "thresholds": {
           "min_x_point_position_gap": 0.1,
@@ -1877,7 +1877,7 @@
           "true_divertor_rms": 0.0011792620976046613,
           "divertor_max_abs": 0.0013255956317247408,
           "true_divertor_max_abs": 0.0013255956317247408,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\topology_measurement_latency_corrected.json"
+          "config_path": "<temporary-directory>/topology_measurement_latency_corrected.json"
         },
         "thresholds": {
           "max_x_point_position_gap": 1e-10,
@@ -2005,7 +2005,7 @@
           "true_divertor_rms": 0.0011792745199848077,
           "divertor_max_abs": 0.0013256121803349175,
           "true_divertor_max_abs": 0.0013256121803349175,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\supervisor_fallback.json"
+          "config_path": "<temporary-directory>/supervisor_fallback.json"
         },
         "unsupervised_reference": {
           "steps": 4,
@@ -2090,7 +2090,7 @@
           "true_divertor_rms": 0.0011792579275748914,
           "divertor_max_abs": 0.001325590082153938,
           "true_divertor_max_abs": 0.001325590082153938,
-          "config_path": "C:\\Users\\forti\\AppData\\Local\\Temp\\scpn_free_boundary_acceptance_47c6l54x\\unsupervised_safety_reference.json"
+          "config_path": "<temporary-directory>/unsupervised_safety_reference.json"
         },
         "thresholds": {
           "min_supervisor_intervention_count": 1,
