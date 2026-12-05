@@ -184,11 +184,13 @@ read_pre_push_input() {
     local remote=$1 local_ref local_oid remote_ref remote_oid extra
     local oid='^([0-9a-f]{40}|[0-9a-f]{64})$'
     while IFS=' ' read -r local_ref local_oid remote_ref remote_oid extra || [[ -n ${local_ref:-} ]]; do
-        # A CRLF line ending (Git for Windows) leaves a carriage return on the last field.
+        # A CRLF line ending (Git for Windows, or a text-mode writer that turns
+        # every newline into CRLF, so one CRLF arrives as CR CR LF) leaves
+        # carriage returns on the last field; no reference or object name has one.
         if [[ -n $extra ]]; then
-            extra=${extra%$'\r'}
+            extra=${extra%%$'\r'*}
         else
-            remote_oid=${remote_oid%$'\r'}
+            remote_oid=${remote_oid%%$'\r'*}
         fi
         if [[ -z $local_ref && -z $local_oid ]]; then
             continue

@@ -276,6 +276,16 @@ def test_pre_push_lines_ending_in_crlf_are_read(repo: Path) -> None:
     assert "1 commit(s) and 1 tree(s) clean" in run.stderr
 
 
+def test_doubled_carriage_returns_are_read(repo: Path) -> None:
+    """Read a line ending in CR CR LF, which a text-mode writer on Windows produces."""
+    remote = _git(repo, "rev-parse", "origin/main")
+    head = _commit(repo, "feature", {"src/feature.py": "y = 3\n"})
+    line = f"refs/heads/main {head} refs/heads/main {remote}\r\r\n"
+    run = _guard(repo, "pre-push", "origin", "unused-url", stdin=line)
+    assert run.returncode == 0, run.stderr
+    assert "1 commit(s) and 1 tree(s) clean" in run.stderr
+
+
 def test_crlf_input_still_refuses_a_private_path(repo: Path) -> None:
     """A CRLF line ending never hides a private path in the pushed range."""
     remote = _git(repo, "rev-parse", "origin/main")
