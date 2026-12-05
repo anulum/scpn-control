@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.25.0] - 2026-12-04
+
 ### Documentation — 2026-12-05 — the owner's brand kit in `docs/assets/brand`
 
 - The PROTOSCIENCE logo, the ANULUM "aaa" mark and the SCPN Systems Integration
@@ -9,8 +11,6 @@
   copied byte for byte from the owner's kit under
   `LicenseRef-Owner-Supplied-Emblem`. A test pins their SHA-256 digests and the
   licence, and the large-file hook exempts only the 879 KB ANULUM mark PNG.
-
-## [0.25.0] - 2026-12-04
 
 ### Security — 2026-12-04 — patched Studio web and Python dependencies, Rust crates and pinned actions
 
@@ -49,8 +49,10 @@
   associative arrays are missing, and paths are lowered with `tr` under
   `LC_ALL=C`.
 - A pre-push line that ends in CRLF, as Git for Windows can pass it, is read
-  instead of being refused as malformed; a fifth field still makes the line
-  malformed. Three tests cover CRLF input.
+  instead of being refused as malformed, and so is one that ends in CR CR LF,
+  which a text-mode writer on Windows produces; a fifth field still makes the
+  line malformed. Four tests cover these line endings, and the test that
+  removes an object file first makes it writable, as Windows requires.
 
 ### Fixed — 2026-12-04 — the machine-path guard also catches bare user directories and upper-case suffixes
 
