@@ -127,16 +127,19 @@ jobs:
           mkdir -p .ci-test-shard
           python -m tools.pytest_shards select --shard "${{ matrix.shard }}/6" \
             --timings .ci-timing/test.json --receipt .ci-test-shard/selection.json \
-            > .ci-test-shard/modules.txt
+            | tr -d '\r' > .ci-test-shard/modules.txt
       - name: Test
         shell: bash
         env:
           PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
-        # python -m puts the checkout on sys.path for the timing plugin. The
-        # loop runs under Bash 3.2 and drops the CR of Windows text output.
+        # python -m puts tools/ on sys.path; the CR-free list is read under
+        # Bash 3.2, and each listed module must exist before pytest starts.
         run: |
           modules=()
-          while IFS= read -r module; do modules+=("${module%$'\r'}"); done < .ci-test-shard/modules.txt
+          while IFS= read -r module; do
+            test -f "$module" || { echo "selected module not found: $module" >&2; exit 1; }
+            modules+=("$module")
+          done < .ci-test-shard/modules.txt
           python -m pytest -p hypothesis.extra.pytestplugin \
             -p tools.pytest_timing_plugin --module-timings .ci-test-shard/timings.json \
             "${modules[@]}" -v --tb=short -x
