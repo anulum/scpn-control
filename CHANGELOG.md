@@ -2,6 +2,48 @@
 
 ## Unreleased
 
+## [0.25.0] - 2026-12-04
+
+### Security — 2026-12-04 — patched Studio web and Python dependencies, Rust crates and pinned actions
+
+- `studio-web` overrides cross-spawn to `>=7.1.0 <8.0.0` (GHSA-ghv9-86vm-4v8m,
+  critical; GHSA-m6qr-m48x-3xhh, high) and ws to `>=8.23.0 <9.0.0`
+  (GHSA-37g9-w4hg-h9qr, high); the lock resolves 7.1.2 and 8.23.1.
+- `studio-web` raises the minimatch override to `>=11.0.10 <12.0.0`
+  (GHSA-3924-r96c-gp9w, low); the lock resolves 11.0.10, and the changed-Studio
+  static profile binds the new lock after a frozen reinstall on Node 22.23.2
+  and pnpm 11.25.0.
+- filelock moves to 4.3.2 in the hash-pinned ci-audit, ci-precommit, ci-rl and
+  ci-torch sets and in `uv.lock` (GHSA-jcf5-mpj4-xfg8, GHSA-c7vg-7rqj-fjhq,
+  GHSA-cx2x-xp53-fq3w, GHSA-57mc-wxv7-332q, GHSA-f65c-c2qh-wf3m and
+  GHSA-qg3h-xpfc-449f, fixed in 4.3.0).
+- `uv.lock` now resolves jax and jaxlib 0.7.2, which the fusion extras
+  (`scpn-fusion[ml]>=4.1`) require; the lock had not been refreshed for them.
+- `scpn-control-rs`: sha2 0.11.3, io-uring 0.7.17 and z3 0.25 for the formal
+  worker; the lock drops the unused windows-sys 0.48 family.
+- cargo-deny-action v2.1.5, codeql-action v4.39.5, ossf/scorecard-action
+  v2.6.0 and the action-gh-release v3 commit, pinned by full SHA.
+
+### Documentation — 2026-12-04 — the pitch page and README tree state the generated 875 Python test files
+
+- Both now read the count of the generated capability manifest.
+
+### Documentation — 2026-12-04 — the README logo block names PROTOSCIENCE
+
+- The README ends with the PROTOSCIENCE logo above the ANULUM three-letter mark
+  and the Fortis Studio logo, each at a fixed height; the logos carry the
+  brand licence.
+
+### Fixed — 2026-12-04 — the pushed-range guard runs under Bash 3.2 and reads CRLF input
+
+- `tools/check_push_private_paths.sh` no longer needs Bash 4, so it runs under
+  the macOS `/bin/bash` 3.2: commits are deduplicated in a list when
+  associative arrays are missing, and paths are lowered with `tr` under
+  `LC_ALL=C`.
+- A pre-push line that ends in CRLF, as Git for Windows can pass it, is read
+  instead of being refused as malformed; a fifth field still makes the line
+  malformed. Three tests cover CRLF input.
+
 ### Fixed — 2026-12-04 — the machine-path guard also catches bare user directories and upper-case suffixes
 
 - A per-user or mounted-volume directory without a further path segment,
