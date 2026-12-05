@@ -20,6 +20,8 @@ repos:
         exclude: ^tests/fixtures/reactor_semantic/(torax_runtime_review_envelope_v1|tokamak_device_diagnostic_review_v1|mif_regime_assessment_spo_1_3_1|mif_regime_assessment_spo_1_4_3)\.json$
       - id: check-added-large-files
         args: [--maxkb=500]
+        # The owner's brand kit is copied byte for byte; its ANULUM mark is 879 KB.
+        exclude: ^docs/assets/brand/anulum_aaa_transparent\.png$
       - id: check-merge-conflict
       - id: detect-private-key
 

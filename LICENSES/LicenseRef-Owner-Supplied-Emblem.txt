@@ -1,0 +1,10 @@
+Owner-supplied PROTOSCIENCE, ANULUM and SCPN Systems Integration and Control marks
+
+The files in docs/assets/brand/ are the PROTOSCIENCE logo, the ANULUM "aaa" mark
+and the SCPN Systems Integration and Control (SCPN-SIC) emblem and logo. They
+identify the project, its umbrella brand and its owner in the README and the
+documentation. The owner authorised this use on 4 December 2026. This identifier
+records that the marks are separately supplied assets, copied unmodified. They are
+not licensed under the GNU Affero General Public License or under any other
+licence that covers this repository, and no redistribution or trademark licence is
+granted or asserted by the image metadata. Contact protoscience@anulum.li.

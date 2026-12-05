@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Documentation — 2026-12-05 — the owner's brand kit in `docs/assets/brand`
+
+- The PROTOSCIENCE logo, the ANULUM "aaa" mark and the SCPN Systems Integration
+  and Control emblem and logo (colour and white, SVG and 2048-pixel PNG) are
+  copied byte for byte from the owner's kit under
+  `LicenseRef-Owner-Supplied-Emblem`. A test pins their SHA-256 digests and the
+  licence, and the large-file hook exempts only the 879 KB ANULUM mark PNG.
+
 ## [0.25.0] - 2026-12-04
 
 ### Security — 2026-12-04 — patched Studio web and Python dependencies, Rust crates and pinned actions

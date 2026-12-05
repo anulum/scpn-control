@@ -34,6 +34,14 @@ precedence = "override"
 SPDX-FileCopyrightText = "2022 aqkuang"
 SPDX-License-Identifier = "MIT"
 
+# The owner's brand kit, copied byte for byte; see
+# LICENSES/LicenseRef-Owner-Supplied-Emblem.txt.
+[[annotations]]
+path = "docs/assets/brand/**"
+precedence = "override"
+SPDX-FileCopyrightText = "Miroslav Šotek <protoscience@anulum.li>"
+SPDX-License-Identifier = "LicenseRef-Owner-Supplied-Emblem"
+
 # Brand logos identify their owner and are not covered by the AGPL; see
 # LICENSES/LicenseRef-ANULUM-Brand.txt.
 [[annotations]]

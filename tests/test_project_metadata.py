@@ -492,3 +492,63 @@ def test_mast_optional_runtime_is_locked_and_installed_in_full_test_lane() -> No
         assert Version(version[1]) in req.specifier
     assert "--hash=sha256:" in pinned
     assert "pip install --require-hashes -r requirements/ci-mast.txt" in read_ci_workflow_source()
+
+
+_BRAND_KIT_SHA256 = {
+    "PROTOSCIENCE.svg": "4e9ce3e8daad06abfd40adaacf6cc1eb0fb9d5de54ce870f6811716f6cba4763",
+    "PROTOSCIENCE_transparent.png": "b92ca43e3d9efb4450404700bab83d98d32dcaf1bd29cafead7c609f9ef5df2f",
+    "anulum_aaa.svg": "350b0de8ade43bc49fcc36a3970f9fc6bbcc0e4f263f379d660f88e31cb30115",
+    "anulum_aaa_transparent.png": "ff8aed2b25fc66a5f8092df7d7580a9e298c82d0f65716b81c852a1eed3a4e5e",
+    "SCPN-SYSTEMS-INTEGRATION/SCPN-SIC_emblem_color.svg": "0c2319a3bb8f3f4ab92892754d88776a9d710b255ee85f6c2c92db30d0d35fc4",
+    "SCPN-SYSTEMS-INTEGRATION/SCPN-SIC_emblem_color_2048.png": "924621d3effa5f2c8e78d9701c6d7827bb2474fc1068df50a17527a676cc2e79",
+    "SCPN-SYSTEMS-INTEGRATION/SCPN-SIC_emblem_white.svg": "1f9b999e5a01127a8b16aa477e8e20be797ff778d668ddb5dd0f7b1bbd54923e",
+    "SCPN-SYSTEMS-INTEGRATION/SCPN-SIC_emblem_white_2048.png": "aae16c284bd442bae66d92a0c87fbd3d146e5dd9c2b6ca65fba41482346ea18d",
+    "SCPN-SYSTEMS-INTEGRATION/SCPN-SIC_logo_color.svg": "cc6e01a039f05660b8582504cd0f4a7c2a007d643b0198559f602ba0b7cb648e",
+    "SCPN-SYSTEMS-INTEGRATION/SCPN-SIC_logo_color_2048.png": "17426892e1059b08ce859d2637a947ba18b928309805ddcbc15abb9a41f17e87",
+    "SCPN-SYSTEMS-INTEGRATION/SCPN-SIC_logo_white.svg": "5f554a9090c47337f66a88f2b9898d683e83969054648aba7ead2e35c9863d39",
+    "SCPN-SYSTEMS-INTEGRATION/SCPN-SIC_logo_white_2048.png": "264caf8d4a8ef6ec011dd5bd35235434d64271cd8e8101b42429a6bdce8eb0a0",
+}
+
+
+def test_owner_brand_kit_is_unmodified_and_outside_the_agpl() -> None:
+    """The owner's brand kit is byte for byte the kit and carries the owner's terms, not the AGPL."""
+    root = Path(__file__).resolve().parents[1]
+    kit = root / "docs" / "assets" / "brand"
+    found = {
+        path.relative_to(kit).as_posix(): hashlib.sha256(path.read_bytes()).hexdigest()
+        for path in sorted(kit.rglob("*"))
+        if path.is_file()
+    }
+    assert found == _BRAND_KIT_SHA256
+
+    annotations = tomllib.loads((root / "REUSE.toml").read_text(encoding="utf-8"))["annotations"]
+    kit_entries = [entry for entry in annotations if entry["path"] == "docs/assets/brand/**"]
+    assert len(kit_entries) == 1
+    assert kit_entries[0]["precedence"] == "override"
+    assert kit_entries[0]["SPDX-FileCopyrightText"] == "Miroslav Šotek <protoscience@anulum.li>"
+    assert kit_entries[0]["SPDX-License-Identifier"] == "LicenseRef-Owner-Supplied-Emblem"
+    terms = " ".join((root / "LICENSES" / "LicenseRef-Owner-Supplied-Emblem.txt").read_text(encoding="utf-8").split())
+    assert "not licensed under the GNU Affero General Public License" in terms
+    assert "copied unmodified" in terms
+
+
+def test_only_the_oversized_brand_mark_is_exempt_from_the_large_file_hook() -> None:
+    """The 500 KB hook keeps every other file; its single exception is the 879 KB ANULUM mark."""
+    root = Path(__file__).resolve().parents[1]
+    hooks = (root / ".pre-commit-config.yaml").read_text(encoding="utf-8")
+    assert hooks.count("- id: check-added-large-files") == 1
+    block = re.search(
+        r"- id: check-added-large-files\n\s+args: \[\"?--maxkb=500\"?\]\n\s+#[^\n]*\n\s+exclude: (\S+)\n",
+        hooks,
+    )
+    assert block is not None
+    assert block[1] == r"^docs/assets/brand/anulum_aaa_transparent\.png$"
+    kit = root / "docs" / "assets" / "brand"
+    oversized = sorted(
+        path.relative_to(kit).as_posix()
+        for path in kit.rglob("*")
+        if path.is_file() and -(-path.stat().st_size // 1024) > 500
+    )
+    assert oversized == ["anulum_aaa_transparent.png"]
+    assert re.fullmatch(block[1], "docs/assets/brand/anulum_aaa_transparent.png")
+    assert not re.fullmatch(block[1], "docs/assets/brand/anulum_aaa.svg")
