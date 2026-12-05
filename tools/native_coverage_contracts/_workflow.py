@@ -20,7 +20,7 @@ from typing import NoReturn, cast
 import yaml
 from yaml.nodes import MappingNode, Node
 
-from tools.native_coverage_contracts._steps import _active, _combined, _mapping, _producer
+from tools.native_coverage_contracts._steps import _active, _combined, _mapping, _producer, _python_producer
 
 _RUST_TESTS = (
     "tests/test_aer_observation_rust_parity.py",
@@ -89,6 +89,17 @@ def _needs(value: object, expected: tuple[str, ...]) -> bool:
         and all(isinstance(item, str) for item in items)
         and len(items) == len(expected)
         and set(items) == set(expected)
+    )
+
+
+def _needs_include(value: object, required: str) -> bool:
+    """Require a unique string dependency list that names ``required``."""
+    items = [value] if isinstance(value, str) else value
+    return (
+        isinstance(items, list)
+        and all(isinstance(item, str) for item in items)
+        and len(set(items)) == len(items)
+        and required in items
     )
 
 
@@ -170,6 +181,9 @@ def _distributed_jobs(policy_path: Path) -> tuple[dict[str, dict[str, object]], 
             and call.get("uses") == "./" + workflow
         )
         jobs[job_id] = _context_job(root, _mapping(root["jobs"]).get(job_id)) if enabled else {}
+        if category_id == "python-quality":
+            shard = "python-coverage-shard"
+            jobs[shard] = _context_job(root, _mapping(root["jobs"]).get(shard)) if enabled and shard in owners else {}
         if category_id == "native-coverage":
             needs_ok = needs_ok and enabled
     if seen != set(required):
@@ -191,8 +205,13 @@ def _workflow_checks(text: str, *, policy_path: Path | None) -> tuple[bool, bool
         jobs = {name: _context_job(root, job) for name, job in _mapping(root["jobs"]).items()}
         needs = _needs(jobs.get("native-coverage-combine", {}).get("needs"), ("python-tests", "rust-python-interop"))
     combined = jobs.get("native-coverage-combine", {})
+    python = _mapping(jobs.get("python-tests"))
     return (
-        _producer(_mapping(jobs.get("python-tests"))),
+        _python_producer(
+            python,
+            _mapping(jobs.get("python-coverage-shard")),
+            _needs_include(python.get("needs"), "python-coverage-shard"),
+        ),
         _producer(_mapping(jobs.get("rust-python-interop")), _RUST_TESTS),
         _combined(combined, needs),
     )

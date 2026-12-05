@@ -21,19 +21,50 @@ env:
   PYTHONPATH: ${{ github.workspace }}/src
 
 jobs:
-  # ─── Job 1: Python tests ───
-  python-tests:
+  # ─── Job 1: Python tests, in duration-balanced shards ───
+  python-test-timing:
+    # One timing snapshot per run; a cache miss is a cold, complete run.
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Restore the latest measured module durations
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .ci-timing
+          key: control-test-timings-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: control-test-timings-v1-
+      - name: Start cold when no measurement exists
+        run: |
+          mkdir -p .ci-timing
+          for name in test coverage; do
+            test -f ".ci-timing/$name.json" \
+              || printf '{"durations": {}, "schema": 1}\n' > ".ci-timing/$name.json"
+          done
+      - name: Share this run's timing snapshots
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: test-shards-timing
+          path: .ci-timing
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  python-shard:
+    # Each lane's suite without the coverage extras, in six shards.
+    needs: [python-test-timing]
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest]
-        python-version: ["3.11", "3.12", "3.13"]
+        lane: [linux-3.11, linux-3.12, linux-3.13, windows-3.12, macos-3.12]
+        shard: [1, 2, 3, 4, 5, 6]
         include:
-          - os: windows-2025
-            python-version: "3.12"
-          - os: macos-latest
-            python-version: "3.12"
+          - {lane: linux-3.11, os: ubuntu-latest, python-version: "3.11"}
+          - {lane: linux-3.12, os: ubuntu-latest, python-version: "3.12"}
+          - {lane: linux-3.13, os: ubuntu-latest, python-version: "3.13"}
+          - {lane: windows-3.12, os: windows-2025, python-version: "3.12"}
+          - {lane: macos-3.12, os: macos-latest, python-version: "3.12"}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
@@ -49,12 +80,13 @@ jobs:
           # The docstring debt ratchet and its tests measure with the pinned linter.
           pip install --require-hashes -r requirements/ci-lint.txt
           pip install --require-hashes -r requirements/ci-mast.txt
-          # Real phase-video tests need Matplotlib and Pillow before the matrix Test step.
+          # Real phase-video tests need Matplotlib and Pillow before the tests.
           pip install --require-hashes -r requirements/ci-viz.txt
           # Build the immutable LIF contract with the hash-pinned setuptools from ci-test.
           pip install --require-hashes --no-build-isolation -r requirements/ci-neuro.txt
           pip install --require-hashes -r requirements/ci-rl.txt
       - name: Verify RL planning entry point
+        if: matrix.shard == 1
         env:
           CUDA_VISIBLE_DEVICES: ""
         run: python tools/train_rl_tokamak.py --ci --seed 123 --dry-run
@@ -73,32 +105,9 @@ jobs:
         run: |
           ffmpeg -version
           ffprobe -version
-      - name: Install studio platform SDK (ubuntu 3.12 only)
-        # The studio vertical (scpn_control.studio) consumes the published
-        # scpn-studio-platform SDK; install it on the job that runs mypy + the
-        # 100% coverage gate so tests/test_studio_vertical.py executes (it
-        # importorskips elsewhere) and the studio modules are covered.
-        if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
-        # Hash-pinned via a pip-compile --generate-hashes requirements file (the SDK
-        # has no transitive deps); --hash is only honoured inside a requirements file.
-        run: pip install --require-hashes -r requirements/ci-studio.txt
-      - name: Install IMAS-Python and OMAS backends (ubuntu 3.12 only)
-        if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
-        # This lane exercises real IDSFactory, NetCDF DBEntry, and ODS objects;
-        # the remaining matrix jobs verify the backend-neutral package surface.
-        run: pip install --require-hashes -r requirements/ci-imas.txt
       - name: Prepare the Windows test environment
-        # Temporary files go to the checkout's drive: the runner's default
-        # temporary directory is on another drive, and many tests hard-link a
-        # checkout file into their temporary directory, which Windows cannot
-        # do across drives.
-        #
-        # Text files are read and written as UTF-8 unless a call says
-        # otherwise: Python's UTF-8 mode, the default from Python 3.15. Without
-        # it Windows decodes with the ANSI code page, and tests that read the
-        # repository's UTF-8 files without naming an encoding fail. Calls in
-        # the package that name no encoding still need one for users outside
-        # this mode; that is tracked separately.
+        # Temporary files on the checkout's drive (tests hard-link checkout
+        # files) and UTF-8 text I/O (Python's UTF-8 mode, default from 3.15).
         if: runner.os == 'Windows'
         shell: bash
         run: |
@@ -107,60 +116,186 @@ jobs:
             echo "TMP=$RUNNER_TEMP"
             echo "PYTHONUTF8=1"
           } >> "$GITHUB_ENV"
-      - name: Test
-        env:
-          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
-        run: pytest -p hypothesis.extra.pytestplugin tests/ -v --tb=short -x
-      - name: Mypy (ubuntu 3.12 only)
-        if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
-        run: python -m mypy
-        timeout-minutes: 10
-      - name: Test quality policy
-        if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
-        run: python tools/check_test_quality_policy.py
-      - name: Coverage (ubuntu 3.12 only)
-        if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
-        env:
-          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
-          JAX_ENABLE_X64: "1"
-          CUDA_VISIBLE_DEVICES: ""
+      - name: Download this run's timing snapshots
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: test-shards-timing
+          path: .ci-timing
+      - name: Select this shard's test modules
+        shell: bash
         run: |
+          mkdir -p .ci-test-shard
+          python -m tools.pytest_shards select --shard "${{ matrix.shard }}/6" \
+            --timings .ci-timing/test.json --receipt .ci-test-shard/selection.json \
+            > .ci-test-shard/modules.txt
+      - name: Test
+        shell: bash
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        # python -m puts the checkout on sys.path for the timing plugin. The
+        # loop runs under Bash 3.2 and drops the CR of Windows text output.
+        run: |
+          modules=()
+          while IFS= read -r module; do modules+=("${module%$'\r'}"); done < .ci-test-shard/modules.txt
+          python -m pytest -p hypothesis.extra.pytestplugin \
+            -p tools.pytest_timing_plugin --module-timings .ci-test-shard/timings.json \
+            "${modules[@]}" -v --tb=short -x
+      - name: Upload this shard's selection and timings
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: test-shards-test-${{ matrix.lane }}-${{ matrix.shard }}
+          path: .ci-test-shard
+          include-hidden-files: true
+          if-no-files-found: error
+
+  python-coverage-shard:
+    # The ubuntu 3.12 coverage run with the extras, in eight shards.
+    needs: [python-test-timing]
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8]
+    env:
+      PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+      JAX_ENABLE_X64: "1"
+      CUDA_VISIBLE_DEVICES: ""
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install --require-hashes -r requirements/ci-deps.txt
+          pip install --require-hashes -r requirements/ci-test.txt
+          pip install --require-hashes -r requirements/ci-lint.txt
+          pip install --require-hashes -r requirements/ci-mast.txt
           pip install --require-hashes -r requirements/ci-viz.txt
+          pip install --require-hashes --no-build-isolation -r requirements/ci-neuro.txt
+          pip install --require-hashes -r requirements/ci-rl.txt
+          # Studio platform SDK, real IMAS/OMAS backends, then the coverage extras.
+          pip install --require-hashes -r requirements/ci-studio.txt
+          pip install --require-hashes -r requirements/ci-imas.txt
           pip install --require-hashes -r requirements/ci-hdf5.txt
           pip install --require-hashes -r requirements/ci-jax.txt
-          # Real torch for disruption_checkpoint train/load E2E (CPU wheel; hashes in ci-torch.txt).
+          # Real torch for disruption_checkpoint train/load E2E (CPU wheel).
           pip install --require-hashes -r requirements/ci-torch.txt
-          pytest -p hypothesis.extra.pytestplugin -p pytest_cov tests/ --cov=scpn_control --cov-report=xml --cov-report=term --cov-fail-under=100
-          mkdir -p artifacts/coverage/python
-          cp .coverage artifacts/coverage/python/.coverage.python
-      - name: Verify native C++ toolchain (ubuntu 3.12 only)
-        if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
+      - name: Install phase-video encoders
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends ffmpeg
+      - name: Verify native C++ toolchain
         run: |
           command -v g++
           g++ --version
+      - name: Download this run's timing snapshots
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: test-shards-timing
+          path: .ci-timing
+      - name: Select this shard's test modules
+        run: |
+          mkdir -p .ci-coverage-shard
+          python -m tools.pytest_shards select --shard "${{ matrix.shard }}/8" \
+            --timings .ci-timing/coverage.json --receipt .ci-coverage-shard/selection.json \
+            > .ci-coverage-shard/modules.txt
+      - name: Measure this shard's coverage
+        run: |
+          mapfile -t modules < .ci-coverage-shard/modules.txt
+          python -m pytest -p hypothesis.extra.pytestplugin -p pytest_cov -p tools.pytest_timing_plugin --module-timings .ci-coverage-shard/timings.json "${modules[@]}" --cov=scpn_control --cov-report= --cov-fail-under=0
+          mv .coverage ".ci-coverage-shard/.coverage.python-${{ matrix.shard }}"
+      - name: Upload this shard's coverage, selection and timings
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: test-shards-coverage-${{ matrix.shard }}
+          path: .ci-coverage-shard
+          include-hidden-files: true
+          if-no-files-found: error
+
+  python-tests:
+    # The required check (its single-entry matrix keeps the name): complete
+    # shard selections, the combined 100 % coverage gate, mypy, test quality.
+    needs: [python-test-timing, python-shard, python-coverage-shard]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      matrix:
+        os: [ubuntu-latest]
+        python-version: ["3.12"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          pip install --require-hashes -r requirements/ci-deps.txt
+          pip install --require-hashes -r requirements/ci-test.txt
+          pip install --require-hashes -r requirements/ci-lint.txt
+          pip install --require-hashes -r requirements/ci-mast.txt
+          pip install --require-hashes -r requirements/ci-viz.txt
+          pip install --require-hashes --no-build-isolation -r requirements/ci-neuro.txt
+          pip install --require-hashes -r requirements/ci-rl.txt
+          pip install --require-hashes -r requirements/ci-studio.txt
+          pip install --require-hashes -r requirements/ci-imas.txt
+      - name: Download the snapshots and every shard's selection, timings and coverage
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          pattern: test-shards-*
+          path: .ci-test-inputs
+      - name: Verify complete selections and record the next timing snapshots
+        run: |
+          for lane in linux-3.11 linux-3.12 linux-3.13 windows-3.12 macos-3.12; do
+            python -m tools.pytest_shards verify --count 6 .ci-test-inputs/test-shards-test-"$lane"-*/selection.json
+          done
+          python -m tools.pytest_shards verify --count 8 .ci-test-inputs/test-shards-coverage-*/selection.json
+          mkdir -p .ci-timing
+          python -m tools.pytest_shards record --previous .ci-test-inputs/test-shards-timing/test.json \
+            --output .ci-timing/test.json .ci-test-inputs/test-shards-test-linux-3.12-*/timings.json
+          python -m tools.pytest_shards record --previous .ci-test-inputs/test-shards-timing/coverage.json \
+            --output .ci-timing/coverage.json .ci-test-inputs/test-shards-coverage-*/timings.json
+      - name: Coverage (combined shards)
+        run: |
+          python -m coverage combine .ci-test-inputs/test-shards-coverage-1/.coverage.python-1 .ci-test-inputs/test-shards-coverage-2/.coverage.python-2 .ci-test-inputs/test-shards-coverage-3/.coverage.python-3 .ci-test-inputs/test-shards-coverage-4/.coverage.python-4 .ci-test-inputs/test-shards-coverage-5/.coverage.python-5 .ci-test-inputs/test-shards-coverage-6/.coverage.python-6 .ci-test-inputs/test-shards-coverage-7/.coverage.python-7 .ci-test-inputs/test-shards-coverage-8/.coverage.python-8
+          python -m coverage report --fail-under=100
+          python -m coverage xml -o coverage.xml
+          mkdir -p artifacts/coverage/python
+          cp .coverage artifacts/coverage/python/.coverage.python
       - name: Upload coverage artifact
-        if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: coverage-report
           path: coverage.xml
       - name: Upload Python coverage data
-        if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: coverage-data-python
           path: artifacts/coverage/python/.coverage.python
           include-hidden-files: true
       - name: Upload to Codecov
-        if: matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
         with:
           files: coverage.xml
           token: ${{ secrets.CODECOV_TOKEN }}
-          # Coverage is gated locally by the --cov-fail-under step above; the
-          # upload to the external Codecov dashboard must not fail CI on a
-          # transient uploader/GPG signature problem.
+          # The combined report above is the gate; a transient uploader
+          # problem must not fail CI.
           fail_ci_if_error: false
+      - name: Keep the measurements for later runs
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
+        with:
+          path: .ci-timing
+          key: control-test-timings-v1-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Mypy
+        run: python -m mypy
+        timeout-minutes: 10
+      - name: Test quality policy
+        run: python tools/check_test_quality_policy.py
 
   # ─── Job 2: Notebook smoke tests ───
   notebook-smoke:

@@ -14,8 +14,6 @@ import re
 import shlex
 from typing import cast
 
-_PYTHON_UPLOAD_IF = "matrix.python-version == '3.12' && matrix.os == 'ubuntu-latest'"
-
 
 def _mapping(value: object) -> dict[str, object]:
     """Return a string-keyed mapping, or an empty mapping for another shape."""
@@ -24,13 +22,13 @@ def _mapping(value: object) -> dict[str, object]:
     return {}
 
 
-def _active(value: dict[str, object], allowed_if: tuple[str, ...] = ()) -> bool:
+def _active(value: dict[str, object]) -> bool:
     """Require a non-optional job/step with a recognised execution condition."""
     condition = value.get("if")
     if isinstance(condition, str):
         condition = condition.strip().removeprefix("${{").removesuffix("}}").strip()
     return value.get("continue-on-error", False) is False and (
-        condition is None or condition is True or condition == "true" or condition in allowed_if
+        condition is None or condition is True or condition == "true"
     )
 
 
@@ -104,13 +102,13 @@ def _shell_commands(script: str) -> list[list[str]]:
 
 
 def _command_rows(
-    job: dict[str, object], allowed_if: tuple[str, ...] = ()
+    job: dict[str, object],
 ) -> list[tuple[tuple[int, int], dict[str, object], list[str]]]:
     """Collect direct commands with literal job/step/inline environment precedence."""
     rows: list[tuple[tuple[int, int], dict[str, object], list[str]]] = []
     for index, step in enumerate(_steps(job)):
         script = step.get("run")
-        if not _active(step, allowed_if) or not isinstance(script, str):
+        if not _active(step) or not isinstance(script, str):
             continue
         defaults = _mapping(_mapping(job.get("defaults")).get("run"))
         if step.get("working-directory", defaults.get("working-directory", ".")) != ".":
@@ -162,61 +160,124 @@ def _python_variant(job: dict[str, object]) -> bool:
 def _artifact_index(
     job: dict[str, object], action: str, name: str, path: str, *, hidden: bool = False
 ) -> tuple[int, int] | None:
-    """Find a pinned enabled upload/download with exact name/path/hidden-file semantics."""
+    """Find a pinned enabled upload/download with exact name/path/hidden-file semantics.
+
+    ``download-pattern`` finds a download by its ``pattern`` instead of a name.
+    """
+    by_pattern = action == "download-pattern"
+    action = "download" if by_pattern else action
     for index, step in enumerate(_steps(job)):
         uses = step.get("uses")
-        allowed = (
-            (_PYTHON_UPLOAD_IF,)
-            if name == "coverage-data-python" and action == "upload" and _python_variant(job)
-            else ()
-        )
-        if not _active(step, allowed) or not isinstance(uses, str):
+        if not _active(step) or not isinstance(uses, str):
             continue
         if not re.fullmatch(rf"actions/{action}-artifact@[0-9a-f]{{40}}", uses):
             continue
         options = _mapping(step.get("with"))
-        if options.get("name") == name and options.get("path") == path:
+        key = "pattern" if by_pattern else "name"
+        if options.get(key) == name and options.get("path") == path and (not by_pattern or "name" not in options):
             if not hidden or options.get("include-hidden-files") is True:
                 return (index, 0)
     return None
 
 
-def _producer(job: dict[str, object], native_tests: tuple[str, ...] = ()) -> bool:
-    """Bind coverage collection, saved data and upload to one enabled producer job."""
-    native = bool(native_tests)
-    label = "rust" if native else "python"
-    output = f"artifacts/coverage/{label}/.coverage.{label}"
-    upload = _artifact_index(job, "upload", f"coverage-data-{label}", output, hidden=True)
+def _producer(job: dict[str, object], native_tests: tuple[str, ...]) -> bool:
+    """Bind Rust-present coverage collection, saved data and upload to one enabled job."""
+    output = "artifacts/coverage/rust/.coverage.rust"
+    upload = _artifact_index(job, "upload", "coverage-data-rust", output, hidden=True)
     if upload is None:
         return False
-    rows = _command_rows(job, (_PYTHON_UPLOAD_IF,) if not native and _python_variant(job) else ())
     collected: list[tuple[int, int]] = []
     moved: list[tuple[int, int]] = []
-    for index, env, args in rows:
-        py = _python_args(args)
-        pytest = py[2:] if py[:2] == ["-m", "pytest"] else args[1:] if args[0] == "pytest" else []
+    for index, env, args in _command_rows(job):
         coverage = _coverage_args(args)
         if {arg.split("=", 1)[0] for arg in args} & {"--collect-only", "--co", "--no-cov"}:
             continue
-        if native:
-            if (
-                coverage[:1] == ["run"]
-                and "--source=scpn_control" in coverage
-                and env.get("COVERAGE_FILE") == ".coverage.rust"
-            ):
-                if any(coverage[i : i + 2] == ["-m", "pytest"] for i in range(1, len(coverage))):
-                    if set(native_tests) <= set(coverage):
-                        collected.append(index)
-        elif (
+        if (
+            coverage[:1] == ["run"]
+            and "--source=scpn_control" in coverage
+            and env.get("COVERAGE_FILE") == ".coverage.rust"
+            and any(coverage[i : i + 2] == ["-m", "pytest"] for i in range(1, len(coverage)))
+            and set(native_tests) <= set(coverage)
+        ):
+            collected.append(index)
+        if args[0] in {"cp", "mv"} and args[1:] == [".coverage.rust", output]:
+            moved.append(index)
+    return any(start <= save < upload for start in collected for save in moved)
+
+
+def _shard_count(job: dict[str, object]) -> int:
+    """Return N when the job's literal shard axis is exactly 1..N, else 0."""
+    shards = _mapping(_mapping(job.get("strategy")).get("matrix")).get("shard")
+    if not isinstance(shards, list) or not shards:
+        return 0
+    if any(type(value) is not int for value in shards) or shards != list(range(1, len(shards) + 1)):
+        return 0
+    return len(shards)
+
+
+def _coverage_shards(job: dict[str, object]) -> int:
+    """Return the shard count of an enabled coverage-shard job that saves and uploads its data.
+
+    Each shard must run pytest over the package with ``--cov=scpn_control`` and
+    exactly ``--cov-fail-under=0`` (the combined report holds the gate), move
+    ``.coverage`` to ``.ci-coverage-shard/.coverage.python-${{ matrix.shard }}``
+    and upload that hidden directory under its shard name, in that order.
+    """
+    count = _shard_count(job)
+    upload = _artifact_index(
+        job, "upload", "test-shards-coverage-${{ matrix.shard }}", ".ci-coverage-shard", hidden=True
+    )
+    if not count or upload is None:
+        return 0
+    output = ".ci-coverage-shard/.coverage.python-${{ matrix.shard }}"
+    collected: list[tuple[int, int]] = []
+    moved: list[tuple[int, int]] = []
+    for index, env, args in _command_rows(job):
+        python = _python_args(args)
+        pytest = python[2:] if python[:2] == ["-m", "pytest"] else args[1:] if args[0] == "pytest" else []
+        if {arg.split("=", 1)[0] for arg in args} & {"--collect-only", "--co", "--no-cov"}:
+            continue
+        if (
             "--cov=scpn_control" in pytest
-            and [arg for arg in pytest if arg.startswith("--cov-fail-under")] == ["--cov-fail-under=100"]
+            and [arg for arg in pytest if arg.startswith("--cov-fail-under")] == ["--cov-fail-under=0"]
             and env.get("COVERAGE_FILE", ".coverage") == ".coverage"
         ):
             collected.append(index)
-        source = ".coverage.rust" if native else ".coverage"
-        if args[0] in {"cp", "mv"} and args[1:] == [source, output]:
+        if args[0] in {"cp", "mv"} and args[1:] == [".coverage", output]:
             moved.append(index)
-    return any(start <= save < upload for start in collected for save in moved)
+    return count if any(start <= save < upload for start in collected for save in moved) else 0
+
+
+def _python_producer(job: dict[str, object], shard_job: dict[str, object], needs_ok: bool) -> bool:
+    """Bind the coverage shards, their explicit union and the 100-percent gate to the producer.
+
+    The producer keeps the required Ubuntu/Python 3.12 matrix entry (and so
+    its check name), must need the shard job, download the shards' artifacts,
+    combine exactly ``.coverage.python-1`` to ``.coverage.python-N`` by explicit
+    path (never a directory), report with ``--fail-under=100``, copy the union
+    to ``artifacts/coverage/python/.coverage.python`` and upload it, in order.
+    """
+    count = _coverage_shards(shard_job)
+    output = "artifacts/coverage/python/.coverage.python"
+    download = _artifact_index(job, "download-pattern", "test-shards-*", ".ci-test-inputs")
+    upload = _artifact_index(job, "upload", "coverage-data-python", output, hidden=True)
+    if not needs_ok or not count or not _python_variant(job) or download is None or upload is None:
+        return False
+    union = [f".ci-test-inputs/test-shards-coverage-{n}/.coverage.python-{n}" for n in range(1, count + 1)]
+    merge: list[tuple[int, int]] = []
+    gate: list[tuple[int, int]] = []
+    saved: list[tuple[int, int]] = []
+    for index, env, args in _command_rows(job):
+        if env.get("COVERAGE_FILE", ".coverage") != ".coverage":
+            continue
+        coverage = _coverage_args(args)
+        if coverage == ["combine", *union]:
+            merge.append(index)
+        if coverage in (["report", "--fail-under=100"], ["report", "--fail-under", "100"]):
+            gate.append(index)
+        if args[0] == "cp" and args[1:] == [".coverage", output]:
+            saved.append(index)
+    return any(download < combine <= report < save < upload for combine in merge for report in gate for save in saved)
 
 
 def _combined(job: dict[str, object], needs_ok: bool) -> bool:

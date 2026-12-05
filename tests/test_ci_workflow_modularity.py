@@ -153,16 +153,16 @@ def _redirect(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def test_live_inventory_is_complete_unique_bounded_and_fail_closed(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
-    """Require the real ten-category, 31-job distributed graph to pass."""
+    """Require the real ten-category, 34-job distributed graph to pass."""
     policy = inventory.load_ci_workflow_policy()
     jobs = [job for category in policy["categories"] for job in category["jobs"]]
 
     assert len(policy["categories"]) == 10
-    assert len(jobs) == len(set(jobs)) == len(policy["job_order"]) == 31
+    assert len(jobs) == len(set(jobs)) == len(policy["job_order"]) == 34
     assert set(jobs) == set(policy["job_order"])
     assert modularity.audit_ci_workflow_modularity(policy) == []
     assert modularity.main() == 0
-    assert "31 jobs in 10 categories" in capsys.readouterr().out
+    assert "34 jobs in 10 categories" in capsys.readouterr().out
 
 
 def test_live_docs_and_release_locks_have_nonpublishing_ci_jobs() -> None:
@@ -598,6 +598,39 @@ def test_low_level_evidence_inventory_ignores_non_artifact_steps() -> None:
     assert modularity._artifact_inventory(workflows) == {"ignored": {"producer": None, "consumers": []}}
     assert modularity._conditional_steps(workflows) == {}
     assert modularity._step_output_consumers(workflows) == {}
+
+
+def test_pattern_downloads_consume_every_matching_artifact() -> None:
+    """A download by pattern consumes each matching artifact, after named consumers."""
+    upload = "actions/upload-artifact@" + _ACTION_SHA
+    download = "actions/download-artifact@" + _ACTION_SHA
+    workflows = [
+        {
+            "jobs": {
+                "shard": {
+                    "steps": [
+                        {"uses": upload, "with": {"name": "shards-a-${{ matrix.shard }}"}},
+                        {"uses": download, "with": {"name": "shards-timing"}},
+                    ]
+                },
+                "timing": {"steps": [{"uses": upload, "with": {"name": "shards-timing"}}]},
+                "other": {"steps": [{"uses": upload, "with": {"name": "unrelated"}}]},
+                "gate": {
+                    "steps": [
+                        {"uses": download, "with": {"pattern": "shards-*"}},
+                        {"uses": download, "with": {"pattern": 7}},
+                        {"uses": upload, "with": {"pattern": "unrelated"}},
+                    ]
+                },
+            }
+        }
+    ]
+
+    assert modularity._artifact_inventory(workflows) == {
+        "shards-a-${{ matrix.shard }}": {"producer": "shard", "consumers": ["gate"]},
+        "shards-timing": {"producer": "timing", "consumers": ["shard", "gate"]},
+        "unrelated": {"producer": "other", "consumers": []},
+    }
 
 
 def test_direct_script_entrypoint_and_failure_output_are_exercised(

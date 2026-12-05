@@ -63,7 +63,10 @@ def test_python_and_spo_dependency_contract_is_bounded_and_locked() -> None:
     assert "scpn-phase-orchestrator==1.4.3" in lock
     assert "5da94500760f9394a637f7edec044a844c12230d8d16c25a573b6e67a1ddb409" in lock
     assert "36495e013c6f436438437fab3a77611d401d4f0ef8b6838647fd33e19fc27979" in lock
-    assert 'python-version: ["3.11", "3.12", "3.13"]' in workflow
+    # Each supported version runs in its own Ubuntu test lane (sharded in CI).
+    assert "lane: [linux-3.11, linux-3.12, linux-3.13, windows-3.12, macos-3.12]" in workflow
+    for version in ("3.11", "3.12", "3.13"):
+        assert f'{{lane: linux-{version}, os: ubuntu-latest, python-version: "{version}"}}' in workflow
 
 
 def _write_release_metadata(root: Path, version: str) -> None:

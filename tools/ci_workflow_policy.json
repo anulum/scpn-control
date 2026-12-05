@@ -46,6 +46,9 @@
         "CODECOV_TOKEN"
       ],
       "jobs": [
+        "python-test-timing",
+        "python-shard",
+        "python-coverage-shard",
         "python-tests",
         "notebook-smoke",
         "tutorial-smoke",
@@ -151,6 +154,9 @@
     }
   ],
   "job_order": [
+    "python-test-timing",
+    "python-shard",
+    "python-coverage-shard",
     "python-tests",
     "studio-web",
     "notebook-smoke",
@@ -184,6 +190,17 @@
     "release-env-smoke"
   ],
   "dependency_graph": {
+    "python-shard": [
+      "python-test-timing"
+    ],
+    "python-coverage-shard": [
+      "python-test-timing"
+    ],
+    "python-tests": [
+      "python-test-timing",
+      "python-shard",
+      "python-coverage-shard"
+    ],
     "rmse-gate": [],
     "rust-python-interop": [
       "rust-tests"
@@ -203,6 +220,29 @@
     ]
   },
   "artifacts": [
+    {
+      "name": "test-shards-timing",
+      "producer": "python-test-timing",
+      "consumers": [
+        "python-shard",
+        "python-coverage-shard",
+        "python-tests"
+      ]
+    },
+    {
+      "name": "test-shards-test-${{ matrix.lane }}-${{ matrix.shard }}",
+      "producer": "python-shard",
+      "consumers": [
+        "python-tests"
+      ]
+    },
+    {
+      "name": "test-shards-coverage-${{ matrix.shard }}",
+      "producer": "python-coverage-shard",
+      "consumers": [
+        "python-tests"
+      ]
+    },
     {
       "name": "coverage-report",
       "producer": "python-tests",
@@ -284,20 +324,12 @@
     }
   ],
   "conditional_steps": {
-    "python-tests": [
+    "python-shard": [
+      "Verify RL planning entry point",
       "Install phase-video encoders (Linux)",
       "Install phase-video encoders (macOS)",
       "Install phase-video encoders (Windows)",
-      "Install studio platform SDK (ubuntu 3.12 only)",
-      "Install IMAS-Python and OMAS backends (ubuntu 3.12 only)",
-      "Prepare the Windows test environment",
-      "Mypy (ubuntu 3.12 only)",
-      "Test quality policy",
-      "Coverage (ubuntu 3.12 only)",
-      "Verify native C++ toolchain (ubuntu 3.12 only)",
-      "Upload coverage artifact",
-      "Upload Python coverage data",
-      "Upload to Codecov"
+      "Prepare the Windows test environment"
     ],
     "studio-web": [
       "Detect Studio deploy credentials",

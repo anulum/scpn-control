@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import fnmatch
 import json
 import re
 import sys
@@ -117,8 +118,14 @@ def _check_no_direct_coordinator_readers(errors: list[str]) -> None:
 
 
 def _artifact_inventory(workflows: list[dict[str, Any]]) -> dict[str, dict[str, object]]:
-    """Return artifact producers and consumers from executable steps."""
+    """Return artifact producers and consumers from executable steps.
+
+    A download by ``pattern`` (without a ``name``) consumes every declared
+    artifact whose literal name the pattern matches; those consumers follow the
+    named ones.
+    """
     inventory: dict[str, dict[str, object]] = {}
+    patterns: list[tuple[str, str]] = []
     for workflow in workflows:
         jobs = cast(dict[str, Any], workflow["jobs"])
         for job_id, raw_job in jobs.items():
@@ -133,6 +140,13 @@ def _artifact_inventory(workflows: list[dict[str, Any]]) -> dict[str, dict[str, 
                 if not isinstance(reference, str) or not isinstance(options, dict):
                     continue
                 name = options.get("name")
+                pattern = options.get("pattern")
+                if (
+                    not isinstance(name, str)
+                    and isinstance(pattern, str)
+                    and reference.startswith("actions/download-artifact@")
+                ):
+                    patterns.append((pattern, job_id))
                 if not isinstance(name, str):
                     continue
                 record = inventory.setdefault(name, {"producer": None, "consumers": []})
@@ -140,6 +154,10 @@ def _artifact_inventory(workflows: list[dict[str, Any]]) -> dict[str, dict[str, 
                     record["producer"] = job_id
                 elif reference.startswith("actions/download-artifact@"):
                     cast(list[str], record["consumers"]).append(job_id)
+    for pattern, job_id in patterns:
+        for name, record in inventory.items():
+            if fnmatch.fnmatchcase(name, pattern):
+                cast(list[str], record["consumers"]).append(job_id)
     return inventory
 
 

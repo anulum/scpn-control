@@ -271,6 +271,11 @@ Coverage gate (matches CI threshold):
 PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -p hypothesis.extra.pytestplugin -p pytest_cov tests/ --cov=scpn_control --cov-report=term --cov-fail-under=100
 ```
 
+CI splits these runs into duration-balanced shards with
+`tools/pytest_shards.py`: `python -m tools.pytest_shards select --shard K/N`
+prints shard K's modules, and `verify` refuses a run whose shards omit,
+duplicate or invent a module. Timings only decide where a module runs.
+
 The **100% configured package coverage gate for admitted CI contexts** keeps
 statement and branch `fail_under = 100` in `pyproject.toml` and CI. It applies
 to the merged baseline and Rust-present contexts, not to unavailable hardware,
@@ -313,8 +318,10 @@ PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 pytest -p hypothesis.extra.pytestplugin \
 
 Native-dependent coverage uses two CI data files and a merged report:
 
-1. `python-tests` writes `coverage-data-python` from the rust-absent Python
-   coverage job.
+1. `python-coverage-shard` measures the rust-absent Python coverage in eight
+   duration-balanced shards, and `python-tests` combines exactly those eight
+   data files by explicit path, gates the union with
+   `coverage report --fail-under=100` and writes `coverage-data-python`.
 2. `rust-python-interop` builds `scpn_control_rs`, runs every ledger-recorded
    Rust/PyO3 conditional test-file owner with `COVERAGE_FILE=.coverage.rust`,
    and writes `coverage-data-rust`.
@@ -4066,7 +4073,12 @@ PCS.
 
 ## CI quality gates in the distributed core CI
 
-- `python-tests` (3.11/3.12/3.13 Ubuntu + 3.12 Windows + 3.12 macOS; mypy + coverage on 3.12)
+- `python-shard` (3.11/3.12/3.13 Ubuntu + 3.12 Windows + 3.12 macOS, each lane
+  in six duration-balanced shards) and `python-coverage-shard` (Ubuntu 3.12
+  with the coverage extras, eight shards)
+- `python-tests` (the required check: every lane's shards selected each test
+  module exactly once, the coverage shards' union holds the 100% gate, mypy and
+  the test-quality policy)
 - `native-coverage-combine` (combines rust-absent `coverage-data-python` with
   Rust-present `coverage-data-rust` and gates `coverage-report-combined`)
 - `python-lint` (ruff check + ruff format)

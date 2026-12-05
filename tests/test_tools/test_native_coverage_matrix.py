@@ -85,15 +85,29 @@ def test_native_coverage_matrix_rejects_missing_rust_variant_owner(tmp_path: Pat
 def test_native_coverage_matrix_rejects_missing_combine_gate(tmp_path: Path) -> None:
     """The guard fails when the merged report is no longer gated at 100 percent."""
     workflow, pyproject, docs = _copy_matrix_inputs(tmp_path)
-    workflow.write_text(
-        workflow.read_text(encoding="utf-8").replace("python -m coverage report --fail-under=100", ""),
-        encoding="utf-8",
-    )
+    text = workflow.read_text(encoding="utf-8")
+    head, tail = text.split("  native-coverage-combine:\n", 1)
+    tail = tail.replace("python -m coverage report --fail-under=100", "")
+    workflow.write_text(head + "  native-coverage-combine:\n" + tail, encoding="utf-8")
 
     matrix = validate_native_coverage_matrix(workflow, pyproject, docs)
 
     assert matrix.passed is False
     assert [finding.check for finding in matrix.findings] == ["combined coverage job"]
+
+
+def test_native_coverage_matrix_rejects_an_ungated_shard_union(tmp_path: Path) -> None:
+    """The guard fails when the Python shard union is no longer gated at 100 percent."""
+    workflow, pyproject, docs = _copy_matrix_inputs(tmp_path)
+    text = workflow.read_text(encoding="utf-8")
+    head, tail = text.split("  native-coverage-combine:\n", 1)
+    head = head.replace("python -m coverage report --fail-under=100", "python -m coverage report")
+    workflow.write_text(head + "  native-coverage-combine:\n" + tail, encoding="utf-8")
+
+    matrix = validate_native_coverage_matrix(workflow, pyproject, docs)
+
+    assert matrix.passed is False
+    assert [finding.check for finding in matrix.findings] == ["python coverage data artifact"]
 
 
 def test_native_coverage_matrix_rejects_stale_public_docs(tmp_path: Path) -> None:

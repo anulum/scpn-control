@@ -25,7 +25,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "pragma: no cover",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-59fe180ba5f21805",
       "kind": "coverage-exclude-pattern",
@@ -40,7 +40,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if __name__",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-d53dab08d4d66e8d",
       "kind": "coverage-exclude-pattern",
@@ -55,7 +55,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if TYPE_CHECKING:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-0ac051b13d2447ec",
       "kind": "coverage-exclude-pattern",
@@ -70,7 +70,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "raise NotImplementedError",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-7c605346e268dfb9",
       "kind": "coverage-exclude-pattern",
@@ -85,7 +85,7 @@
     {
       "classification": "torch",
       "condition": "if.+HAS_TORCH",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-75392c65c567ab8e",
       "kind": "coverage-exclude-pattern",
@@ -160,7 +160,7 @@
     {
       "classification": "visualisation",
       "condition": "if.+HAS_MPL",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "visualisation dependencies",
       "id": "covexc-550529d11a34d062",
       "kind": "coverage-exclude-pattern",
@@ -175,7 +175,7 @@
     {
       "classification": "windows",
       "condition": "if sys.platform == \"win32\":",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-ef8a179f3f899cb5",
       "kind": "pragma-no-cover",
@@ -190,7 +190,7 @@
     {
       "classification": "windows",
       "condition": "if sys.platform == \"win32\":",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-64e68bd289e51a93",
       "kind": "pragma-no-cover",
@@ -220,7 +220,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "):",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-3cedee5b2edaf93e",
       "kind": "pragma-no-cover",
@@ -235,7 +235,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "):",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-5c55f2ffd7ca4776",
       "kind": "pragma-no-cover",
@@ -250,7 +250,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if not np.isfinite(I_re_val):",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-d6fa411aa48ccaa7",
       "kind": "pragma-no-cover",
@@ -325,7 +325,7 @@
     {
       "classification": "torch",
       "condition": "import torch",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-ee62140dd9d9453e",
       "kind": "pragma-no-cover",
@@ -340,7 +340,7 @@
     {
       "classification": "torch",
       "condition": "import torch.nn as nn",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-9879cc19ceeff234",
       "kind": "pragma-no-cover",
@@ -355,7 +355,7 @@
     {
       "classification": "torch",
       "condition": "import torch.optim as optim",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-c71d3c8e88f078fa",
       "kind": "pragma-no-cover",
@@ -385,7 +385,7 @@
     {
       "classification": "torch",
       "condition": "import torch",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-bb46bf2f10f315af",
       "kind": "pragma-no-cover",
@@ -400,7 +400,7 @@
     {
       "classification": "torch",
       "condition": "import torch.nn as nn",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-b6fd5e27685ab6f9",
       "kind": "pragma-no-cover",
@@ -430,7 +430,7 @@
     {
       "classification": "torch",
       "condition": "def _model_risk_samples(",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-03e5ce4035a761c7",
       "kind": "pragma-no-cover",
@@ -445,7 +445,7 @@
     {
       "classification": "torch",
       "condition": "class _DisruptionTransformerImpl:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-549912ada50c8b21",
       "kind": "pragma-no-cover",
@@ -460,7 +460,7 @@
     {
       "classification": "torch",
       "condition": "class DisruptionTransformer(_DisruptionTransformerImpl, nn.Module):",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-f80733a6c0b70315",
       "kind": "pragma-no-cover",
@@ -490,7 +490,7 @@
     {
       "classification": "torch",
       "condition": "try:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-f155dfc80dbb3a2f",
       "kind": "pragma-no-cover",
@@ -505,7 +505,7 @@
     {
       "classification": "torch",
       "condition": "except (RuntimeError, ValueError, OSError) as exc:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-a95cbd7cb7b86a3b",
       "kind": "pragma-no-cover",
@@ -520,7 +520,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": ")",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-072248cfc0d324e3",
       "kind": "pragma-no-cover",
@@ -535,7 +535,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": ")",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-6452d569b10aeb5f",
       "kind": "pragma-no-cover",
@@ -550,7 +550,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": ")",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-9c7d259d3ca54261",
       "kind": "pragma-no-cover",
@@ -565,7 +565,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": ")",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-7e2a753641dd9ea1",
       "kind": "pragma-no-cover",
@@ -580,7 +580,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "):",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-ba255496ac302ee4",
       "kind": "pragma-no-cover",
@@ -595,7 +595,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if applied.size < 1:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-9ae7699f72bbeb97",
       "kind": "pragma-no-cover",
@@ -610,7 +610,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "):",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-50f2fb60c31f3da4",
       "kind": "pragma-no-cover",
@@ -640,7 +640,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if singular_values.size < 1:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-6892cffb4cd5e4a5",
       "kind": "pragma-no-cover",
@@ -655,7 +655,7 @@
     {
       "classification": "torch",
       "condition": "import torch",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-a70970b46bd916ec",
       "kind": "pragma-no-cover",
@@ -670,7 +670,7 @@
     {
       "classification": "torch",
       "condition": "_HAS_TORCH = True",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-dc7ff1872f629612",
       "kind": "pragma-no-cover",
@@ -685,7 +685,7 @@
     {
       "classification": "torch",
       "condition": "def _compile_torchscript_rollouts() -> tuple[Any, Any]:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-99e309fa1e6ea33b",
       "kind": "pragma-no-cover",
@@ -925,7 +925,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "solver_api.constraints_set(stage, field, array)",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-a3d9fb18e6ede0e1",
       "kind": "pragma-no-cover",
@@ -1630,7 +1630,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "def build_coilset_from_config(self) -> CoilSet:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-071c195ba8cd927f",
       "kind": "pragma-no-cover",
@@ -1645,7 +1645,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if interior.size == 0:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-f3b18a9574e1dd03",
       "kind": "pragma-no-cover",
@@ -1660,7 +1660,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if abs(Psi_axis - Psi_boundary) < 0.1:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-21fdbb6cea0f04f6",
       "kind": "pragma-no-cover",
@@ -1675,7 +1675,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if np.isnan(Psi_new).any() or np.isinf(Psi_new).any():",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-3d137ac3d27f3667",
       "kind": "pragma-no-cover",
@@ -1690,7 +1690,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if abs(Psi_axis - Psi_boundary) < 0.1:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-cf924c6765b4900d",
       "kind": "pragma-no-cover",
@@ -1705,7 +1705,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if info != 0:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-c5a5bad681afc429",
       "kind": "pragma-no-cover",
@@ -1720,7 +1720,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if np.isnan(self.Psi).any() or np.isinf(self.Psi).any():",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-3f11b97f1677e70a",
       "kind": "pragma-no-cover",
@@ -1735,7 +1735,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if final_source is None:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-1ffe32a60a99700d",
       "kind": "pragma-no-cover",
@@ -1750,7 +1750,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "else:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-5f94c81e82c1b2cf",
       "kind": "pragma-no-cover",
@@ -1765,7 +1765,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if final_source is None:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-ce7a2ca896390d21",
       "kind": "pragma-no-cover",
@@ -1780,7 +1780,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "else:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-aa145f1f77a31887",
       "kind": "pragma-no-cover",
@@ -1795,7 +1795,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": ") -> FloatArray:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-1be60f84825b01b1",
       "kind": "pragma-no-cover",
@@ -1810,7 +1810,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "def _estimate_point_gradient(",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-46e742f0a869f82d",
       "kind": "pragma-no-cover",
@@ -1825,7 +1825,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "def _coil_flux_gradient_response(",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-0b6a7ae380352294",
       "kind": "pragma-no-cover",
@@ -1840,7 +1840,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "def _resolve_separatrix_flux_target(",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-069da186afe903ab",
       "kind": "pragma-no-cover",
@@ -1855,7 +1855,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "def _resolve_x_point_flux_target(",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-7bec4a34c9503468",
       "kind": "pragma-no-cover",
@@ -1870,7 +1870,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "def _resolve_divertor_flux_targets(",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-1a59d4c2e237e34f",
       "kind": "pragma-no-cover",
@@ -1885,7 +1885,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "def _resolve_shape_target_flux(",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-260524c6c534435a",
       "kind": "pragma-no-cover",
@@ -1900,7 +1900,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "def optimize_coil_currents(",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-bc91a5d367b5cbb0",
       "kind": "pragma-no-cover",
@@ -1915,7 +1915,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "except np.linalg.LinAlgError:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-7edeea86275e6280",
       "kind": "pragma-no-cover",
@@ -1930,7 +1930,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if abs(alpha_sum) < 1e-12:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-4fe1bcefbc1a3c17",
       "kind": "pragma-no-cover",
@@ -1945,7 +1945,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if x_point_flux_target_used is None:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-6ff1f11d35c50af9",
       "kind": "pragma-no-cover",
@@ -1960,7 +1960,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "if divertor_flux_target_used is None:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-1791b82421f77a50",
       "kind": "pragma-no-cover",
@@ -2005,7 +2005,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "else:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-a8082b9d405d393a",
       "kind": "pragma-no-cover",
@@ -2020,7 +2020,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "):",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-aad76c8b06b258aa",
       "kind": "pragma-no-cover",
@@ -2290,7 +2290,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "refusals.add(\"authority_escalation\")",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-1e1f6fdf8c411d07",
       "kind": "pragma-no-cover",
@@ -2530,7 +2530,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "class _Profile(Protocol):",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-47e9ddc503ec25f4",
       "kind": "pragma-no-cover",
@@ -2545,7 +2545,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "class _State(Protocol):",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-db63907544cd4a29",
       "kind": "pragma-no-cover",
@@ -2560,7 +2560,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "class _Packet(Protocol):",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-6c517c9ba2092257",
       "kind": "pragma-no-cover",
@@ -2575,7 +2575,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "class _Session(Protocol):",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-ced3aa0c69833412",
       "kind": "pragma-no-cover",
@@ -2590,7 +2590,7 @@
     {
       "classification": "package-layout-boundary",
       "condition": "except (ImportError, metadata.PackageNotFoundError) as exc:",
-      "execution_lane": "python-tests: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
+      "execution_lane": "python-shard: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
       "external_dependency": "SC-NeuroCore distribution metadata, public exports and source/profile files",
       "id": "covexc-c7f610e68c15165a",
       "kind": "pragma-no-cover",
@@ -2605,7 +2605,7 @@
     {
       "classification": "package-layout-boundary",
       "condition": "if distribution_version != \"3.16.0\":",
-      "execution_lane": "python-tests: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
+      "execution_lane": "python-shard: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
       "external_dependency": "SC-NeuroCore distribution metadata, public exports and source/profile files",
       "id": "covexc-d33569f90d3f31ad",
       "kind": "pragma-no-cover",
@@ -2620,7 +2620,7 @@
     {
       "classification": "package-layout-boundary",
       "condition": "if not isinstance(source_path, str):",
-      "execution_lane": "python-tests: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
+      "execution_lane": "python-shard: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
       "external_dependency": "SC-NeuroCore distribution metadata, public exports and source/profile files",
       "id": "covexc-aa78a5e5b4eefc30",
       "kind": "pragma-no-cover",
@@ -2635,7 +2635,7 @@
     {
       "classification": "package-layout-boundary",
       "condition": "except OSError as exc:",
-      "execution_lane": "python-tests: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
+      "execution_lane": "python-shard: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
       "external_dependency": "SC-NeuroCore distribution metadata, public exports and source/profile files",
       "id": "covexc-df4bac6c5ef8d27f",
       "kind": "pragma-no-cover",
@@ -2650,7 +2650,7 @@
     {
       "classification": "package-layout-boundary",
       "condition": "if observed_module_sha256 != SC_CONTRACT_MODULE_SHA256:",
-      "execution_lane": "python-tests: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
+      "execution_lane": "python-shard: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
       "external_dependency": "SC-NeuroCore distribution metadata, public exports and source/profile files",
       "id": "covexc-f1a1d94a0ecbd7d8",
       "kind": "pragma-no-cover",
@@ -2665,7 +2665,7 @@
     {
       "classification": "package-layout-boundary",
       "condition": "except AttributeError as exc:",
-      "execution_lane": "python-tests: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
+      "execution_lane": "python-shard: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
       "external_dependency": "SC-NeuroCore distribution metadata, public exports and source/profile files",
       "id": "covexc-2a7592855f89352e",
       "kind": "pragma-no-cover",
@@ -2680,7 +2680,7 @@
     {
       "classification": "package-layout-boundary",
       "condition": "except (ImportError, ModuleNotFoundError, OSError) as exc:",
-      "execution_lane": "python-tests: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
+      "execution_lane": "python-shard: tests/test_exact_current_lif_runtime.py subprocess package-layout refusals",
       "external_dependency": "SC-NeuroCore distribution metadata, public exports and source/profile files",
       "id": "covexc-25c7da8ebaba7c3c",
       "kind": "pragma-no-cover",
@@ -2725,7 +2725,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "else:",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-f54d40ce95cb76c7",
       "kind": "pragma-no-cover",
@@ -2740,7 +2740,7 @@
     {
       "classification": "filesystem-capability",
       "condition": "runtime call",
-      "execution_lane": "python-tests: Ubuntu, Windows, and macOS",
+      "execution_lane": "python-shard: Ubuntu, Windows, and macOS",
       "external_dependency": "operating-system filesystem capability",
       "id": "covexc-71a037eb4df281b9",
       "kind": "pytest-runtime-skip",
@@ -2800,7 +2800,7 @@
     {
       "classification": "filesystem-capability",
       "condition": "runtime call",
-      "execution_lane": "python-tests: Ubuntu, Windows, and macOS",
+      "execution_lane": "python-shard: Ubuntu, Windows, and macOS",
       "external_dependency": "operating-system filesystem capability",
       "id": "covexc-221b0451217aa5e8",
       "kind": "pytest-runtime-skip",
@@ -2935,7 +2935,7 @@
     {
       "classification": "torch",
       "condition": "runtime call",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-fead77d824453ae5",
       "kind": "pytest-runtime-skip",
@@ -2965,7 +2965,7 @@
     {
       "classification": "filesystem-capability",
       "condition": "runtime call",
-      "execution_lane": "python-tests: Ubuntu, Windows, and macOS",
+      "execution_lane": "python-shard: Ubuntu, Windows, and macOS",
       "external_dependency": "operating-system filesystem capability",
       "id": "covexc-b18e57f21b57b3d4",
       "kind": "pytest-runtime-skip",
@@ -3025,7 +3025,7 @@
     {
       "classification": "compiler",
       "condition": "runtime call",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "external compiler/toolchain executable",
       "id": "covexc-f686d1713a7da433",
       "kind": "pytest-runtime-skip",
@@ -3040,7 +3040,7 @@
     {
       "classification": "filesystem-capability",
       "condition": "runtime call",
-      "execution_lane": "python-tests: Ubuntu, Windows, and macOS",
+      "execution_lane": "python-shard: Ubuntu, Windows, and macOS",
       "external_dependency": "operating-system filesystem capability",
       "id": "covexc-35bb9b239624e828",
       "kind": "pytest-runtime-skip",
@@ -3055,7 +3055,7 @@
     {
       "classification": "filesystem-capability",
       "condition": "runtime call",
-      "execution_lane": "python-tests: Ubuntu, Windows, and macOS",
+      "execution_lane": "python-shard: Ubuntu, Windows, and macOS",
       "external_dependency": "operating-system filesystem capability",
       "id": "covexc-dcca48f664d866ef",
       "kind": "pytest-runtime-skip",
@@ -3070,7 +3070,7 @@
     {
       "classification": "filesystem-capability",
       "condition": "runtime call",
-      "execution_lane": "python-tests: Ubuntu, Windows, and macOS",
+      "execution_lane": "python-shard: Ubuntu, Windows, and macOS",
       "external_dependency": "operating-system filesystem capability",
       "id": "covexc-900e9aa73dfe918c",
       "kind": "pytest-runtime-skip",
@@ -3340,7 +3340,7 @@
     {
       "classification": "intrinsic-control-flow",
       "condition": "runtime call",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
       "id": "covexc-5e9f02a74a423fb1",
       "kind": "pytest-runtime-skip",
@@ -3550,7 +3550,7 @@
     {
       "classification": "file-system-name-semantics",
       "condition": "runtime call",
-      "execution_lane": "python-tests: windows-2025 and macos-latest / Python 3.12 skip; Linux lanes execute the refusal",
+      "execution_lane": "python-shard: windows-2025 and macos-latest / Python 3.12 skip; Linux lanes execute the refusal",
       "external_dependency": "host file-system naming rules (NTFS, APFS)",
       "id": "covexc-f90512c56aa58e2b",
       "kind": "pytest-runtime-skip",
@@ -3565,7 +3565,7 @@
     {
       "classification": "file-system-name-semantics",
       "condition": "runtime call",
-      "execution_lane": "python-tests: windows-2025 and macos-latest / Python 3.12 skip; Linux lanes execute the refusal",
+      "execution_lane": "python-shard: windows-2025 and macos-latest / Python 3.12 skip; Linux lanes execute the refusal",
       "external_dependency": "host file-system naming rules (NTFS, APFS)",
       "id": "covexc-5f0bd04bb559998a",
       "kind": "pytest-runtime-skip",
@@ -3580,7 +3580,7 @@
     {
       "classification": "windows",
       "condition": "runtime call",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-c5a8e76684d58afe",
       "kind": "pytest-runtime-skip",
@@ -3595,7 +3595,7 @@
     {
       "classification": "filesystem-capability",
       "condition": "runtime call",
-      "execution_lane": "python-tests: Ubuntu, Windows, and macOS",
+      "execution_lane": "python-shard: Ubuntu, Windows, and macOS",
       "external_dependency": "operating-system filesystem capability",
       "id": "covexc-d49b3e18dd63f0ef",
       "kind": "pytest-runtime-skip",
@@ -3625,7 +3625,7 @@
     {
       "classification": "windows",
       "condition": "os.name == \"nt\"",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-3936794ed9e31d8c",
       "kind": "pytest-skipif",
@@ -3655,7 +3655,7 @@
     {
       "classification": "windows",
       "condition": "sys.platform == \"win32\" or os.geteuid() == 0",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-7b976e14cfda86f2",
       "kind": "pytest-skipif",
@@ -3670,7 +3670,7 @@
     {
       "classification": "filesystem-capability",
       "condition": "not hasattr(os, \"mkfifo\")",
-      "execution_lane": "python-tests: Ubuntu, Windows, and macOS",
+      "execution_lane": "python-shard: Ubuntu, Windows, and macOS",
       "external_dependency": "operating-system filesystem capability",
       "id": "covexc-4058d4b3d5dd04f8",
       "kind": "pytest-skipif",
@@ -3685,7 +3685,7 @@
     {
       "classification": "linux-kernel-sandbox",
       "condition": "sys.platform != \"linux\" or platform.machine() != \"x86_64\"",
-      "execution_lane": "python-tests: Ubuntu 3.12; focused A05 Linux raw coverage",
+      "execution_lane": "python-shard and python-coverage-shard: Ubuntu 3.12; focused A05 Linux raw coverage",
       "external_dependency": "Linux x86_64 process-local seccomp filter and native sysinfo syscall",
       "id": "covexc-fa369f3a04eb1e5f",
       "kind": "pytest-skipif",
@@ -4285,7 +4285,7 @@
     {
       "classification": "windows",
       "condition": "os.name == \"nt\"",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-25ec9955ca8849b7",
       "kind": "pytest-skipif",
@@ -4300,7 +4300,7 @@
     {
       "classification": "torch",
       "condition": "not _HAS_TORCH",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-98b5f89a1fa1cbd9",
       "kind": "pytest-skipif",
@@ -4315,7 +4315,7 @@
     {
       "classification": "torch",
       "condition": "not _HAS_TORCH",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-65d87a9665456f3d",
       "kind": "pytest-skipif",
@@ -4330,7 +4330,7 @@
     {
       "classification": "torch",
       "condition": "not _HAS_TORCH",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-1375cfec2743905d",
       "kind": "pytest-skipif",
@@ -4345,7 +4345,7 @@
     {
       "classification": "torch",
       "condition": "not HAS_TORCH",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "PyTorch CPU runtime",
       "id": "covexc-5627bb5a74b0436d",
       "kind": "pytest-skipif",
@@ -4360,7 +4360,7 @@
     {
       "classification": "windows",
       "condition": "os.name == \"nt\"",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-62399dff2aa19430",
       "kind": "pytest-skipif",
@@ -4390,7 +4390,7 @@
     {
       "classification": "visualisation",
       "condition": "not HAS_MPL",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "visualisation dependencies",
       "id": "covexc-36b85bd1efa1e983",
       "kind": "pytest-skipif",
@@ -4405,7 +4405,7 @@
     {
       "classification": "visualisation",
       "condition": "not HAS_MPL",
-      "execution_lane": "python-tests: Ubuntu 3.12 coverage",
+      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
       "external_dependency": "visualisation dependencies",
       "id": "covexc-568d573edf2ffacc",
       "kind": "pytest-skipif",
@@ -4435,7 +4435,7 @@
     {
       "classification": "macos",
       "condition": "sys.platform == \"darwin\"",
-      "execution_lane": "python-tests: macos-latest / Python 3.12",
+      "execution_lane": "python-shard: macos-latest / Python 3.12",
       "external_dependency": "macOS runtime",
       "id": "covexc-9fc9fe08b776cdab",
       "kind": "pytest-skipif",
@@ -4960,7 +4960,7 @@
     {
       "classification": "windows",
       "condition": "os.name == \"nt\"",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-52593120103825ac",
       "kind": "pytest-skipif",
@@ -4975,7 +4975,7 @@
     {
       "classification": "windows",
       "condition": "os.name == \"nt\"",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-064489c6deb1de71",
       "kind": "pytest-skipif",
@@ -4990,7 +4990,7 @@
     {
       "classification": "windows",
       "condition": "os.name == \"nt\"",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-044d15f7d4f3201d",
       "kind": "pytest-skipif",
@@ -5020,7 +5020,7 @@
     {
       "classification": "windows",
       "condition": "os.name == \"nt\"",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-3aa31806d34984db",
       "kind": "pytest-skipif",
@@ -5035,7 +5035,7 @@
     {
       "classification": "windows",
       "condition": "sys.platform == \"win32\"",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-30f705150a5b3b21",
       "kind": "pytest-skipif",
@@ -5050,7 +5050,7 @@
     {
       "classification": "windows",
       "condition": "sys.platform == \"win32\"",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-c891e8d087bb7661",
       "kind": "pytest-skipif",
@@ -5065,7 +5065,7 @@
     {
       "classification": "windows",
       "condition": "sys.platform == \"win32\"",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-a271bcae1acf28d1",
       "kind": "pytest-skipif",
@@ -5080,7 +5080,7 @@
     {
       "classification": "windows",
       "condition": "sys.platform == \"win32\"",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-f79fae812f00f4a6",
       "kind": "pytest-skipif",
@@ -5095,7 +5095,7 @@
     {
       "classification": "windows",
       "condition": "not hasattr(os, \"sched_getaffinity\")",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-e1749a5331da096f",
       "kind": "pytest-skipif",
@@ -5605,7 +5605,7 @@
     {
       "classification": "windows",
       "condition": "not hasattr(os, \"mkfifo\")",
-      "execution_lane": "python-tests: windows-2025 / Python 3.12",
+      "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
       "id": "covexc-a0daae9b0405b9d2",
       "kind": "pytest-skipif",
@@ -5874,7 +5874,7 @@
     }
   ],
   "entry_count": 391,
-  "entry_sha256": "de3ef12bbf9f07a81c903d6fd77fe1818d0889a1b6a32c15d11ed87e98d6df49",
+  "entry_sha256": "3c6fccc0d73d7a7c9444f78a4be608ffb8b31f5682970ea1d0eeec2c473907dc",
   "generated_from": [
     "src/scpn_control/**/*.py",
     "tests/**/*.py",

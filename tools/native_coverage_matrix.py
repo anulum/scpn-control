@@ -144,7 +144,7 @@ def validate_native_coverage_matrix(
     checks = (
         (
             "python coverage data artifact",
-            "Python collection, saved coverage data and pinned upload must belong to one enabled producer job.",
+            "Python coverage shards, their explicit union, the 100-percent gate, saved data and pinned upload must be wired in order.",
         ),
         (
             "rust-present coverage data artifact",

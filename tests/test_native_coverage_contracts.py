@@ -73,10 +73,41 @@ def _inputs(tmp_path: Path) -> tuple[Path, Path, tuple[Path, ...]]:
         ("python -m coverage report --fail-under=100", "echo 'unfinished"),
         ("python -m coverage report --fail-under=100", "cat <<"),
         ("python -m coverage report --fail-under=100", "cat <<EOF\n          absent-delimiter"),
-        ("--cov-fail-under=100", "--cov-fail-under=100 --cov-fail-under=0"),
-        ("--cov-fail-under=100", "--cov-fail-under=100 --no-cov"),
-        ("--cov-fail-under=100", "--cov-fail-under=100 --collect-only"),
-        ("--cov-fail-under=100", "--cov-fail-under=100 --co"),
+        ("--cov-fail-under=0", "--cov-fail-under=0 --cov-fail-under=100"),
+        ("--cov-fail-under=0", "--cov-fail-under=50"),
+        ("--cov-fail-under=0", "--cov-fail-under=0 --no-cov"),
+        ("--cov-fail-under=0", "--cov-fail-under=0 --collect-only"),
+        ("--cov-fail-under=0", "--cov-fail-under=0 --co"),
+        (
+            'mv .coverage ".ci-coverage-shard/.coverage.python-${{ matrix.shard }}"',
+            'mv .coverage ".ci-coverage-shard/.coverage.python-1"',
+        ),
+        ("shard: [1, 2, 3, 4, 5, 6, 7, 8]", "shard: [1, 2, 3, 4, 5, 6, 7]"),
+        ("shard: [1, 2, 3, 4, 5, 6, 7, 8]", "shard: [0, 1, 2, 3, 4, 5, 6, 7]"),
+        ("shard: [1, 2, 3, 4, 5, 6, 7, 8]", "shard: []"),
+        ("pattern: test-shards-*", "pattern: test-shards-coverage-1"),
+        (" .ci-test-inputs/test-shards-coverage-8/.coverage.python-8", ""),
+        ("python -m coverage combine .ci-test-inputs", "python -m coverage combine --keep .ci-test-inputs"),
+        (
+            "needs: [python-test-timing, python-shard, python-coverage-shard]",
+            "needs: [python-test-timing, python-shard]",
+        ),
+        (
+            "needs: [python-test-timing, python-shard, python-coverage-shard]",
+            "needs: [python-coverage-shard, python-coverage-shard]",
+        ),
+        ("name: test-shards-coverage-${{ matrix.shard }}", "name: test-shards-coverage-other"),
+        ("  python-coverage-shard:\n", "  python-coverage-shard:\n    if: false\n"),
+        ("  python-coverage-shard:\n", "  python-coverage-shard:\n    continue-on-error: true\n"),
+        ('        python-version: ["3.12"]', '        python-version: "3.12"'),
+        (
+            "      - name: Coverage (combined shards)\n",
+            "      - name: Coverage (combined shards)\n        env:\n          COVERAGE_FILE: absent\n",
+        ),
+        (
+            "      - name: Coverage (combined shards)\n",
+            "      - name: Coverage (combined shards)\n        if: ${{ github.event_name == 'never' }}\n",
+        ),
         ("--cov=scpn_control", "--cov=another_package"),
         ("--source=scpn_control", "--source=another_package"),
         ("tests/test_boris_pyo3_bridge.py", "missing.py"),
@@ -191,11 +222,15 @@ def test_public_guard_preserves_safe_equivalent_command_and_yaml_forms(tmp_path:
     """Direct Python-module commands, YAML aliases and literal true conditions work."""
     workflow, metadata, docs = _inputs(tmp_path)
     text = workflow.read_text(encoding="utf-8")
-    text = text.replace("pytest -p hypothesis", "python3 -m pytest -p hypothesis")
+    text = text.replace("python -m pytest -p hypothesis", "python3 -m pytest -p hypothesis")
     text = text.replace("python -m coverage report --fail-under=100", "coverage report --fail-under 100")
     text = text.replace("run: python tools/native_coverage_matrix.py", "run: python -m tools.native_coverage_matrix")
     text = text.replace("  native-coverage-combine:\n", "  native-coverage-combine:\n    <<: &enabled {if: true}\n")
     text = text.replace("  rust-python-interop:\n", "  rust-python-interop:\n    if: true\n")
+    text = text.replace(
+        "      - name: Coverage (combined shards)\n",
+        "      - name: Coverage (combined shards)\n        if: ${{ true }}\n",
+    )
     workflow.write_text(text, encoding="utf-8")
     assert validate_native_coverage_matrix(workflow, metadata, docs).passed
 
@@ -342,7 +377,9 @@ def test_distributed_policy_is_bound_to_physical_owners(tmp_path: Path, change: 
         ("ci-native-polyglot.yml", "tests/test_boris_pyo3_bridge.py", "tests/test_boris_pyo3_bridge.py --collect-only"),
         ("ci-python-quality.yml", "--cov=scpn_control", "--cov=scpn_control --no-cov"),
         ("ci-python-quality.yml", '"3.12"', '"3.17"'),
-        ("ci-python-quality.yml", 'python-version: ["3.11", "3.12", "3.13"]', 'python-version: "3.12"'),
+        ("ci-python-quality.yml", 'python-version: ["3.12"]', 'python-version: "3.12"'),
+        ("ci-python-quality.yml", "--cov-fail-under=0", "--cov-fail-under=0 --collect-only"),
+        ("ci-python-quality.yml", "pattern: test-shards-*", "pattern: elsewhere-*"),
         ("ci-native-polyglot.yml", "--source=scpn_control -m pytest", "--source=scpn_control -m unittest"),
         (
             "ci-python-quality.yml",

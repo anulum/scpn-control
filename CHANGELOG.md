@@ -2,6 +2,34 @@
 
 ## Unreleased
 
+### Changed — 2026-12-05 — CI runs the Python tests and coverage in duration-balanced shards
+
+- The `python-tests` job ran the whole suite in each of five lanes, and on
+  Ubuntu 3.12 a second time for coverage (73 minutes). Each lane (Ubuntu 3.11,
+  3.12 and 3.13, Windows and macOS on 3.12) now runs in six `python-shard` jobs,
+  and the coverage run with its extras in eight `python-coverage-shard` jobs.
+  `tools/pytest_shards.py` assigns test modules from one timing snapshot per run
+  (restored from the CI cache; a cold run deals them round-robin), and a
+  timing plugin records each module's duration. The test commands, options,
+  extras and environment are those of the runs they replace.
+- `python-tests` is now the gate after the shards, under its old check name:
+  it refuses the run unless every lane's shards and the coverage shards
+  selected each test module exactly once, combines the eight coverage data
+  files by explicit path, holds the 100% gate on their union, saves
+  `coverage-data-python` for `native-coverage-combine`, runs mypy and the
+  test-quality policy, and records the next timing snapshots.
+- The native-coverage contract (`tools/native_coverage_matrix.py`) now checks
+  the shard job and the combining job together: each shard runs pytest with
+  `--cov=scpn_control --cov-fail-under=0` and uploads its data file, and the
+  gate job needs the shards, downloads them, combines exactly the files
+  `.coverage.python-1` to `.coverage.python-N` for the declared N shards,
+  reports with `--fail-under=100`, then saves and uploads the union.
+  `tools/check_ci_workflow_modularity.py` counts a download by pattern as a
+  consumer of every artifact the pattern matches. The coverage exception
+  policy names the new lanes and workflow evidence.
+- Shard discovery lists a module whose name matches both pytest patterns,
+  such as `test_cli_hil_test.py`, once.
+
 ## [0.25.0] - 2026-12-04
 
 ### Documentation — 2026-12-05 — the owner's brand kit in `docs/assets/brand`
