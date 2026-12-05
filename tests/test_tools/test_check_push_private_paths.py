@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import stat
 import subprocess
 from pathlib import Path
 
@@ -515,7 +516,10 @@ def test_unreadable_commit_tree_fails_closed(repo: Path) -> None:
     remote = _git(repo, "rev-parse", "origin/main")
     head = _commit(repo, "feature", {"src/unreadable.py": "z = 3\n"})
     tree = _git(repo, "rev-parse", f"{head}^{{tree}}")
-    (repo / ".git" / "objects" / tree[:2] / tree[2:]).unlink()
+    stored = repo / ".git" / "objects" / tree[:2] / tree[2:]
+    # Git stores objects read-only; Windows refuses to delete a read-only file.
+    stored.chmod(stat.S_IREAD | stat.S_IWRITE)
+    stored.unlink()
     run = _guard(repo, "check", "--range", f"{remote}..{head}")
     assert run.returncode == 2
     assert "git diff-tree" in run.stderr
