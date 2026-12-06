@@ -1,7 +1,7 @@
 {
   "counts": {
     "coverage-exclude-pattern": 11,
-    "pragma-no-cover": 171,
+    "pragma-no-cover": 164,
     "pytest-runtime-skip": 59,
     "pytest-skipif": 148,
     "pytest-xfail": 2
@@ -201,66 +201,6 @@
       "reason": "win32 byte-range unlock; the Windows lane runs it",
       "removal_condition": "Remove when Windows support is retired or the branch no longer differs by operating system.",
       "status": "variant-ci-lane"
-    },
-    {
-      "classification": "optional-package",
-      "condition": "except PackageNotFoundError:",
-      "execution_lane": "baseline or named optional-owner lane",
-      "external_dependency": "optional Python package not admitted to every CI context",
-      "id": "covexc-4dcffc5a2c007827",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 90,
-      "owner": "repository/coverage-policy",
-      "path": "src/scpn_control/cli.py",
-      "reason": "package is installed in every supported run context",
-      "removal_condition": "Remove when the package is installed in a named executing lane or the optional feature is retired.",
-      "status": "explicit-environment-blocker"
-    },
-    {
-      "classification": "intrinsic-control-flow",
-      "condition": "):",
-      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
-      "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
-      "id": "covexc-3cedee5b2edaf93e",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 330,
-      "owner": "repository/coverage-policy",
-      "path": "src/scpn_control/cli.py",
-      "reason": "defensive; benchmark computes statistics.mean first, so the sample is never empty here",
-      "removal_condition": "Remove when the defensive branch becomes reachable through an admitted public/runtime input or the branch is deleted.",
-      "status": "reasoned-control-flow"
-    },
-    {
-      "classification": "intrinsic-control-flow",
-      "condition": "):",
-      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
-      "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
-      "id": "covexc-5c55f2ffd7ca4776",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 335,
-      "owner": "repository/coverage-policy",
-      "path": "src/scpn_control/cli.py",
-      "reason": "defensive clamp; callers only pass frac=0.95 so int(n*frac) < n",
-      "removal_condition": "Remove when the defensive branch becomes reachable through an admitted public/runtime input or the branch is deleted.",
-      "status": "reasoned-control-flow"
-    },
-    {
-      "classification": "intrinsic-control-flow",
-      "condition": "if not np.isfinite(I_re_val):",
-      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
-      "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
-      "id": "covexc-d6fa411aa48ccaa7",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 301,
-      "owner": "python/control",
-      "path": "src/scpn_control/control/_runaway_electron_model.py",
-      "reason": "numerical safety",
-      "removal_condition": "Remove when the defensive branch becomes reachable through an admitted public/runtime input or the branch is deleted.",
-      "status": "reasoned-control-flow"
     },
     {
       "classification": "sc-neurocore",
@@ -636,21 +576,6 @@
       "reason": "module demo default-config path",
       "removal_condition": "Remove when the package is installed in a named executing lane or the optional feature is retired.",
       "status": "explicit-environment-blocker"
-    },
-    {
-      "classification": "intrinsic-control-flow",
-      "condition": "if singular_values.size < 1:",
-      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
-      "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
-      "id": "covexc-6892cffb4cd5e4a5",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 45,
-      "owner": "python/control",
-      "path": "src/scpn_control/control/free_boundary_tracking_control_law.py",
-      "reason": "unreachable: n_coils>=1 implies >=1 singular value",
-      "removal_condition": "Remove when the defensive branch becomes reachable through an admitted public/runtime input or the branch is deleted.",
-      "status": "reasoned-control-flow"
     },
     {
       "classification": "torch",
@@ -1909,36 +1834,6 @@
       "owner": "python/core",
       "path": "src/scpn_control/core/fusion_kernel.py",
       "reason": "defensive free-boundary fallback path",
-      "removal_condition": "Remove when the defensive branch becomes reachable through an admitted public/runtime input or the branch is deleted.",
-      "status": "reasoned-control-flow"
-    },
-    {
-      "classification": "intrinsic-control-flow",
-      "condition": "except np.linalg.LinAlgError:",
-      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
-      "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
-      "id": "covexc-7edeea86275e6280",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 143,
-      "owner": "python/core",
-      "path": "src/scpn_control/core/gs_elliptic_iterators.py",
-      "reason": "Tikhonov term keeps the Gram matrix positive-definite",
-      "removal_condition": "Remove when the defensive branch becomes reachable through an admitted public/runtime input or the branch is deleted.",
-      "status": "reasoned-control-flow"
-    },
-    {
-      "classification": "intrinsic-control-flow",
-      "condition": "if abs(alpha_sum) < 1e-12:",
-      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
-      "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
-      "id": "covexc-4fe1bcefbc1a3c17",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 152,
-      "owner": "python/core",
-      "path": "src/scpn_control/core/gs_elliptic_iterators.py",
-      "reason": "regularised solve keeps alpha_sum away from zero",
       "removal_condition": "Remove when the defensive branch becomes reachable through an admitted public/runtime input or the branch is deleted.",
       "status": "reasoned-control-flow"
     },
@@ -5873,8 +5768,8 @@
       "status": "variant-ci-lane"
     }
   ],
-  "entry_count": 391,
-  "entry_sha256": "3c6fccc0d73d7a7c9444f78a4be608ffb8b31f5682970ea1d0eeec2c473907dc",
+  "entry_count": 384,
+  "entry_sha256": "b9f0335ba3b65b22ede869be28b4ddb9b5fbbbcf8b125d75dc0ca5313317e633",
   "generated_from": [
     "src/scpn_control/**/*.py",
     "tests/**/*.py",
