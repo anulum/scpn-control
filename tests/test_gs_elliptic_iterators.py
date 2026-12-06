@@ -20,6 +20,7 @@ from scpn_control.core.fusion_kernel import FusionKernel
 
 
 def _write_config(path: Path, method: str = "sor") -> Path:
+    """Write a small 13 x 13 fixed-boundary reactor config for ``method`` and return its path."""
     raw = {
         "reactor_name": "Elliptic-Test",
         "dimensions": {"R_min": 1.0, "R_max": 3.0, "Z_min": -1.5, "Z_max": 1.5},
@@ -102,3 +103,31 @@ def test_apply_boundary_conditions_in_place() -> None:
     np.testing.assert_allclose(psi[:, -1], bc[:, -1])
     # Interior remains zero.
     np.testing.assert_allclose(psi[1:-1, 1:-1], 0.0)
+
+
+def test_anderson_step_returns_the_latest_iterate_when_the_gram_matrix_is_singular() -> None:
+    """Equal residual differences of magnitude 1e20 swamp the 1e-10 Tikhonov term.
+
+    The Gram matrix is then exactly singular in binary64, ``np.linalg.solve`` raises
+    ``LinAlgError``, and the step falls back to a copy of the latest iterate.
+    """
+    v = np.array([1.0e20, 0.0])
+    res_history = [np.zeros(2), v, 2.0 * v]
+    psi_history = [np.array([1.0, 2.0]), np.array([3.0, 4.0]), np.array([5.0, 6.0])]
+    mixed = ell.anderson_step(psi_history, res_history, m=3)
+    np.testing.assert_array_equal(mixed, psi_history[-1])
+    assert mixed is not psi_history[-1]
+
+
+def test_anderson_step_returns_the_latest_iterate_when_the_coefficients_sum_to_zero() -> None:
+    """Residuals with gamma = 0.5 give coefficients summing to 1 - 2*gamma = 0.
+
+    With dF = [1, 0] and F1[0] = 0.5 * (1 + 1e-10) the regularised solve gives
+    gamma = 0.5 exactly, so the normalisation guard returns a copy of the latest iterate.
+    """
+    f1 = np.array([0.5 * (1.0 + 1.0e-10), 0.0])
+    res_history = [f1 - np.array([1.0, 0.0]), f1]
+    psi_history = [np.array([1.0, 2.0]), np.array([7.0, 8.0])]
+    mixed = ell.anderson_step(psi_history, res_history, m=2)
+    np.testing.assert_array_equal(mixed, psi_history[-1])
+    assert mixed is not psi_history[-1]

@@ -63,6 +63,7 @@ class RunawayElectronModel:
         enable_relativistic_losses: bool = True,
         neon_mol: float = 0.0,
     ) -> None:
+        """Validate the plasma parameters and derive the collision time, Dreicer field and impurity state."""
         self.n_e_free = require_positive_float("n_e", n_e)
         self.T_e0 = require_positive_float("T_e_keV", T_e_keV)
         self.R0 = require_positive_float("major_radius_m", major_radius_m)
@@ -297,9 +298,9 @@ class RunawayElectronModel:
 
             # 6. Current conversion
             I_re_val = _E_CHARGE * n_re * _C_LIGHT * np.pi * 2.0**2
-            # BACK-EMF Limit: RE current cannot exceed total plasma current
-            if not np.isfinite(I_re_val):  # pragma: no cover — numerical safety
-                I_re_val = Ip0
+            # BACK-EMF Limit: RE current cannot exceed total plasma current.
+            # n_re is finite and non-negative here, so I_re_val is finite
+            # (at most about 1.1e299 A for the largest finite n_re).
             I_re_val = min(I_re_val, Ip0)
             re_current_ma.append(I_re_val / 1e6)
 

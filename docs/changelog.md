@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-06 — `benchmark --n-bench 0` and four coverage exclusions paid with real tests
+
+- `scpn-control benchmark --n-bench 0` crashed with `StatisticsError` from
+  `statistics.mean` on an empty sample. `--n-bench` now declares its lower
+  bound of 1, so the value is refused with a usage error before any work.
+- Seven lines in four files no longer carry `pragma: no cover`:
+  - `cli.py`: the version fallback for a run without the installed
+    distribution is tested. The two defensive branches of the benchmark's
+    nearest-rank percentile could no longer run once the sample is never
+    empty, so they are removed.
+  - `compute_response_diagnostics`: a response matrix with no coils or no
+    objectives is tested (rank 0, degenerate).
+  - `anderson_step`: both fallbacks are reached by real inputs. Equal
+    residual differences of magnitude 1e20 make the regularised Gram
+    matrix exactly singular, and residuals giving gamma = 0.5 make the
+    coefficients sum to zero.
+  - The runaway-electron model's non-finite current guard could not run:
+    the electron density is finite and non-negative at that point, so
+    the current is finite. It is removed.
+
 ### Changed — 2026-12-06 — the citation file lists the 0.24.0 and 0.25.0 archives
 
 - `CITATION.cff` lists the Zenodo archive DOIs of 0.25.0

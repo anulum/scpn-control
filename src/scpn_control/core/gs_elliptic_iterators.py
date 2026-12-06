@@ -140,7 +140,7 @@ def anderson_step(
     gram += 1e-10 * np.eye(gram.shape[0])
     try:
         gamma = np.linalg.solve(gram, dF.T @ rhs)
-    except np.linalg.LinAlgError:  # pragma: no cover - Tikhonov term keeps the Gram matrix positive-definite
+    except np.linalg.LinAlgError:
         return psi_history[-1].copy()
 
     # Reconstruct alpha from gamma
@@ -149,7 +149,7 @@ def anderson_step(
     alpha[:-1] -= gamma  # alpha_j -= gamma_j
     # But alpha must sum to 1; fix via normalisation
     alpha_sum = np.sum(alpha)
-    if abs(alpha_sum) < 1e-12:  # pragma: no cover - regularised solve keeps alpha_sum away from zero
+    if abs(alpha_sum) < 1e-12:
         return psi_history[-1].copy()
     alpha /= alpha_sum
 

@@ -42,7 +42,7 @@ def compute_response_diagnostics(response_matrix: FloatArray) -> ResponseDiagnos
     """Compute rank / condition / degeneracy from the response singular values."""
     matrix = np.asarray(response_matrix, dtype=np.float64)
     singular_values = np.asarray(np.linalg.svd(matrix, compute_uv=False), dtype=np.float64).reshape(-1)
-    if singular_values.size < 1:  # pragma: no cover - unreachable: n_coils>=1 implies >=1 singular value
+    if singular_values.size < 1:
         return ResponseDiagnostics(
             rank=0,
             condition_number=float("inf"),

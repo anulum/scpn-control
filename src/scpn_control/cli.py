@@ -87,7 +87,7 @@ def _put_checkout_on_import_path() -> None:
 
 try:
     _VERSION = version("scpn-control")
-except PackageNotFoundError:  # pragma: no cover - package is installed in every supported run context
+except PackageNotFoundError:
     _VERSION = "0.0.0.dev"
 
 if TYPE_CHECKING:
@@ -292,7 +292,10 @@ def demo(scenario: str, steps: int, json_out: bool) -> None:
 
 @main.command()
 @click.option(
-    "--n-bench", default=5000, type=click.IntRange(max=_MAX_BENCHMARK_ITERATIONS), help="Number of benchmark iterations"
+    "--n-bench",
+    default=5000,
+    type=click.IntRange(min=1, max=_MAX_BENCHMARK_ITERATIONS),
+    help="Number of benchmark iterations",
 )
 @click.option(
     "--n-warmup",
@@ -324,17 +327,12 @@ def benchmark(n_bench: int, n_warmup: int, json_out: bool) -> None:
         return timings_ns
 
     def _percentile(sorted_values: list[float], frac: float) -> float:
-        """Return the nearest-rank ``frac`` percentile of already sorted values."""
-        if (
-            not sorted_values
-        ):  # pragma: no cover - defensive; benchmark computes statistics.mean first, so the sample is never empty here
-            return 0.0
-        idx = int(len(sorted_values) * frac)
-        if idx >= len(
-            sorted_values
-        ):  # pragma: no cover - defensive clamp; callers only pass frac=0.95 so int(n*frac) < n
-            idx = len(sorted_values) - 1
-        return float(sorted_values[idx]) / 1000.0
+        """Return the nearest-rank ``frac`` percentile of already sorted values.
+
+        ``--n-bench`` is at least 1, so the sample is never empty, and the callers
+        pass ``frac`` below 1, so ``int(len(sorted_values) * frac)`` is a valid index.
+        """
+        return float(sorted_values[int(len(sorted_values) * frac)]) / 1000.0
 
     def pid_step() -> None:
         """Advance the PID reference controller by one step on a random error."""

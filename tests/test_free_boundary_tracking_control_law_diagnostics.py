@@ -18,12 +18,23 @@ from scpn_control.control.free_boundary_tracking_observation import ObjectiveBlo
 
 
 def _blocks_shape_and_xpoint() -> tuple[ObjectiveBlock, ...]:
+    """Return the shape, X-point and divertor objective blocks over eight rows."""
     return (
         ObjectiveBlock("shape_flux", 0, 3),
         ObjectiveBlock("x_point_position", 3, 5),
         ObjectiveBlock("x_point_flux", 5, 6),
         ObjectiveBlock("divertor_flux", 6, 8),
     )
+
+
+@pytest.mark.parametrize("shape", [(3, 0), (0, 3), (0, 0)])
+def test_compute_response_diagnostics_of_an_empty_response_matrix(shape: tuple[int, int]) -> None:
+    """A response matrix with no coils or no objectives has no singular value: rank 0, degenerate."""
+    diag = law.compute_response_diagnostics(np.zeros(shape))
+    assert diag.rank == 0
+    assert diag.condition_number == float("inf")
+    assert diag.max_singular_value == 0.0
+    assert diag.degenerate is True
 
 
 def test_compute_response_diagnostics_rank_and_degeneracy() -> None:
