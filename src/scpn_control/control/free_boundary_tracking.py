@@ -49,12 +49,16 @@ _ObjectiveBlock = _fb_obs.ObjectiveBlock
 
 @dataclass(frozen=True)
 class _ActuatorSnapshot:
+    """Saved state and delay buffer of one coil actuator."""
+
     state: float
     delay_buffer: tuple[float, ...]
 
 
 @dataclass(frozen=True)
 class _ObservationSnapshot:
+    """True, measured, delayed and effective objective vectors of one observation."""
+
     true: FloatArray
     measured: FloatArray
     delayed: FloatArray
@@ -118,6 +122,7 @@ class FreeBoundaryTrackingController:
         hold_steps_after_reject: int | None = None,
         state_estimator: ExtendedKalmanFilter | None = None,
     ) -> None:
+        """Build the kernel, coilset, objectives, actuators and controller settings from the configuration."""
         self.kernel = kernel_factory(config_file)
         self.state_estimator = state_estimator
         self.verbose = bool(verbose)
@@ -140,37 +145,25 @@ class FreeBoundaryTrackingController:
         if not np.isfinite(self.solve_tol) or self.solve_tol <= 0.0:
             raise ValueError("solve_tol must be finite and > 0.")
 
-        # The four guards below are defensive checks on the *kernel's* coilset
-        # contract (a misbehaving kernel returning a method-less object, an empty
-        # coilset, or mis-shaped/non-finite current limits). build_coilset_from_config
-        # is dual-use — the kernel's own __init__ calls it via solve() before the
-        # tracker does — and the kernel guarantees a valid coilset, so these cannot be
-        # reached through the public surface without a fixture that also breaks the
-        # kernel's own construction. Reasoned-pragma rather than a call-count hack.
+        # The four guards below check the kernel's coilset contract. ``kernel_factory``
+        # is caller-supplied, so the kernel it returns may lack a coilset provider, or
+        # its coilset may be empty or carry wrongly shaped or non-positive current limits.
         build_coilset = getattr(self.kernel, "build_coilset_from_config", None)
         if not callable(build_coilset):
-            raise TypeError(
-                "kernel must define build_coilset_from_config() for free-boundary tracking."
-            )  # pragma: no cover - defensive: kernel coilset contract
+            raise TypeError("kernel must define build_coilset_from_config() for free-boundary tracking.")
         self.coils = build_coilset()
         self.n_coils = int(len(self.coils.positions))
         if self.n_coils < 1:
-            raise ValueError(
-                "free-boundary tracking requires at least one external coil."
-            )  # pragma: no cover - defensive: kernel coilset contract
+            raise ValueError("free-boundary tracking requires at least one external coil.")
 
         if self.coils.current_limits is None:
             self.coil_current_limits = np.full(self.n_coils, np.inf, dtype=np.float64)
         else:
             self.coil_current_limits = np.asarray(self.coils.current_limits, dtype=np.float64).reshape(-1)
             if self.coil_current_limits.shape != (self.n_coils,):
-                raise ValueError(
-                    "CoilSet.current_limits must match the number of coils."
-                )  # pragma: no cover - defensive: kernel coilset contract
+                raise ValueError("CoilSet.current_limits must match the number of coils.")
             if np.any(~np.isfinite(self.coil_current_limits)) or np.any(self.coil_current_limits <= 0.0):
-                raise ValueError(
-                    "CoilSet.current_limits must be finite and > 0."
-                )  # pragma: no cover - defensive: kernel coilset contract
+                raise ValueError("CoilSet.current_limits must be finite and > 0.")
 
         tracking_cfg = self.kernel.cfg.get("free_boundary_tracking", {})
         self.control_dt_s = self._resolve_positive_float(
@@ -318,6 +311,7 @@ class FreeBoundaryTrackingController:
         }
 
     def _log(self, message: str) -> None:
+        """Log ``message`` at info level when the controller is verbose."""
         if self.verbose:
             logger.info(message)
 
@@ -392,6 +386,7 @@ class FreeBoundaryTrackingController:
         return _fb_limits.resolve_fallback_currents(self.n_coils, self.coil_current_limits, cfg_value)
 
     def _build_coil_actuators(self) -> list[FirstOrderActuator]:
+        """Create one first-order actuator per coil, seeded at the coil's present current."""
         actuators: list[FirstOrderActuator] = []
         for idx in range(self.n_coils):
             limit = float(self.coil_current_limits[idx])
@@ -408,6 +403,7 @@ class FreeBoundaryTrackingController:
         return actuators
 
     def _snapshot_actuator_states(self) -> tuple[_ActuatorSnapshot, ...]:
+        """Capture every coil actuator's state and delay buffer."""
         return tuple(
             _ActuatorSnapshot(
                 state=float(actuator.state),
@@ -417,6 +413,7 @@ class FreeBoundaryTrackingController:
         )
 
     def _restore_actuator_states(self, snapshots: tuple[_ActuatorSnapshot, ...]) -> None:
+        """Restore every coil actuator from a snapshot of ``_snapshot_actuator_states``."""
         if len(snapshots) != len(self._coil_actuators):
             raise ValueError("actuator snapshot count must match the number of coils.")
         for actuator, snapshot in zip(self._coil_actuators, snapshots):
@@ -424,6 +421,7 @@ class FreeBoundaryTrackingController:
             actuator._delay_buffer = [float(v) for v in snapshot.delay_buffer]
 
     def _sync_actuators_from_coils(self) -> None:
+        """Reset every actuator's state and delay buffer to the coil's present current."""
         for idx, actuator in enumerate(self._coil_actuators):
             current = float(self.coils.currents[idx])
             actuator.state = current
@@ -451,6 +449,7 @@ class FreeBoundaryTrackingController:
         )
 
     def _sync_config_currents(self) -> None:
+        """Write the present coil currents into the kernel configuration's coil list."""
         coils_cfg = self.kernel.cfg.setdefault("coils", [])
         while len(coils_cfg) < self.n_coils:
             coils_cfg.append({})
@@ -458,18 +457,22 @@ class FreeBoundaryTrackingController:
             coils_cfg[idx]["current"] = float(self.coils.currents[idx])
 
     def _reset_objective_observer(self) -> None:
+        """Zero the objective bias estimate."""
         self.objective_bias_estimate = np.zeros_like(self.target_vector, dtype=np.float64)
 
     def _reset_measurement_offsets(self) -> None:
+        """Zero the measurement drift and correction-drift states."""
         self.measurement_drift_state = np.zeros_like(self.target_vector, dtype=np.float64)
         self.measurement_correction_drift_state = np.zeros_like(self.target_vector, dtype=np.float64)
 
     def _reset_latency_estimator(self) -> None:
+        """Zero the objective rate estimate and clear the latency buffer and last delayed measurement."""
         self.objective_rate_estimate = np.zeros_like(self.target_vector, dtype=np.float64)
         self._measurement_latency_buffer.clear()
         self._last_delayed_measurement = None
 
     def _advance_measurement_offsets(self) -> None:
+        """Advance the measurement drift and correction-drift states by one step."""
         self.measurement_drift_state = np.asarray(
             self.measurement_drift_state + self.measurement_drift_per_step,
             dtype=np.float64,
@@ -489,6 +492,7 @@ class FreeBoundaryTrackingController:
         )
 
     def _apply_measurement_latency(self, measurement: FloatArray, *, record: bool) -> FloatArray:
+        """Return the measurement delayed by the configured latency, recording it when ``record`` is true."""
         measured = np.asarray(measurement, dtype=np.float64).reshape(-1)
         if (not record) or self.measurement_latency_steps < 1:
             return measured.copy()
@@ -502,13 +506,17 @@ class FreeBoundaryTrackingController:
         self,
         delayed_observation: FloatArray,
         *,
-        allow_compensation: bool,
-        update_state: bool,
+        apply_latency: bool,
     ) -> FloatArray:
+        """Project the delayed observation to the present with the latency-compensation estimate.
+
+        With ``apply_latency`` false (response identification) the delayed observation is
+        returned unchanged and no estimator state is touched.
+        """
         delayed = np.asarray(delayed_observation, dtype=np.float64).reshape(-1)
         prediction_horizon = 1.0 if self.measurement_latency_steps > 0 else 0.0
         if self.measurement_latency_steps < 1:
-            if update_state:
+            if apply_latency:
                 self.objective_rate_estimate = np.zeros_like(self.target_vector, dtype=np.float64)
                 self._last_delayed_measurement = delayed.copy()
             return delayed.copy()
@@ -518,22 +526,15 @@ class FreeBoundaryTrackingController:
             with np.errstate(over="ignore", invalid="ignore"):
                 delta = np.asarray(delayed - self._last_delayed_measurement, dtype=np.float64)
         latency_projection_ready = bool(np.linalg.norm(delta) > 1.0e-12)
-        if update_state:
+        if apply_latency:
             self._last_delayed_measurement = delayed.copy()
-        if (not allow_compensation) or self.latency_compensation_gain <= 0.0:
-            if update_state:
+        if (not apply_latency) or self.latency_compensation_gain <= 0.0:
+            if apply_latency:
                 self.objective_rate_estimate = np.zeros_like(self.target_vector, dtype=np.float64)
             return delayed.copy()
         if not latency_projection_ready:
-            if update_state:  # pragma: no branch - update_state always True here; see #129
-                self.objective_rate_estimate = np.zeros_like(self.target_vector, dtype=np.float64)
+            self.objective_rate_estimate = np.zeros_like(self.target_vector, dtype=np.float64)
             return delayed.copy()
-        if (
-            not update_state
-        ):  # pragma: no cover - latency projection without state mutation (response-identification path)
-            with np.errstate(over="ignore", invalid="ignore"):
-                predicted = delayed + prediction_horizon * delta
-            return cast(FloatArray, np.asarray(predicted, dtype=np.float64))
         with np.errstate(over="ignore", invalid="ignore"):
             updated = (1.0 - self.latency_compensation_gain) * self.objective_rate_estimate
             updated = np.asarray(updated + self.latency_compensation_gain * delta, dtype=np.float64)
@@ -579,11 +580,7 @@ class FreeBoundaryTrackingController:
                 name="delayed",
             )
             effective_observation = _fb_obs.require_finite_observation(
-                self._predict_current_objectives(
-                    delayed_observation,
-                    allow_compensation=apply_latency,
-                    update_state=apply_latency,
-                ),
+                self._predict_current_objectives(delayed_observation, apply_latency=apply_latency),
                 width=width,
                 name="effective",
             )
@@ -605,6 +602,7 @@ class FreeBoundaryTrackingController:
         )
 
     def _update_objective_observer(self, observation: FloatArray) -> None:
+        """Update the forgetting, clipped objective bias estimate from the residual of ``observation``."""
         if self.observer_gain <= 0.0 or self.objective_bias_estimate.size < 1:
             return
         residual = self.target_vector - np.asarray(observation, dtype=np.float64).reshape(-1)
@@ -614,6 +612,7 @@ class FreeBoundaryTrackingController:
         self.objective_bias_estimate = np.asarray(updated, dtype=np.float64)
 
     def _command_currents(self, delta_currents: FloatArray, gain: float) -> FloatArray:
+        """Return the currents commanded by ``gain`` times ``delta_currents``, clipped to the coil limits."""
         g = float(gain)
         if not np.isfinite(g) or g <= 0.0:
             raise ValueError("gain must be finite and > 0.")
@@ -624,6 +623,7 @@ class FreeBoundaryTrackingController:
         return cast(FloatArray, np.asarray(commanded, dtype=np.float64))
 
     def _apply_commanded_currents(self, commanded: FloatArray) -> FloatArray:
+        """Step every coil actuator toward its commanded current and return the applied currents."""
         command = np.asarray(commanded, dtype=np.float64).reshape(-1)
         if command.shape != (self.n_coils,):
             raise ValueError("commanded currents must match the number of coils.")
@@ -634,6 +634,7 @@ class FreeBoundaryTrackingController:
         return cast(FloatArray, np.asarray(applied.copy(), dtype=np.float64))
 
     def _solve_free_boundary_state(self) -> dict[str, Any]:
+        """Solve the free-boundary equilibrium with the kernel's ``solve`` or ``solve_free_boundary``."""
         self._sync_config_currents()
         solve = getattr(self.kernel, "solve", None)
         if callable(solve):
@@ -669,6 +670,7 @@ class FreeBoundaryTrackingController:
             raise RuntimeError(f"free-boundary {operation} requires a converged solve")
 
     def _observe_true_objectives(self) -> FloatArray:
+        """Sample the true objective vector, block by block, from the kernel's equilibrium."""
         observed: list[float] = []
         for block in self.objective_blocks:
             if block.name == "shape_flux":
@@ -699,6 +701,7 @@ class FreeBoundaryTrackingController:
         return np.asarray(observed, dtype=np.float64)
 
     def _observe_objectives(self) -> FloatArray:
+        """Return the effective (measured, delayed and compensated) objective vector."""
         return self._observe_snapshot().effective
 
     def identify_response_matrix(self, perturbation: float | None = None) -> FloatArray:
@@ -725,9 +728,11 @@ class FreeBoundaryTrackingController:
         estimator_snapshot = None if estimator is None else (estimator.x.copy(), estimator.P.copy(), estimator.H.copy())
 
         def apply_currents(currents: FloatArray) -> None:
+            """Set the coil currents for a response-identification probe."""
             self.coils.currents = currents.copy()
 
         def solve_identification_state() -> None:
+            """Solve and require convergence for a response-identification probe."""
             self._solve_reported_converged_state(operation="response identification")
 
         try:
@@ -766,6 +771,7 @@ class FreeBoundaryTrackingController:
         return self.response_matrix.copy()
 
     def _build_control_activation_mask(self, metrics: dict[str, Any]) -> FloatArray:
+        """Return the per-row control activation mask for the current metrics and tolerances."""
         return _fb_law.build_control_activation_mask(
             int(self.target_vector.size),
             self.objective_blocks,
@@ -815,15 +821,15 @@ class FreeBoundaryTrackingController:
         return delta
 
     def _apply_correction(self, delta_currents: FloatArray, gain: float) -> FloatArray:
+        """Command and apply a gain-scaled current correction; return the applied currents."""
         commanded = self._command_currents(delta_currents, gain=gain)
         return self._apply_commanded_currents(commanded)
 
     def _apply_fallback_currents(self) -> float:
+        """Apply the configured fallback currents and return the largest actuator lag from them."""
         if self.fallback_currents is None:
             raise ValueError("fallback currents are not configured.")
         applied = self._apply_commanded_currents(self.fallback_currents)
-        if applied.size < 1:  # pragma: no cover - defensive: applied currents always span n_coils>=1
-            return 0.0
         return float(np.max(np.abs(self.fallback_currents - applied)))
 
     def _recover_to_safe_state(
@@ -834,6 +840,7 @@ class FreeBoundaryTrackingController:
         metrics_before: dict[str, Any],
         true_metrics_before: dict[str, Any],
     ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], float, bool]:
+        """Restore actuators and currents, apply any fallback currents, and re-evaluate metrics and supervisor."""
         self._restore_actuator_states(actuator_snapshot)
         self.coils.currents = baseline_currents.copy()
         fallback_active = False
@@ -925,6 +932,7 @@ class FreeBoundaryTrackingController:
         metrics_before: dict[str, Any],
         metrics_after: dict[str, Any],
     ) -> dict[str, bool]:
+        """Return, per tolerance-checked objective, whether it passed before and fails after the correction."""
         metric_names = {
             "shape_rms": "shape_rms",
             "shape_max_abs": "shape_max_abs",
@@ -941,9 +949,7 @@ class FreeBoundaryTrackingController:
                 continue
             before_value = metrics_before.get(metric_name)
             after_value = metrics_after.get(metric_name)
-            if (
-                before_value is None or after_value is None
-            ):  # pragma: no cover - regression metric absent from one snapshot
+            if before_value is None or after_value is None:
                 continue
             before_scalar = float(before_value)
             after_scalar = float(after_value)
@@ -1479,7 +1485,7 @@ def run_free_boundary_tracking(
     >>> bool(summary["objective_convergence_active"])  # doctest: +SKIP
     True
     """
-    if config_file is None:  # pragma: no cover - module demo default-config path
+    if config_file is None:
         repo_root = Path(__file__).resolve().parents[3]
         config_file = str(repo_root / "iter_config.json")
 

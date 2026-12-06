@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Changed — 2026-12-06 — the free-boundary tracker carries no coverage exclusion
+
+- `control/free_boundary_tracking.py` loses its eight `pragma: no cover`
+  markers and its `pragma: no branch` marker:
+  - The four kernel coilset-contract guards are tested through the
+    caller-supplied `kernel_factory`: a kernel without a coilset provider,
+    an empty coilset, and current limits of the wrong length, non-positive
+    or non-finite.
+  - A tolerance configured for an objective the coilset does not define
+    is tested. Its metric is absent before and after a trial correction
+    and never blocks it.
+  - The demo's default configuration path is tested.
+  - The latency predictor took two flags that its one caller always passed
+    equal, which left a branch that could not run; one flag replaces them.
+  - The fallback-currents guard for an empty coil set could not run, since
+    construction requires at least one coil; it is removed.
+- Every class and function in the module now has a docstring.
+- The coverage-exception ledger, its pinned count and the generated
+  capability manifest record the change (376 owned entries, 878 Python
+  test files).
+
 ### Fixed — 2026-12-06 — `benchmark --n-bench 0` and four coverage exclusions paid with real tests
 
 - `scpn-control benchmark --n-bench 0` crashed with `StatisticsError` from
