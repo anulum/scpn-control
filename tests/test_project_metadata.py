@@ -303,6 +303,8 @@ def test_citation_doi_is_the_zenodo_concept_doi_shown_in_the_readme() -> None:
     labels = {item["value"]: item["description"] for item in identifiers}
     assert labels["10.5281/zenodo.18821816"] == "Zenodo archive (v0.4.0)"
     assert labels["10.5281/zenodo.23045316"] == "Zenodo archive (v0.23.0)"
+    assert labels["10.5281/zenodo.24500963"] == "Zenodo archive (v0.24.0)"
+    assert labels["10.5281/zenodo.24856117"] == "Zenodo archive (v0.25.0)"
 
 
 def test_zenodo_text_and_date_describe_the_recorded_version() -> None:

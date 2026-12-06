@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Changed — 2026-12-06 — the citation file lists the 0.24.0 and 0.25.0 archives
+
+- `CITATION.cff` lists the Zenodo archive DOIs of 0.25.0
+  (`10.5281/zenodo.24856117`) and 0.24.0 (`10.5281/zenodo.24500963`) beside
+  the earlier archives. The cited DOI stays the concept DOI
+  `10.5281/zenodo.18804939`. The metadata test pins both new labels.
+
 ### Changed — 2026-12-05 — CI runs the Python tests and coverage in duration-balanced shards
 
 - The `python-tests` job ran the whole suite in each of five lanes, and on
