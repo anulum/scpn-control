@@ -81,6 +81,28 @@ PROMPT_INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 ProviderTransport = Callable[[dict[str, Any]], Mapping[str, Any] | str | bytes]
 
 
+def _http_opener() -> urllib.request.OpenerDirector:
+    """Return an opener that can only speak HTTP and HTTPS.
+
+    It carries the handlers of ``urllib.request.build_opener`` (environment
+    proxies, redirects, HTTP error processing) except the file, FTP and data
+    handlers, so a ``file:``, ``ftp:`` or ``data:`` URL fails as an unknown URL
+    type whatever the endpoint checks above it allow.
+    """
+    opener = urllib.request.OpenerDirector()
+    for handler in (
+        urllib.request.ProxyHandler(),
+        urllib.request.UnknownHandler(),
+        urllib.request.HTTPHandler(),
+        urllib.request.HTTPSHandler(),
+        urllib.request.HTTPDefaultErrorHandler(),
+        urllib.request.HTTPRedirectHandler(),
+        urllib.request.HTTPErrorProcessor(),
+    ):
+        opener.add_handler(handler)
+    return opener
+
+
 @dataclass(frozen=True)
 class ProviderPolicy:
     """Security policy for model-provider access."""
@@ -281,7 +303,7 @@ class HTTPChatProvider:
         headers = {"Content-Type": "application/json", **dict(self.headers)}
         request = urllib.request.Request(self.endpoint, data=encoded, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:  # nosec B310
+            with _http_opener().open(request, timeout=self.timeout_seconds) as response:
                 body = cast(bytes, response.read(policy.max_response_chars + 1))
         except urllib.error.URLError as exc:
             raise RuntimeError(f"physics debug provider request failed: {exc}") from exc
@@ -382,7 +404,7 @@ class PhysicsDebugGuardrailProvider:
         headers = {"Content-Type": "application/json", **dict(self.headers)}
         request = urllib.request.Request(self.endpoint, data=encoded, headers=headers, method="POST")
         try:
-            with urllib.request.urlopen(request, timeout=self.timeout_seconds) as response:  # nosec B310
+            with _http_opener().open(request, timeout=self.timeout_seconds) as response:
                 body = cast(bytes, response.read(policy.max_response_chars + 1))
         except urllib.error.URLError as exc:
             raise RuntimeError(f"physics debug guardrail request failed: {exc}") from exc

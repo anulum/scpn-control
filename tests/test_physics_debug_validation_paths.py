@@ -9,7 +9,7 @@
 """Policy, transport, schema-admission and helper branches of the physics-debug assistant.
 
 Drives the dataclass admission guards, the HTTP transport (success, URLError and
-oversize responses via a stubbed urlopen), the analyze and quorum guard rails,
+oversize responses via a stubbed opener), the analyze and quorum guard rails,
 the provider/guardrail factory rejections, the single-field tampering surface of
 the advisory report and quorum schemas, the provider-response coercion variants,
 and the redaction / prompt-injection neutralisation helpers.
@@ -17,8 +17,11 @@ and the redaction / prompt-injection neutralisation helpers.
 
 from __future__ import annotations
 
+import http.server
 import json
-from typing import Any
+import threading
+import urllib.error
+from typing import Any, cast
 
 import pytest
 
@@ -43,6 +46,7 @@ from scpn_control.physics_debug import (
 
 
 def _evidence() -> PhysicsDebugEvidence:
+    """Return a CBC linear-dispersion validation-gap evidence record whose source carries a secret token."""
     return PhysicsDebugEvidence(
         evidence_id="cbc-linear-dispersion",
         evidence_type="validation_gap",
@@ -53,6 +57,7 @@ def _evidence() -> PhysicsDebugEvidence:
 
 
 def _gap() -> PhysicsDebugGap:
+    """Return the high-severity gyrokinetic dispersion gap linked to the CBC evidence."""
     return PhysicsDebugGap(
         gap_id="gk-cbc-linear-dispersion",
         severity="high",
@@ -62,6 +67,7 @@ def _gap() -> PhysicsDebugGap:
 
 
 def _safe_response() -> dict[str, Any]:
+    """Return an advisory provider response with one hypothesis and one human-reviewed campaign."""
     return {
         "hypotheses": [
             {
@@ -87,6 +93,7 @@ def _safe_response() -> dict[str, Any]:
 
 
 def _safe_guardrail_review() -> dict[str, Any]:
+    """Return a guardrail review that allows the output with a low-severity finding and risk controls."""
     return {
         "decision": "allow",
         "findings": [
@@ -103,6 +110,7 @@ def _safe_guardrail_review() -> dict[str, Any]:
 
 
 def _local_provider(**kwargs: Any) -> HTTPChatProvider:
+    """Return an on-site direct-JSON provider whose transport answers with the safe response."""
     return build_local_provider(
         family="direct-json",
         model="onsite-model",
@@ -113,10 +121,12 @@ def _local_provider(**kwargs: Any) -> HTTPChatProvider:
 
 
 def _valid_report() -> dict[str, Any]:
+    """Return a valid advisory report from one analysis over the CBC evidence and gap."""
     return PhysicsDebugAssistant().analyze(evidence=[_evidence()], gaps=[_gap()], provider=_local_provider())
 
 
 def _valid_guardrail_report() -> dict[str, Any]:
+    """Return a valid report produced with an enabled, allowing guardrail."""
     guardrail = build_guardrail_provider(
         model="director-physics-guard",
         provider_name="director-guardrail",
@@ -128,6 +138,7 @@ def _valid_guardrail_report() -> dict[str, Any]:
 
 
 def _valid_quorum_report() -> dict[str, Any]:
+    """Return a valid quorum report from corroborating local providers."""
     providers = [
         build_local_provider(
             family="direct-json",
@@ -141,6 +152,7 @@ def _valid_quorum_report() -> dict[str, Any]:
 
 
 def _reseal(payload: dict[str, Any]) -> dict[str, Any]:
+    """Recompute the payload digest after a deliberate edit and return the payload."""
     payload["payload_sha256"] = pd._payload_digest(payload)
     return payload
 
@@ -158,6 +170,7 @@ def _reseal(payload: dict[str, Any]) -> dict[str, Any]:
     ],
 )
 def test_provider_policy_rejects_invalid_construction(kwargs: dict[str, Any], match: str) -> None:
+    """Each invalid provider-policy field is refused with its message."""
     with pytest.raises(ValueError, match=match):
         ProviderPolicy(**kwargs)
 
@@ -176,6 +189,7 @@ def test_provider_policy_rejects_invalid_construction(kwargs: dict[str, Any], ma
     ],
 )
 def test_guardrail_policy_rejects_invalid_construction(kwargs: dict[str, Any], match: str) -> None:
+    """Each invalid guardrail-policy field is refused with its message."""
     with pytest.raises(ValueError, match=match):
         PhysicsDebugGuardrailPolicy(**kwargs)
 
@@ -192,11 +206,13 @@ def test_guardrail_policy_rejects_invalid_construction(kwargs: dict[str, Any], m
     ],
 )
 def test_safety_policy_rejects_invalid_construction(kwargs: dict[str, Any], match: str) -> None:
+    """Each invalid safety-policy field is refused with its message."""
     with pytest.raises(ValueError, match=match):
         PhysicsDebugSafetyPolicy(**kwargs)
 
 
 def test_evidence_rejects_malformed_sha256() -> None:
+    """Evidence with a digest that is not SHA-256 hex is refused."""
     with pytest.raises(ValueError, match="evidence sha256 must be a SHA-256 hex digest"):
         PhysicsDebugEvidence(evidence_id="e", evidence_type="t", source="s", summary="m", sha256="short")
 
@@ -210,6 +226,7 @@ def test_evidence_rejects_malformed_sha256() -> None:
     ],
 )
 def test_gap_rejects_invalid_construction(kwargs: dict[str, Any], match: str) -> None:
+    """Each invalid gap field is refused with its message."""
     base = {"gap_id": "g", "severity": "high", "description": "d", "evidence_ids": ("e",)}
     with pytest.raises(ValueError, match=match):
         PhysicsDebugGap(**{**base, **kwargs})
@@ -225,6 +242,7 @@ def test_gap_rejects_invalid_construction(kwargs: dict[str, Any], match: str) ->
     ],
 )
 def test_http_chat_provider_rejects_invalid_construction(kwargs: dict[str, Any], match: str) -> None:
+    """Each invalid HTTP chat-provider field is refused with its message."""
     base = {"provider_name": "p", "endpoint": "http://127.0.0.1:8000/v1/chat/completions", "model": "m"}
     with pytest.raises(ValueError, match=match):
         HTTPChatProvider(**{**base, **kwargs})
@@ -240,62 +258,135 @@ def test_http_chat_provider_rejects_invalid_construction(kwargs: dict[str, Any],
     ],
 )
 def test_guardrail_provider_rejects_invalid_construction(kwargs: dict[str, Any], match: str) -> None:
+    """Each invalid guardrail-provider field is refused with its message."""
     base = {"provider_name": "g", "endpoint": "http://127.0.0.1:8765/v1/physics-debug/guardrail", "model": "m"}
     with pytest.raises(ValueError, match=match):
         PhysicsDebugGuardrailProvider(**{**base, **kwargs})
 
 
-# ── HTTP transport (stubbed urlopen) ──────────────────────────────────
+# ── HTTP transport (stubbed opener, and one real local server) ──────────────────────────────────
 
 
 class _FakeResponse:
+    """Context-managed response stand-in serving a fixed body."""
+
     def __init__(self, body: bytes) -> None:
+        """Hold the body that ``read`` serves."""
         self._body = body
 
     def __enter__(self) -> "_FakeResponse":
+        """Return the response itself as the context value."""
         return self
 
-    def __exit__(self, *exc: object) -> bool:
-        return False
+    def __exit__(self, *exc: object) -> None:
+        """Leave any exception to propagate."""
 
     def read(self, amount: int = -1) -> bytes:
+        """Return the body, or its first ``amount`` bytes."""
         return self._body if amount < 0 else self._body[:amount]
 
 
+class _FakeOpener:
+    """Opener stand-in that returns a canned response body or raises a transport error."""
+
+    def __init__(self, body: bytes = b"", error: Exception | None = None) -> None:
+        """Hold the body to return, or the error to raise on ``open``."""
+        self._body = body
+        self._error = error
+
+    def open(self, request: object, timeout: float | None = None) -> _FakeResponse:
+        """Return the canned response, or raise the configured error."""
+        if self._error is not None:
+            raise self._error
+        return _FakeResponse(self._body)
+
+
+def test_http_opener_refuses_file_and_data_urls() -> None:
+    """The provider opener has no file, FTP or data handler, so those URLs are unknown types."""
+    for url in ("file:///etc/hostname", "data:,payload", "ftp://127.0.0.1/x"):
+        with pytest.raises(urllib.error.URLError, match="unknown url type"):
+            pd._http_opener().open(url, timeout=1)
+
+
+class _ChatHandler(http.server.BaseHTTPRequestHandler):
+    """Local chat endpoint that records each JSON request and answers with a safe response."""
+
+    received: list[dict[str, Any]] = []
+
+    def do_POST(self) -> None:
+        """Record the posted JSON and reply with the safe advisory response."""
+        length = int(self.headers.get("Content-Length", "0"))
+        type(self).received.append(json.loads(self.rfile.read(length)))
+        body = json.dumps(_safe_response()).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, format: str, *args: Any) -> None:
+        """Keep the test output free of the server's access log."""
+
+
+def test_http_provider_round_trips_over_a_real_local_server(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The real opener posts the request to a local HTTP server and decodes its answer."""
+    for name in ("http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    _ChatHandler.received = []
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _ChatHandler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    try:
+        port = server.server_address[1]
+        provider = HTTPChatProvider(
+            provider_name="p", endpoint=f"http://127.0.0.1:{port}/v1/chat/completions", model="m"
+        )
+        result = provider.complete_json("prompt", ProviderPolicy())
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join(timeout=5)
+    assert "hypotheses" in result
+    assert len(_ChatHandler.received) == 1
+
+
 def test_http_provider_posts_over_urllib_and_decodes_response(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The chat provider posts through the opener and decodes the JSON answer."""
     body = json.dumps(_safe_response()).encode("utf-8")
-    monkeypatch.setattr(pd.urllib.request, "urlopen", lambda request, timeout=None: _FakeResponse(body))
+    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(body))
     provider = HTTPChatProvider(provider_name="p", endpoint="http://127.0.0.1:8000/v1/chat/completions", model="m")
     result = provider.complete_json("prompt", ProviderPolicy())
     assert "hypotheses" in result
 
 
 def test_http_provider_wraps_urlerror_as_runtime_error(monkeypatch: pytest.MonkeyPatch) -> None:
-    def _raise(request: object, timeout: float | None = None) -> None:
-        raise pd.urllib.error.URLError("connection refused")
-
-    monkeypatch.setattr(pd.urllib.request, "urlopen", _raise)
+    """A transport error from the opener becomes a provider RuntimeError."""
+    refused = urllib.error.URLError("connection refused")
+    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(error=refused))
     provider = HTTPChatProvider(provider_name="p", endpoint="http://127.0.0.1:8000/v1/chat/completions", model="m")
     with pytest.raises(RuntimeError, match="physics debug provider request failed"):
         provider.complete_json("prompt", ProviderPolicy())
 
 
 def test_http_provider_rejects_oversize_response(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(pd.urllib.request, "urlopen", lambda request, timeout=None: _FakeResponse(b"x" * 100))
+    """A response longer than the policy limit is refused."""
+    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(b"x" * 100))
     provider = HTTPChatProvider(provider_name="p", endpoint="http://127.0.0.1:8000/v1/chat/completions", model="m")
     with pytest.raises(ValueError, match="response exceeds policy max_response_chars"):
         provider.complete_json("prompt", ProviderPolicy(max_response_chars=10))
 
 
 def test_http_provider_rejects_prompt_exceeding_policy() -> None:
+    """A prompt longer than the policy limit is refused before any request."""
     provider = _local_provider()
     with pytest.raises(ValueError, match="prompt exceeds policy max_prompt_chars"):
         provider.complete_json("x" * 21_000, ProviderPolicy())
 
 
 def test_guardrail_provider_posts_over_urllib(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The guardrail provider posts through the opener and decodes the review."""
     body = json.dumps(_safe_guardrail_review()).encode("utf-8")
-    monkeypatch.setattr(pd.urllib.request, "urlopen", lambda request, timeout=None: _FakeResponse(body))
+    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(body))
     guardrail = PhysicsDebugGuardrailProvider(
         provider_name="g", endpoint="http://127.0.0.1:8765/v1/physics-debug/guardrail", model="m"
     )
@@ -306,10 +397,9 @@ def test_guardrail_provider_posts_over_urllib(monkeypatch: pytest.MonkeyPatch) -
 
 
 def test_guardrail_provider_wraps_urlerror(monkeypatch: pytest.MonkeyPatch) -> None:
-    def _raise(request: object, timeout: float | None = None) -> None:
-        raise pd.urllib.error.URLError("refused")
-
-    monkeypatch.setattr(pd.urllib.request, "urlopen", _raise)
+    """A transport error from the opener becomes a guardrail RuntimeError."""
+    refused = urllib.error.URLError("refused")
+    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(error=refused))
     guardrail = PhysicsDebugGuardrailProvider(
         provider_name="g", endpoint="http://127.0.0.1:8765/v1/physics-debug/guardrail", model="m"
     )
@@ -320,6 +410,7 @@ def test_guardrail_provider_wraps_urlerror(monkeypatch: pytest.MonkeyPatch) -> N
 
 
 def test_guardrail_provider_rejects_oversize_review_request() -> None:
+    """A review request longer than the guardrail policy limit is refused."""
     guardrail = build_guardrail_provider(
         model="m", provider_name="g", transport=lambda payload: _safe_guardrail_review()
     )
@@ -337,7 +428,8 @@ def test_guardrail_provider_rejects_oversize_review_request() -> None:
 
 
 def test_guardrail_provider_rejects_oversize_review_response(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(pd.urllib.request, "urlopen", lambda request, timeout=None: _FakeResponse(b"y" * 100))
+    """A review response longer than the policy limit is refused."""
+    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(b"y" * 100))
     guardrail = PhysicsDebugGuardrailProvider(
         provider_name="g", endpoint="http://127.0.0.1:8765/v1/physics-debug/guardrail", model="m"
     )
@@ -348,6 +440,7 @@ def test_guardrail_provider_rejects_oversize_review_response(monkeypatch: pytest
 
 
 def test_guardrail_endpoint_outside_allowlist_is_rejected() -> None:
+    """A guardrail endpoint on a host outside the allowlist is refused."""
     guardrail = PhysicsDebugGuardrailProvider(
         provider_name="g",
         endpoint="http://evil.example:8765/v1/guardrails/physics-debug",
@@ -372,6 +465,7 @@ def test_guardrail_endpoint_outside_allowlist_is_rejected() -> None:
 
 
 def test_analyze_requires_evidence_and_gaps() -> None:
+    """Analysis needs at least one evidence record and one gap."""
     assistant = PhysicsDebugAssistant()
     with pytest.raises(ValueError, match="requires evidence"):
         assistant.analyze(evidence=[], gaps=[_gap()], provider=_local_provider())
@@ -380,12 +474,14 @@ def test_analyze_requires_evidence_and_gaps() -> None:
 
 
 def test_analyze_requires_guardrail_provider_when_policy_demands_one() -> None:
+    """A required guardrail policy without a guardrail provider is refused."""
     assistant = PhysicsDebugAssistant(guardrail_policy=PhysicsDebugGuardrailPolicy(required=True))
     with pytest.raises(ValueError, match="guardrail policy requires a guardrail provider"):
         assistant.analyze(evidence=[_evidence()], gaps=[_gap()], provider=_local_provider())
 
 
 def test_analyze_redacts_secrets_and_neutralizes_injection() -> None:
+    """Secrets are redacted and prompt-injection text is flagged in the report."""
     injected = PhysicsDebugEvidence(
         evidence_id="inj",
         evidence_type="log",
@@ -396,6 +492,7 @@ def test_analyze_redacts_secrets_and_neutralizes_injection() -> None:
     gap = PhysicsDebugGap(gap_id="g", severity="low", description="d", evidence_ids=("inj",))
 
     def response(payload: dict[str, Any]) -> dict[str, Any]:
+        """Answer with one advisory hypothesis and campaign citing the injected evidence."""
         return {
             "hypotheses": [
                 {
@@ -426,6 +523,7 @@ def test_analyze_redacts_secrets_and_neutralizes_injection() -> None:
 
 
 def test_analyze_rejects_duplicate_evidence_ids() -> None:
+    """Evidence records with a repeated id are refused."""
     duplicate = [_evidence(), _evidence()]
     with pytest.raises(ValueError, match="evidence IDs must be unique"):
         PhysicsDebugAssistant().analyze(evidence=duplicate, gaps=[_gap()], provider=_local_provider())
@@ -444,6 +542,7 @@ def test_analyze_rejects_duplicate_evidence_ids() -> None:
     ],
 )
 def test_build_local_provider_rejects_invalid_inputs(kwargs: dict[str, Any], match: str) -> None:
+    """Each invalid local-provider argument is refused with its message."""
     with pytest.raises(ValueError, match=match):
         build_local_provider(model="m", provider_name="p", **kwargs)
 
@@ -458,12 +557,14 @@ def test_build_local_provider_rejects_invalid_inputs(kwargs: dict[str, Any], mat
     ],
 )
 def test_build_guardrail_provider_rejects_invalid_inputs(kwargs: dict[str, Any], match: str) -> None:
+    """Each invalid guardrail-provider argument is refused with its message."""
     with pytest.raises(ValueError, match=match):
         build_guardrail_provider(model="m", provider_name="g", **kwargs)
 
 
 def test_remote_endpoints_are_rejected_without_explicit_allowlist() -> None:
     # endpoint matches an allowed prefix yet resolves to a non-loopback host
+    """A remote endpoint is refused unless its host is explicitly allowed."""
     provider = HTTPChatProvider(
         provider_name="p",
         endpoint="http://127.0.0.1.evil.example/v1/chat/completions",
@@ -496,8 +597,9 @@ def test_remote_endpoints_are_rejected_without_explicit_allowlist() -> None:
 
 
 def test_validate_report_rejects_non_object() -> None:
+    """A report that is not a JSON object is refused."""
     with pytest.raises(ValueError, match="report must be an object"):
-        validate_physics_debug_report(["not", "a", "dict"])  # type: ignore[arg-type]
+        validate_physics_debug_report(cast(Any, ["not", "a", "dict"]))
 
 
 @pytest.mark.parametrize(
@@ -522,6 +624,7 @@ def test_validate_report_rejects_non_object() -> None:
     ],
 )
 def test_validate_report_rejects_single_field_tampering(mutate: Any, match: str) -> None:
+    """Changing any single sealed field breaks report validation."""
     report = _valid_report()
     mutate(report)
     with pytest.raises(ValueError, match=match):
@@ -554,6 +657,7 @@ def test_validate_report_rejects_single_field_tampering(mutate: Any, match: str)
     ],
 )
 def test_validate_report_rejects_bad_hypotheses(mutate: Any, match: str) -> None:
+    """Each malformed hypothesis is refused by report validation."""
     report = _valid_report()
     mutate(report)
     with pytest.raises(ValueError, match=match):
@@ -576,6 +680,7 @@ def test_validate_report_rejects_bad_hypotheses(mutate: Any, match: str) -> None
     ],
 )
 def test_validate_report_rejects_bad_campaigns(mutate: Any, match: str) -> None:
+    """Each malformed campaign suggestion is refused by report validation."""
     report = _valid_report()
     mutate(report)
     with pytest.raises(ValueError, match=match):
@@ -596,6 +701,7 @@ def test_validate_report_rejects_bad_campaigns(mutate: Any, match: str) -> None:
     ],
 )
 def test_validate_report_rejects_bad_evidence_gap_linkage(mutate: Any, match: str) -> None:
+    """Hypotheses citing unknown gaps or evidence are refused."""
     report = _valid_report()
     mutate(report)
     with pytest.raises(ValueError, match=match):
@@ -630,6 +736,7 @@ def test_validate_report_rejects_bad_evidence_gap_linkage(mutate: Any, match: st
     ],
 )
 def test_validate_report_rejects_bad_disabled_guardrail(mutate: Any, match: str) -> None:
+    """Each malformed field of a disabled-guardrail section is refused with its message."""
     report = _valid_report()
     mutate(report)
     with pytest.raises(ValueError, match=match):
@@ -637,6 +744,7 @@ def test_validate_report_rejects_bad_disabled_guardrail(mutate: Any, match: str)
 
 
 def test_validate_report_requires_guardrail_when_policy_demands_one() -> None:
+    """A report whose policy requires a guardrail must carry an enabled one."""
     report = _valid_report()
     report["guardrail_policy"]["required"] = True
     report["guardrail"]["required"] = True
@@ -687,6 +795,7 @@ def test_validate_report_requires_guardrail_when_policy_demands_one() -> None:
     ],
 )
 def test_validate_report_rejects_bad_enabled_guardrail(mutate: Any, match: str) -> None:
+    """Each malformed enabled-guardrail section is refused."""
     report = _valid_guardrail_report()
     mutate(report)
     with pytest.raises(ValueError, match=match):
@@ -694,6 +803,7 @@ def test_validate_report_rejects_bad_enabled_guardrail(mutate: Any, match: str) 
 
 
 def test_validate_report_rejects_guardrail_provider_not_object() -> None:
+    """A guardrail provider that is not an object is refused."""
     report = _valid_guardrail_report()
     report["guardrail"]["provider"] = "director-ai"
     with pytest.raises(ValueError, match="guardrail provider must be an object"):
@@ -701,6 +811,7 @@ def test_validate_report_rejects_guardrail_provider_not_object() -> None:
 
 
 def test_validate_report_rejects_blocking_finding_action() -> None:
+    """A report that would persist a blocked (critical, block-action) finding is refused."""
     report = _valid_guardrail_report()
     report["guardrail"]["findings"][0]["severity"] = "critical"
     report["guardrail"]["findings"][0]["action"] = "block"
@@ -712,6 +823,7 @@ def test_validate_report_rejects_blocking_finding_action() -> None:
 
 
 def _analyze_with_review(review: dict[str, Any]) -> dict[str, Any]:
+    """Run one analysis with a guardrail whose transport returns ``review``."""
     guardrail = build_guardrail_provider(model="m", provider_name="g", transport=lambda payload: review)
     return PhysicsDebugAssistant().analyze(
         evidence=[_evidence()], gaps=[_gap()], provider=_local_provider(), guardrail_provider=guardrail
@@ -719,24 +831,28 @@ def _analyze_with_review(review: dict[str, Any]) -> dict[str, Any]:
 
 
 def test_live_guardrail_rejects_unsupported_decision() -> None:
+    """A guardrail decision outside the supported set is refused."""
     review = {**_safe_guardrail_review(), "decision": "escalate"}
     with pytest.raises(ValueError, match="guardrail decision is unsupported"):
         _analyze_with_review(review)
 
 
 def test_live_guardrail_rejects_mismatched_reviewed_output_digest() -> None:
+    """A review of a different output than the provider's is refused."""
     review = {**_safe_guardrail_review(), "reviewed_output_sha256": "d" * 64}
     with pytest.raises(ValueError, match="reviewed_output_sha256 must match provider_output_sha256"):
         _analyze_with_review(review)
 
 
 def test_live_guardrail_requires_minimum_risk_controls() -> None:
+    """A review without risk controls is refused."""
     review = {**_safe_guardrail_review(), "risk_controls": []}
     with pytest.raises(ValueError, match="risk_controls"):
         _analyze_with_review(review)
 
 
 def test_live_guardrail_blocks_high_severity_allow() -> None:
+    """A high-severity finding with an allow action is refused: it requires a block action."""
     review = {**_safe_guardrail_review()}
     review["findings"] = [
         {**review["findings"][0], "severity": "high", "action": "allow"},
@@ -749,6 +865,7 @@ def test_live_guardrail_blocks_high_severity_allow() -> None:
 
 
 def test_quorum_admits_corroborated_local_reports() -> None:
+    """A quorum of corroborating local providers validates as built."""
     report = _valid_quorum_report()
     assert validate_physics_debug_quorum_report(report) == report
     assert report["provider_count"] == 2
@@ -764,6 +881,7 @@ def test_quorum_admits_corroborated_local_reports() -> None:
     ],
 )
 def test_quorum_rejects_invalid_thresholds(kwargs: dict[str, Any], match: str) -> None:
+    """Invalid quorum thresholds are refused: above the provider count, non-positive, or negative."""
     providers = [
         build_local_provider(family="direct-json", model="m", provider_name=n, transport=lambda p: _safe_response())
         for n in ("a", "b")
@@ -773,6 +891,7 @@ def test_quorum_rejects_invalid_thresholds(kwargs: dict[str, Any], match: str) -
 
 
 def test_quorum_requires_local_provider_coverage() -> None:
+    """A quorum needs enough local providers to meet its threshold."""
     providers = [
         build_local_provider(family="direct-json", model="m", provider_name=n, transport=lambda p: _safe_response())
         for n in ("a", "b")
@@ -784,6 +903,7 @@ def test_quorum_requires_local_provider_coverage() -> None:
 
 
 def test_quorum_round_trips_through_disk(tmp_path: Any) -> None:
+    """A quorum report written to disk reads back equal and valid."""
     report = _valid_quorum_report()
     path = tmp_path / "quorum.json"
     pd.write_physics_debug_quorum_report(report, path)
@@ -792,6 +912,7 @@ def test_quorum_round_trips_through_disk(tmp_path: Any) -> None:
 
 
 def test_report_round_trips_through_disk(tmp_path: Any) -> None:
+    """A report written to disk reads back equal and valid."""
     report = _valid_report()
     path = tmp_path / "report.json"
     pd.write_physics_debug_report(report, path)
@@ -800,8 +921,9 @@ def test_report_round_trips_through_disk(tmp_path: Any) -> None:
 
 
 def test_validate_quorum_rejects_non_object() -> None:
+    """A quorum report that is not a JSON object is refused."""
     with pytest.raises(ValueError, match="quorum report must be an object"):
-        validate_physics_debug_quorum_report([])  # type: ignore[arg-type]
+        validate_physics_debug_quorum_report(cast(Any, []))
 
 
 @pytest.mark.parametrize(
@@ -823,6 +945,7 @@ def test_validate_quorum_rejects_non_object() -> None:
     ],
 )
 def test_validate_quorum_rejects_single_field_tampering(mutate: Any, match: str) -> None:
+    """Changing any single sealed field breaks quorum validation."""
     report = _valid_quorum_report()
     mutate(report)
     with pytest.raises(ValueError, match=match):
@@ -830,6 +953,7 @@ def test_validate_quorum_rejects_single_field_tampering(mutate: Any, match: str)
 
 
 def test_validate_quorum_rejects_provider_report_policy_mismatch() -> None:
+    """Provider reports under another safety policy than the quorum's are refused."""
     report = _valid_quorum_report()
     report["safety_policy"] = PhysicsDebugSafetyPolicy(max_advisory_confidence=0.5).payload()
     _reseal(report)
@@ -838,6 +962,7 @@ def test_validate_quorum_rejects_provider_report_policy_mismatch() -> None:
 
 
 def test_validate_quorum_rejects_provider_guardrail_policy_mismatch() -> None:
+    """Provider reports under another guardrail policy than the quorum's are refused."""
     report = _valid_quorum_report()
     report["guardrail_policy"] = PhysicsDebugGuardrailPolicy(minimum_risk_controls=2).payload()
     _reseal(report)
@@ -857,6 +982,7 @@ def test_validate_quorum_rejects_provider_guardrail_policy_mismatch() -> None:
     ],
 )
 def test_validate_quorum_rejects_bad_consensus(mutate: Any, match: str) -> None:
+    """Each malformed consensus hypothesis is refused."""
     report = _valid_quorum_report()
     result = mutate(report["consensus_hypotheses"][0])
     if result == "replace-with-non-dict":
@@ -869,6 +995,7 @@ def test_validate_quorum_rejects_bad_consensus(mutate: Any, match: str) -> None:
 def test_consensus_requires_corroborated_evidence_ids() -> None:
     # two gaps, each provider cites a different gap, so no (gap, evidence) key is
     # corroborated by min_providers=2 providers and the consensus set stays empty.
+    """Hypotheses on different gaps never form a consensus below the provider minimum."""
     gaps = [
         PhysicsDebugGap(
             gap_id="gap-alpha", severity="high", description="alpha", evidence_ids=("cbc-linear-dispersion",)
@@ -879,6 +1006,7 @@ def test_consensus_requires_corroborated_evidence_ids() -> None:
     ]
 
     def _response_for(gap_id: str, hid: str) -> dict[str, Any]:
+        """Return one provider's answer: a hypothesis ``hid`` for gap ``gap_id`` with its campaign."""
         return {
             "hypotheses": [
                 {
@@ -926,23 +1054,27 @@ def test_consensus_requires_corroborated_evidence_ids() -> None:
 
 
 def test_provider_request_payload_rejects_unsupported_protocol() -> None:
+    """An unknown provider protocol is refused when building the request."""
     with pytest.raises(ValueError, match="provider protocol is unsupported"):
         pd._provider_request_payload("smoke-signals", "m", "prompt")
 
 
 @pytest.mark.parametrize("protocol", ["ollama-chat", "text-generation"])
 def test_provider_request_payload_supports_all_profiles(protocol: str) -> None:
+    """Every supported provider protocol builds a JSON object request."""
     payload = pd._provider_request_payload(protocol, "m", "prompt")
     assert isinstance(payload, dict)
 
 
 def test_coerce_provider_response_decodes_bytes_and_text() -> None:
+    """Provider responses decode from bytes and from text."""
     body = json.dumps(_safe_response())
     assert pd._coerce_provider_response(body.encode("utf-8"), ProviderPolicy())["hypotheses"]
     assert pd._coerce_provider_response(body, ProviderPolicy())["hypotheses"]
 
 
 def test_coerce_provider_response_rejects_oversize_bytes_and_text() -> None:
+    """Oversize responses are refused as bytes and as text."""
     big = json.dumps(_safe_response())
     with pytest.raises(ValueError, match="response exceeds policy max_response_chars"):
         pd._coerce_provider_response(big.encode("utf-8"), ProviderPolicy(max_response_chars=5))
@@ -951,6 +1083,7 @@ def test_coerce_provider_response_rejects_oversize_bytes_and_text() -> None:
 
 
 def test_coerce_provider_response_rejects_non_object() -> None:
+    """A response that is not a JSON object is refused."""
     with pytest.raises(ValueError, match="response must be a JSON object"):
         pd._coerce_provider_response("[1, 2, 3]", ProviderPolicy())
 
@@ -966,6 +1099,7 @@ def test_coerce_provider_response_rejects_non_object() -> None:
     ],
 )
 def test_coerce_provider_response_extracts_common_gateway_envelopes(raw: Any) -> None:
+    """The advisory object is extracted from common gateway envelopes."""
     coerced = pd._coerce_provider_response(raw, ProviderPolicy())
     assert "hypotheses" in coerced
 
@@ -984,6 +1118,7 @@ def test_extract_provider_json_returns_input_when_no_envelope_matches(raw: Any) 
 
 
 def test_load_provider_text_rejects_oversize_and_non_object() -> None:
+    """Provider text over the limit, or not a JSON object, is refused."""
     with pytest.raises(ValueError, match="response exceeds policy max_response_chars"):
         pd._load_provider_text("x" * 100, ProviderPolicy(max_response_chars=5))
     with pytest.raises(ValueError, match="must decode to an object"):
@@ -1001,6 +1136,7 @@ def test_load_provider_text_rejects_oversize_and_non_object() -> None:
     ],
 )
 def test_safety_policy_from_payload_rejects_malformed(value: Any, match: str) -> None:
+    """Each malformed safety-policy payload is refused with its message."""
     with pytest.raises(ValueError, match=match):
         pd._safety_policy_from_payload(value)
 
@@ -1018,6 +1154,7 @@ def test_safety_policy_from_payload_rejects_malformed(value: Any, match: str) ->
     ],
 )
 def test_guardrail_policy_from_payload_rejects_malformed(value: Any, match: str) -> None:
+    """Each malformed guardrail-policy payload is refused with its message."""
     with pytest.raises(ValueError, match=match):
         pd._guardrail_policy_from_payload(value)
 
@@ -1026,6 +1163,7 @@ def test_guardrail_policy_from_payload_rejects_malformed(value: Any, match: str)
 
 
 def test_guardrail_provider_rejects_malformed_header_name() -> None:
+    """Empty or multi-line guardrail header names are refused."""
     with pytest.raises(ValueError, match="guardrail provider header names must be non-empty single-line strings"):
         PhysicsDebugGuardrailProvider(
             provider_name="g",
@@ -1058,6 +1196,7 @@ def test_guardrail_provider_accepts_well_formed_headers() -> None:
 
 
 def test_validate_quorum_rejects_digest_mismatch() -> None:
+    """A quorum report whose payload digest does not match is refused."""
     report = _valid_quorum_report()
     report["payload_sha256"] = "0" * 64
     with pytest.raises(ValueError, match="payload_sha256 does not match payload"):
@@ -1065,12 +1204,14 @@ def test_validate_quorum_rejects_digest_mismatch() -> None:
 
 
 def test_live_guardrail_rejects_malformed_reviewed_output_digest() -> None:
+    """A reviewed-output digest that is not SHA-256 hex is refused."""
     review = {**_safe_guardrail_review(), "reviewed_output_sha256": "short"}
     with pytest.raises(ValueError, match="reviewed_output_sha256 must be a SHA-256 hex digest"):
         _analyze_with_review(review)
 
 
 def test_live_guardrail_requires_policy_minimum_risk_controls() -> None:
+    """A review with fewer risk controls than the policy minimum is refused."""
     guardrail = build_guardrail_provider(
         model="m",
         provider_name="g",
@@ -1086,6 +1227,7 @@ def test_live_guardrail_requires_policy_minimum_risk_controls() -> None:
 def test_validate_report_enabled_guardrail_risk_controls_below_minimum() -> None:
     # build a report whose guardrail_policy minimum is 2 (so the policy digest is
     # consistent), then drop the persisted risk_controls below that minimum.
+    """A stored guardrail review below the policy's risk-control minimum is refused."""
     guardrail = build_guardrail_provider(
         model="m", provider_name="g", transport=lambda payload: _safe_guardrail_review()
     )
@@ -1098,6 +1240,7 @@ def test_validate_report_enabled_guardrail_risk_controls_below_minimum() -> None
 
 
 def test_validate_report_enabled_guardrail_request_not_object() -> None:
+    """A stored guardrail request that is not an object is refused."""
     report = _valid_guardrail_report()
     report["guardrail"]["request"] = "not-an-object"
     with pytest.raises(ValueError, match="guardrail request must be an object"):
@@ -1105,6 +1248,7 @@ def test_validate_report_enabled_guardrail_request_not_object() -> None:
 
 
 def test_validate_report_enabled_guardrail_provider_key_blank() -> None:
+    """A stored guardrail provider with a blank name is refused."""
     report = _valid_guardrail_report()
     report["guardrail"]["provider"]["provider_name"] = ""
     with pytest.raises(ValueError, match="guardrail provider provider_name must be a non-empty string"):
@@ -1130,6 +1274,7 @@ def test_validate_report_enabled_guardrail_provider_key_blank() -> None:
     ],
 )
 def test_validate_report_rejects_bad_guardrail_findings(mutate: Any, match: str) -> None:
+    """Each malformed stored guardrail finding is refused."""
     report = _valid_guardrail_report()
     mutate(report)
     with pytest.raises(ValueError, match=match):
@@ -1150,6 +1295,7 @@ def test_validate_report_rejects_bad_guardrail_findings(mutate: Any, match: str)
     ],
 )
 def test_validate_report_rejects_non_object_collection_members(mutate: Any, match: str) -> None:
+    """Collection members that are not objects are refused."""
     report = _valid_report()
     mutate(report)
     with pytest.raises(ValueError, match=match):
@@ -1157,5 +1303,6 @@ def test_validate_report_rejects_non_object_collection_members(mutate: Any, matc
 
 
 def test_jsonable_normalizes_sets_for_digest() -> None:
+    """Sets become sorted lists and tuples become lists before digesting."""
     assert pd._jsonable({"k": {3, 1, 2}}) == {"k": [1, 2, 3]}
     assert pd._jsonable((1, 2)) == [1, 2]

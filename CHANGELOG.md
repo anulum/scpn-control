@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — the physics-debug providers open only HTTP and HTTPS
+
+- The HTTP chat and guardrail providers post through an opener that
+  carries the default handlers (environment proxies, redirects, HTTP
+  errors) except the file, FTP and data handlers. A `file:`, `ftp:` or
+  `data:` URL now fails as an unknown URL type, whatever the endpoint
+  checks before it allow. The two bandit waivers on those calls are gone.
+- A new test posts a request to a real local HTTP server through the
+  opener, and another shows that the opener refuses those URL types.
+- The two `type: ignore` waivers in the physics-debug validation tests are
+  replaced by explicit casts, and every helper and test there now has a
+  docstring.
+
 ### Changed — 2026-12-08 — no stdlib XML import and no direct SHA-1 call in the package
 
 - The OPC-UA node set is written directly, without `xml.etree`. Its bytes
