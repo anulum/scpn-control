@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added — 2026-12-08 — documentation badge
+
+- The README badge block links the documentation site,
+  `https://anulum.github.io/scpn-control/`, next to the coverage badge.
+
 ### Changed — 2026-12-08 — cargo-deny refuses yanked crates
 
 - `scpn-control-rs/deny.toml` sets `yanked = "deny"` instead of `"warn"`,
