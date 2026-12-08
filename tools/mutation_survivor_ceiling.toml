@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Control — Mutation survivor ceiling (written by tools/audit_mutation_survivors.py)
+
+schema = "mutation_survivor_ceiling_v1"
+release = "2.5.1"
+
+[[targets]]
+name = "pid-controller"
+module = "src/scpn_control/control/pid_controller.py"
+runner = "tools/mutation_runners/pid_controller.sh"
+source_sha256 = "823ef81505b60c489e6a864f8b586ef7dc09b3b95e0878d4586aa56d80d464c5"
+mutants = 74
+survived = 15
+timeout = 0
+
+[[targets]]
+name = "volt-second-core"
+module = "src/scpn_control/control/volt_second_core.py"
+runner = "tools/mutation_runners/volt_second_core.sh"
+source_sha256 = "dd59652e79a8782418e3bc752b9f8675f71eb5331f72692e6097201acd67c8d7"
+mutants = 169
+survived = 82
+timeout = 0
+
+[[targets]]
+name = "halo-current-model"
+module = "src/scpn_control/control/_halo_current_model.py"
+runner = "tools/mutation_runners/halo_current_model.sh"
+source_sha256 = "9b1697ce60a6cfddb28678f845bb30f04ee69e0741697ae3dc1b33a55fd136ff"
+mutants = 146
+survived = 72
+timeout = 0

@@ -2,6 +2,27 @@
 
 ## Unreleased
 
+### Added — 2026-12-08 — mutation testing against a survivor ceiling
+
+- A `Mutation testing` workflow runs the hash-locked mutmut 2.5.1 (`requirements/ci-mutation.txt`) on three decision
+  modules and compares each outcome with `tools/mutation_survivor_ceiling.toml`. It runs weekly, on demand, and on
+  every change to the gate, its ceiling, its lock, the targets or their tests. The three modules are the PID
+  controller, the volt-second numeric core and the halo current model.
+- The gate `tools/audit_mutation_survivors.py` mutates an exported copy of the committed tree, never the working tree.
+  - **It fails when:** the tool cannot run; a mutant is left untested; a target yields no mutant or a different number
+    of mutants than recorded; survivors or timeouts rise above the ceiling.
+  - **To record a change:** a lower measurement is recorded with `--lower`, and a changed source or tool release with
+    `--rebaseline`.
+  - **`--self-check`** runs first. It proves the tool and the gate on a two-module repository whose outcome is known.
+- **First ceilings** (mutants / survivors):
+  - PID controller: 74 / 15;
+  - volt-second core: 169 / 82;
+  - halo current model: 146 / 72.
+
+  A survivor is not classified. It may be an equivalent mutant or a gap in the tests.
+- `docs/validation/mutation_testing.md` describes the targets and how to update the ceiling. The gate's own logic is
+  tested in every test shard without the mutation tool.
+
 ### Removed — 2026-12-08 — an unused model-risk helper of the disruption predictor
 
 - `_model_risk_samples` in `scpn_control.control.disruption_predictor` evaluated the model at the sigma-point

@@ -18,6 +18,7 @@
       ".github/workflows/docs-link-audit.yml",
       ".github/workflows/docs-pages.yml",
       ".github/workflows/fuzz-nightly.yml",
+      ".github/workflows/mutation-testing.yml",
       ".github/workflows/pre-commit.yml",
       ".github/workflows/publish-pypi.yml",
       ".github/workflows/pypi-downloads.yml",
@@ -36,13 +37,13 @@
     "project_script_count": 1,
     "public_api_export_count": 51,
     "public_class_count": 601,
-    "public_markdown_count": 80,
+    "public_markdown_count": 81,
     "pyo3_export_count": 39,
-    "python_test_file_count": 885,
+    "python_test_file_count": 886,
     "rust_source_file_count": 67,
     "source_module_count": 287,
     "validation_script_count": 275,
-    "workflow_count": 22
+    "workflow_count": 23
   },
   "docs": {
     "public_markdown": [
@@ -124,6 +125,7 @@
       "docs/use_cases.md",
       "docs/validation.md",
       "docs/validation/fuzzing.md",
+      "docs/validation/mutation_testing.md",
       "docs/validation_deficiencies.md",
       "docs/validation_summary.md"
     ]
@@ -2019,6 +2021,7 @@
       "tests/test_tools/report_lifecycle_fixtures.py",
       "tests/test_tools/test_api_contract_inventory.py",
       "tests/test_tools/test_api_contracts.py",
+      "tests/test_tools/test_audit_mutation_survivors.py",
       "tests/test_tools/test_build_release_artifacts.py",
       "tests/test_tools/test_capability_manifest.py",
       "tests/test_tools/test_changed_python_checks.py",

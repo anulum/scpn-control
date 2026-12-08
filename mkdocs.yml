@@ -115,6 +115,7 @@ nav:
   - Validation:
     - Benchmarks: benchmarks.md
     - Fuzzing and Robustness: validation/fuzzing.md
+    - Mutation Testing: validation/mutation_testing.md
     - Validation and QA: validation.md
     - Physics Traceability: physics_traceability.md
     - MAST Evidence:

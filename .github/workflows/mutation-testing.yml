@@ -1,0 +1,107 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Control — Mutation testing against a survivor ceiling.
+#
+# Runs the pinned mutmut release on the recorded targets and compares the
+# outcome with tools/mutation_survivor_ceiling.toml. The gate first proves on a
+# two-module repository that the tool and the gate still count correctly, then
+# fails when the tool cannot run, when a mutant is left untested, when the
+# mutant count changes, and when survivors or timeouts rise above their
+# ceiling. It runs weekly, on demand, and on every change to the gate, its
+# ceiling, its lock, the targets or their tests. See docs/mutation_testing.md.
+name: Mutation testing
+on:
+  schedule:
+    # 04:23 UTC every Monday — off the hour to avoid scheduler contention.
+    - cron: "23 4 * * 1"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/mutation-testing.yml"
+      - "requirements/ci-deps.txt"
+      - "requirements/ci-test.txt"
+      - "requirements/ci-mutation.txt"
+      - "tools/audit_mutation_survivors.py"
+      - "tools/mutation_survivor_ceiling.toml"
+      - "tools/mutation_runners/**"
+      - "src/scpn_control/control/pid_controller.py"
+      - "src/scpn_control/control/volt_second_core.py"
+      - "src/scpn_control/control/_halo_current_model.py"
+      - "tests/test_pid_controller.py"
+      - "tests/test_volt_second_*.py"
+      - "tests/test_halo_*.py"
+  pull_request:
+    branches: [main]
+    paths:
+      - ".github/workflows/mutation-testing.yml"
+      - "requirements/ci-deps.txt"
+      - "requirements/ci-test.txt"
+      - "requirements/ci-mutation.txt"
+      - "tools/audit_mutation_survivors.py"
+      - "tools/mutation_survivor_ceiling.toml"
+      - "tools/mutation_runners/**"
+      - "src/scpn_control/control/pid_controller.py"
+      - "src/scpn_control/control/volt_second_core.py"
+      - "src/scpn_control/control/_halo_current_model.py"
+      - "tests/test_pid_controller.py"
+      - "tests/test_volt_second_*.py"
+      - "tests/test_halo_*.py"
+
+permissions: {}
+
+concurrency:
+  group: mutation-testing-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mutation-survivors:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+      - name: Install the locked test environment and the pinned mutation tool
+        run: |
+          python -m pip install --require-hashes -r requirements/ci-deps.txt -r requirements/ci-test.txt
+          python -m pip install --require-hashes -r requirements/ci-mutation.txt
+      - name: Prove the tool and the gate on a known outcome
+        run: python tools/audit_mutation_survivors.py --self-check --workspace "$RUNNER_TEMP"
+      - name: Hold the mutation survivor ceiling
+        shell: bash
+        run: |
+          python tools/audit_mutation_survivors.py --workspace "$RUNNER_TEMP" \
+            --report mutation-report.json 2>&1 | tee mutation-survivors.txt
+      - name: Summarise
+        if: always()
+        shell: bash
+        run: |
+          {
+            echo "## Mutation testing"
+            echo
+            echo '```'
+            if [ -f mutation-survivors.txt ]; then
+              head -80 mutation-survivors.txt
+            else
+              echo "no result file: the gate did not start"
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload the gate output
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: mutation-survivors
+          path: |
+            mutation-survivors.txt
+            mutation-report.json
+          retention-days: 90
+          if-no-files-found: warn
