@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-08 — the mutation gate refuses paths outside the repository on Windows too
+
+- The ceiling's module and runner paths were checked with the platform's path type. On Windows `/abs/step.py` is not
+  absolute, so the check let it through there. The gate now applies one rule on every platform: POSIX and Windows
+  absolute paths, drives, backslashes and parent segments are all refused. New tests cover each spelling.
+
 ### Added — 2026-12-08 — mutation testing against a survivor ceiling
 
 - A `Mutation testing` workflow runs the hash-locked mutmut 2.5.1 (`requirements/ci-mutation.txt`) on three decision

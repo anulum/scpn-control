@@ -58,7 +58,7 @@ import tempfile
 import tomllib
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, replace
-from pathlib import Path
+from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Final, cast
 
 DEFAULT_POLICY: Final[Path] = Path("tools/mutation_survivor_ceiling.toml")
@@ -118,13 +118,16 @@ def _relative(row: dict[str, object], field: str) -> str:
     ------
     ValueError
         If the field is not a non-empty relative path inside the repository.
+        The check is the same on every platform: a POSIX or Windows absolute
+        path, a drive, a backslash and a parent segment are all refused.
 
     """
     value = row.get(field)
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"mutation target needs a non-empty {field}: {row}")
-    path = Path(value)
-    if path.is_absolute() or ".." in path.parts:
+    posix = PurePosixPath(value)
+    windows = PureWindowsPath(value)
+    if posix.is_absolute() or windows.is_absolute() or windows.drive or "\\" in value or ".." in posix.parts:
         raise ValueError(f"mutation target {field} must stay inside the repository: {value}")
     return value
 

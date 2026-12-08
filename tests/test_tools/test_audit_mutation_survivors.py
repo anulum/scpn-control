@@ -216,6 +216,25 @@ def test_invalid_ceilings_are_refused(tmp_path: Path, document: Any, message: st
         gate.load_ceiling(path)
 
 
+@pytest.mark.parametrize(
+    "module",
+    [
+        "/abs/step.py",
+        "C:/abs/step.py",
+        "C:step.py",
+        "\\\\server\\share\\step.py",
+        "src\\pkg\\step.py",
+        "src/../step.py",
+    ],
+)
+def test_module_paths_outside_the_repository_are_refused_on_every_platform(tmp_path: Path, module: str) -> None:
+    """POSIX and Windows absolute paths, drives, backslashes and parent segments are all refused."""
+    path = tmp_path / "ceiling.toml"
+    path.write_text(_toml(_document(targets=[_row(module=module)])), encoding="utf-8")
+    with pytest.raises(ValueError, match="must stay inside the repository"):
+        gate.load_ceiling(path)
+
+
 def test_a_ceiling_that_is_not_toml_is_refused(tmp_path: Path) -> None:
     """A file that does not parse as TOML is a gate error, not a crash."""
     path = tmp_path / "ceiling.toml"
