@@ -48,6 +48,13 @@ class Z3ModelCheckingReport:
 
 
 def _require_z3() -> Any:
+    """Return the ``z3`` module.
+
+    Raises
+    ------
+    RuntimeError
+        The optional z3-solver package is not installed.
+    """
     try:
         import z3
     except ModuleNotFoundError as exc:
@@ -56,6 +63,7 @@ def _require_z3() -> Any:
 
 
 def _z3_fraction(z3: Any, value: Fraction) -> Any:
+    """Return ``value`` as an exact z3 real constant."""
     return z3.RealVal(f"{value.numerator}/{value.denominator}")
 
 
@@ -63,6 +71,15 @@ class Z3BoundedModelChecker:
     """Bounded SMT model checker for compiled ``StochasticPetriNet`` graphs."""
 
     def __init__(self, net: StochasticPetriNet) -> None:
+        """Bind a compiled net and extract its exact transition relation and initial marking.
+
+        Raises
+        ------
+        RuntimeError
+            The net is not compiled.
+        ValueError
+            An initial marking or arc weight is not finite.
+        """
         if not net.is_compiled:
             raise RuntimeError("Net must be compiled before Z3 model checking.")
         if net.W_in is None or net.W_out is None:
@@ -325,6 +342,14 @@ class Z3BoundedModelChecker:
         self,
         spec: CTLFormula,
     ) -> AlwaysBounded | EventuallyFires | NeverCoMarked | AlwaysEventuallyMarked:
+        """Translate a CTL formula into the temporal specification it names.
+
+        Raises
+        ------
+        ValueError
+            A required parameter is missing or empty, or the operator and target
+            combination is not supported.
+        """
         label = spec.certificate_name
         if spec.operator == "AG" and spec.target == "marking_bounds":
             bounds = spec.params.get("bounds")
@@ -353,6 +378,14 @@ class Z3BoundedModelChecker:
         self,
         spec: LTLFormula,
     ) -> AlwaysBounded | EventuallyFires | FireLeadsToMarking:
+        """Translate a bounded LTL formula into the temporal specification it names.
+
+        Raises
+        ------
+        ValueError
+            A required parameter is missing or empty, or the operator and target
+            combination is not supported.
+        """
         label = spec.certificate_name
         if spec.operator == "G" and spec.target == "marking_bounds":
             bounds = spec.params.get("bounds")
@@ -381,6 +414,19 @@ class Z3BoundedModelChecker:
     def _prove_eventually_fires(
         self, spec: EventuallyFires, *, max_depth: int, weight_bounds: dict[str, tuple[float, float]] | None = None
     ) -> Z3ModelCheckingReport:
+        """Ask z3 for a path of at most ``max_depth`` steps on which the transition fires.
+
+        ``sat`` proves the property. Otherwise the report carries a violation at
+        the initial marking.
+
+        Raises
+        ------
+        ValueError
+            The transition is unknown, or a weight bound other than exactly one is
+            declared.
+        RuntimeError
+            z3 is not installed.
+        """
         self._require_transition(spec.transition)
         validated_bounds = self._validate_weight_bounds(weight_bounds or {})
         non_unit_bounds = sorted(
@@ -409,6 +455,19 @@ class Z3BoundedModelChecker:
     def _prove_never_comarked(
         self, spec: NeverCoMarked, *, max_depth: int, weight_bounds: dict[str, tuple[float, float]] | None = None
     ) -> Z3ModelCheckingReport:
+        """Ask z3 for a bounded path on which both places exceed the threshold at one step.
+
+        ``unsat`` proves the property. ``sat`` yields a violation with the path up
+        to the first co-marked step, and any other solver status is reported as not
+        proved.
+
+        Raises
+        ------
+        ValueError
+            A place is unknown or the threshold is not finite.
+        RuntimeError
+            z3 is not installed.
+        """
         self._require_place(spec.place_a)
         self._require_place(spec.place_b)
         z3, solver, markings, firings, _idle = self._transition_system(max_depth, weight_bounds=weight_bounds or {})
@@ -456,6 +515,21 @@ class Z3BoundedModelChecker:
         max_depth: int,
         weight_bounds: dict[str, tuple[float, float]] | None = None,
     ) -> Z3ModelCheckingReport:
+        """Ask z3 for a bounded path on which the trigger fires without a timely response.
+
+        A response is the target place above the threshold within ``within``
+        firings after the trigger. A trigger whose response window reaches past
+        ``max_depth`` counts as unanswered. ``unsat`` proves the property; ``sat``
+        yields a violation with the model's path.
+
+        Raises
+        ------
+        ValueError
+            The transition or place is unknown, ``within`` is not a non-negative
+            integer, or the threshold is not finite.
+        RuntimeError
+            z3 is not installed.
+        """
         self._require_transition(spec.trigger_transition)
         self._require_place(spec.target_place)
         if isinstance(spec.within, bool) or int(spec.within) != spec.within or spec.within < 0:
@@ -503,6 +577,18 @@ class Z3BoundedModelChecker:
         max_depth: int,
         weight_bounds: dict[str, tuple[float, float]] | None = None,
     ) -> Z3ModelCheckingReport:
+        """Ask z3 for a bounded path on which the place never exceeds the threshold.
+
+        ``unsat`` proves that every bounded path marks the place above the
+        threshold at some step; ``sat`` yields a violation with the model's path.
+
+        Raises
+        ------
+        ValueError
+            The place is unknown or the threshold is not finite.
+        RuntimeError
+            z3 is not installed.
+        """
         self._require_place(spec.place)
         z3, solver, markings, firings, _idle = self._transition_system(max_depth, weight_bounds=weight_bounds or {})
         p_idx = self._place_index[spec.place]
@@ -528,6 +614,27 @@ class Z3BoundedModelChecker:
     def _transition_system(
         self, max_depth: int, *, weight_bounds: dict[str, tuple[float, float]] | None = None
     ) -> tuple[Any, Any, list[list[Any]], list[list[Any]], list[Any]]:
+        """Encode ``max_depth`` steps of the net as z3 constraints.
+
+        Markings are non-negative reals starting at the initial marking. At each
+        step exactly one transition fires or the step is idle. An idle step keeps
+        the marking; a firing needs its inputs and its inhibitors below threshold,
+        both scaled by the step's transition weight, and adds the weighted output
+        minus input. Weights lie within their bounds, which default to exactly one.
+
+        Returns
+        -------
+        tuple
+            ``(z3, solver, markings, firings, idle)``: the module, the solver and
+            the per-step marking, firing and idle variables.
+
+        Raises
+        ------
+        ValueError
+            A weight bound is invalid.
+        RuntimeError
+            z3 is not installed.
+        """
         z3 = _require_z3()
         solver = z3.Solver()
         validated_bounds = self._validate_weight_bounds(weight_bounds or {})
@@ -628,9 +735,11 @@ class Z3BoundedModelChecker:
             raise ValueError("max_depth must be >= ceil(no_stall_window_ns / tick_period_ns)")
 
         def _as_smt_real(value: Fraction) -> str:
+            """Return ``value`` as an SMT-LIB rational term."""
             return f"(/ {int(value.numerator)} {int(value.denominator)})"
 
         def _format_asserted_weight_assumption(step: int, transition: str, lower: Fraction, upper: Fraction) -> None:
+            """Append the SMT-LIB assumptions that bound one step's transition weight."""
             weight_symbol = f"weight_{step}_{transition}"
             smt2_lines.append(f"(assume (>= {weight_symbol} {_as_smt_real(lower)}))")
             smt2_lines.append(f"(assume (<= {weight_symbol} {_as_smt_real(upper)}))")
@@ -752,6 +861,7 @@ class Z3BoundedModelChecker:
         }
 
     def _path_from_model(self, model: Any, firings: list[list[Any]], max_depth: int) -> list[str]:
+        """Return the transitions the model fires, in step order; idle steps add nothing."""
         path: list[str] = []
         for step in range(max_depth):
             for transition, t_idx in self._transition_index.items():
@@ -761,6 +871,7 @@ class Z3BoundedModelChecker:
         return path
 
     def _marking_from_model(self, z3: Any, model: Any, marking_vars: list[Any]) -> dict[str, Fraction]:
+        """Return the model's values of one step's marking variables as exact fractions."""
         marking: dict[str, Fraction] = {}
         for place, variable in zip(self.place_names, marking_vars, strict=True):
             value = model.evaluate(variable, model_completion=True)
@@ -773,10 +884,16 @@ class Z3BoundedModelChecker:
     def _extract_transition_relation(
         self,
     ) -> tuple[list[dict[int, Fraction]], list[dict[int, Fraction]], list[dict[int, Fraction]]]:
+        """Return per-transition input, output and inhibitor weights as exact fractions.
+
+        Place-to-transition arcs are inputs, or inhibitors when flagged or
+        negative; transition-to-place arcs are outputs. Parallel arcs add up.
+        """
         inputs: list[dict[int, Fraction]] = [dict() for _ in self.transition_names]
         outputs: list[dict[int, Fraction]] = [dict() for _ in self.transition_names]
         inhibitors: list[dict[int, Fraction]] = [dict() for _ in self.transition_names]
-        for source, target, weight, is_inhibitor in self.net._arcs:  # noqa: SLF001 - verifier is a trusted SCPN peer.
+        # The verifier is a trusted SCPN peer and reads the net's arcs directly.
+        for source, target, weight, is_inhibitor in self.net._arcs:
             amount = _as_fraction(abs(weight))
             if source in self._place_index:
                 t_idx = self._transition_index[target]
@@ -792,6 +909,14 @@ class Z3BoundedModelChecker:
         return inputs, outputs, inhibitors
 
     def _validate_bounds(self, bounds: dict[str, tuple[float, float]]) -> None:
+        """Check that the bounds are non-empty, name known places and are finite and ordered.
+
+        Raises
+        ------
+        ValueError
+            The bounds are empty, name an unknown place, have a lower bound above
+            the upper one, or hold a non-finite value.
+        """
         if not bounds:
             raise ValueError("marking bounds must not be empty")
         for place, (lower, upper) in bounds.items():
@@ -804,6 +929,14 @@ class Z3BoundedModelChecker:
     def _validate_weight_bounds(
         self, weight_bounds: dict[str, tuple[float, float]]
     ) -> dict[str, tuple[Fraction, Fraction]]:
+        """Return exact weight bounds for every transition, defaulting to exactly one.
+
+        Raises
+        ------
+        ValueError
+            A bound names an unknown transition, has a lower value above the upper
+            one, holds a non-finite value or has a negative lower value.
+        """
         normalized: dict[str, tuple[Fraction, Fraction]] = {}
         for transition in self.transition_names:
             normalized[transition] = (Fraction(1), Fraction(1))
@@ -818,11 +951,19 @@ class Z3BoundedModelChecker:
 
     @staticmethod
     def _validate_max_depth(max_depth: int) -> None:
+        """Check that ``max_depth`` is a non-negative integer and not a bool.
+
+        Raises
+        ------
+        ValueError
+            The depth is a bool, not an integer value, or negative.
+        """
         if isinstance(max_depth, bool) or int(max_depth) != max_depth or max_depth < 0:
             raise ValueError("max_depth must be an integer >= 0")
 
     @staticmethod
     def _aggregate_solver_status(statuses: list[str]) -> str:
+        """Return ``not-run`` for no checks, the shared status when all agree, else ``mixed``."""
         if not statuses:
             return "not-run"
         first = statuses[0]
@@ -831,9 +972,23 @@ class Z3BoundedModelChecker:
         return "mixed"
 
     def _require_place(self, place: str) -> None:
+        """Check that ``place`` is a place of the net.
+
+        Raises
+        ------
+        ValueError
+            The place is unknown.
+        """
         if place not in self._place_index:
             raise ValueError(f"unknown place {place!r}")
 
     def _require_transition(self, transition: str) -> None:
+        """Check that ``transition`` is a transition of the net.
+
+        Raises
+        ------
+        ValueError
+            The transition is unknown.
+        """
         if transition not in self._transition_index:
             raise ValueError(f"unknown transition {transition!r}")

@@ -1,5 +1,5 @@
 {
-  "total": 5298,
+  "total": 5228,
   "scope": [
     "tests",
     "tools",
@@ -9,7 +9,7 @@
     "D100": 98,
     "D101": 510,
     "D102": 1895,
-    "D103": 2730,
+    "D103": 2660,
     "D200": 6,
     "D205": 47,
     "D400": 3,
@@ -120,9 +120,6 @@
     },
     "tests/test_cli_acquire.py": {
       "D103": 8
-    },
-    "tests/test_cli_benchmark.py": {
-      "D103": 3
     },
     "tests/test_cli_commands.py": {
       "D101": 3,
@@ -840,9 +837,6 @@
     "tests/test_physics_debug_assistant.py": {
       "D103": 20
     },
-    "tests/test_physics_debug_validation_paths.py": {
-      "D103": 67
-    },
     "tests/test_physics_invariants.py": {
       "D101": 18
     },
@@ -1194,7 +1188,6 @@
     "tests/test_checkpoint_validation.py": "6ea04e7ab22750a1a04127df332bd68fd292a43aa248647371343b0d9f8986cd",
     "tests/test_cli.py": "12c00c8fcaeca56203a9ea1c5433c7eda36104dafc720eed974bbf5de1199c9f",
     "tests/test_cli_acquire.py": "b236a2f80412494c37e6fba7e5464e1834d6a80bbd71173cd20b86969ecc997e",
-    "tests/test_cli_benchmark.py": "4a106b795662beb540cc71764fb5de63ed6b2ceca272464a0a08be0eaa89b793",
     "tests/test_cli_commands.py": "11273c92ade72e2704ba4c5c58a6857d0bda4b9b45f753f43c56619462230545",
     "tests/test_cli_demo.py": "4cb54bd24242d2bc338da7179996705969d857d80add247e9fd21703df946f36",
     "tests/test_cli_evidence_validators.py": "362f9f73a3ca9ab65cf006f78cc80fb926405a9c44e919753cad9bbff53ca310",
@@ -1378,7 +1371,6 @@
     "tests/test_phase_properties.py": "5343d5358eade47fbb768ed7a2df78f491e8e530722d932b4cb00d46356fbd67",
     "tests/test_phase_properties_extended.py": "d6b5f014e68142c688b6de54ec3896ea354051cd69d3e96e98e67400b545c330",
     "tests/test_physics_debug_assistant.py": "a5a1d0494a91ae8ef26dbdae7a2b521c70c2e3a2e0b0848947d79ed87001c381",
-    "tests/test_physics_debug_validation_paths.py": "ed981643eb4db9dcbfcb657d4302de44c92aa270036d84235a71a3de3745ab42",
     "tests/test_physics_invariants.py": "08f081117bd44bb65bf2cb932aef9ad42bd73dc90d6e4b448c3aa221a29f2c79",
     "tests/test_pid_controller.py": "895b4c86fccfcacadef4b3d0b5bd72d0f898ff185a48b162b154b83676cd3a49",
     "tests/test_plasma_knm.py": "155b636e058de1a9081890ecdf1033ffbb6ffb66e69cedcf70c19325b8515394",

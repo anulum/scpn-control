@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — no inert lint waivers in the package
+
+- Four `noqa` comments in `core/tearing_mode_coupling.py`,
+  `scpn/formal_verification.py` and `scpn/z3_model_checking.py` named
+  rules the project does not select (`ARG002`, `SLF001`). Ruff reported
+  them as unused directives. They are removed; the note that the
+  verifiers read the net's arcs as trusted peers stays as a comment. The
+  package source now carries no `noqa`, `nosec` or `type: ignore`.
+- Touching those three files puts them under the complete-file check, so
+  their 47 private helpers and constructors gained docstrings. The exception
+  ledger is resealed for the shifted line numbers of three existing
+  `pragma: no cover` lines (same entries, same count), and the docstring
+  debt ceiling is locked at its current 5,228 (from 5,298, debt paid by
+  earlier rounds).
+
 ### Added — 2026-12-08 — documentation badge
 
 - The README badge block links the documentation site,

@@ -39,6 +39,13 @@ _MU_0: float = 4.0 * np.pi * 1e-7  # H m⁻¹ (CODATA 2018)
 
 
 def _finite_scalar(name: str, value: float, *, positive: bool = False, nonnegative: bool = False) -> float:
+    """Return ``value`` as a finite float, optionally strictly positive or non-negative.
+
+    Raises
+    ------
+    ValueError
+        The value is not finite, or breaks the requested sign constraint.
+    """
     scalar = float(value)
     if not math.isfinite(scalar):
         raise ValueError(f"{name} must be finite")
@@ -50,6 +57,14 @@ def _finite_scalar(name: str, value: float, *, positive: bool = False, nonnegati
 
 
 def _mode_tuple(name: str, mode: tuple[int, int]) -> tuple[int, int]:
+    """Return an ``(m, n)`` mode as two positive integers.
+
+    Raises
+    ------
+    ValueError
+        ``mode`` is not a two-element tuple, or a mode number is a bool, not an
+        integer value or not positive.
+    """
     if not isinstance(mode, tuple):
         raise ValueError(f"{name} must be an (m, n) tuple")
     if len(mode) != 2:
@@ -61,6 +76,14 @@ def _mode_tuple(name: str, mode: tuple[int, int]) -> tuple[int, int]:
 
 
 def _profile_axis(name: str, values: AnyFloatArray) -> FloatArray:
+    """Return a scan axis as a finite, non-negative, strictly increasing float array.
+
+    Raises
+    ------
+    ValueError
+        The axis is not one-dimensional and non-empty, or holds a non-finite,
+        negative or non-increasing value.
+    """
     arr = np.asarray(values, dtype=float)
     if arr.ndim != 1 or arr.size == 0:
         raise ValueError(f"{name} must be a one-dimensional non-empty scan axis")
@@ -154,6 +177,14 @@ class CoupledTearingModes:
         R0: float,
         B0: float,
     ):
+        """Validate the two modes and the geometry, and store the surface separation.
+
+        Raises
+        ------
+        ValueError
+            A mode or length is invalid, ``a`` is not below ``R0``, a rational
+            surface lies outside the minor radius, or both surfaces coincide.
+        """
         self.m1, self.n1 = _mode_tuple("mode1", mode1)
         self.m2, self.n2 = _mode_tuple("mode2", mode2)
         self.r_s1 = _finite_scalar("r_s1", r_s1, positive=True)
@@ -308,9 +339,10 @@ class SawtoothNTMSeeding:
     """
 
     def __init__(self, sawtooth_cycler: SawtoothCycler | None):
+        """Keep the optional sawtooth-cycle model."""
         self.st = sawtooth_cycler
 
-    def seed_amplitude(self, crash_energy_MJ: float, r_s: float) -> float:  # noqa: ARG002
+    def seed_amplitude(self, crash_energy_MJ: float, r_s: float) -> float:
         """Seed island width ~ sqrt(δW_sawtooth).
 
         Scaling from Porcelli et al. 1996, Plasma Phys. Control. Fusion 38,
@@ -373,6 +405,7 @@ class DisruptionTriggerAssessment:
     """
 
     def __init__(self, coupled: CoupledTearingModes):
+        """Keep the coupled two-mode tearing model to assess."""
         self.coupled = coupled
 
     def run_scenario(
@@ -380,7 +413,7 @@ class DisruptionTriggerAssessment:
         j_bs: float,
         j_phi: float,
         omega_phi: float,
-        seed_energy: float,  # noqa: ARG002
+        seed_energy: float,
     ) -> DisruptionPath:
         """Evolve a seeded NTM and test ECCD avoidance.
 

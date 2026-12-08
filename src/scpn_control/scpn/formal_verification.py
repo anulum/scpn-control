@@ -101,6 +101,14 @@ class CTLFormula:
     params: dict[str, Any]
 
     def __post_init__(self) -> None:
+        """Validate the name, operator, target and parameters.
+
+        Raises
+        ------
+        ValueError
+            The name is empty, the operator or target is unsupported, or the
+            parameters are not a non-empty mapping.
+        """
         if not isinstance(self.name, str) or not self.name:
             raise ValueError("CTL formula name must be a non-empty string")
         if self.operator not in {"AG", "EF", "AG_EF"}:
@@ -151,6 +159,14 @@ class LTLFormula:
     params: dict[str, Any]
 
     def __post_init__(self) -> None:
+        """Validate the name, operator, target and parameters.
+
+        Raises
+        ------
+        ValueError
+            The name is empty, the operator or target is unsupported, or the
+            parameters are not a non-empty mapping.
+        """
         if not isinstance(self.name, str) or not self.name:
             raise ValueError("LTL formula name must be a non-empty string")
         if self.operator not in {"G", "F", "G_implies_F"}:
@@ -260,6 +276,13 @@ class FireLeadsToMarking:
 
 
 def _as_fraction(value: float) -> Fraction:
+    """Return a finite number as the exact fraction of its float decimal representation.
+
+    Raises
+    ------
+    ValueError
+        The value is NaN or infinite.
+    """
     value_float = float(value)
     if not value_float == value_float or value_float in {float("inf"), float("-inf")}:
         raise ValueError("formal verification numeric values must be finite")
@@ -267,10 +290,19 @@ def _as_fraction(value: float) -> Fraction:
 
 
 def _as_float_marking(place_names: list[str], values: tuple[Fraction, ...]) -> dict[str, float]:
+    """Return an exact marking as a place-name to float mapping."""
     return {place: float(values[i]) for i, place in enumerate(place_names)}
 
 
 def _resolve_backend(backend: str) -> str:
+    """Return the backend this verifier runs: ``auto`` resolves to ``explicit-state``.
+
+    Raises
+    ------
+    ValueError
+        ``z3`` is requested, which this verifier does not execute, or the
+        backend is unknown.
+    """
     if backend in ("auto", "explicit-state"):
         return "explicit-state"
     if backend == "z3":
@@ -294,6 +326,16 @@ class FormalPetriNetVerifier:
     """
 
     def __init__(self, net: StochasticPetriNet, *, backend: FormalBackend = "auto") -> None:
+        """Bind a compiled net and extract its exact transition relation and initial marking.
+
+        Raises
+        ------
+        RuntimeError
+            The net is not compiled.
+        ValueError
+            The backend is not one this verifier runs, or an initial marking or
+            arc weight is not finite.
+        """
         if not net.is_compiled:
             raise RuntimeError("Net must be compiled before formal verification.")
         if net.W_in is None or net.W_out is None:
@@ -588,6 +630,14 @@ class FormalPetriNetVerifier:
         self,
         spec: CTLFormula,
     ) -> AlwaysBounded | EventuallyFires | NeverCoMarked | AlwaysEventuallyMarked:
+        """Translate a CTL formula into the temporal specification it names.
+
+        Raises
+        ------
+        ValueError
+            A required parameter is missing or empty, or the operator and target
+            combination is not supported.
+        """
         label = spec.certificate_name
         if spec.operator == "AG" and spec.target == "marking_bounds":
             bounds = spec.params.get("bounds")
@@ -616,6 +666,14 @@ class FormalPetriNetVerifier:
         self,
         spec: LTLFormula,
     ) -> AlwaysBounded | EventuallyFires | FireLeadsToMarking:
+        """Translate a bounded LTL formula into the temporal specification it names.
+
+        Raises
+        ------
+        ValueError
+            A required parameter is missing or empty, or the operator and target
+            combination is not supported.
+        """
         label = spec.certificate_name
         if spec.operator == "G" and spec.target == "marking_bounds":
             bounds = spec.params.get("bounds")
@@ -642,6 +700,10 @@ class FormalPetriNetVerifier:
         raise ValueError(f"unsupported LTL formula combination: {spec.operator}/{spec.target}")
 
     def _reachable_state_map(self, *, max_depth: int) -> list[tuple[tuple[Fraction, ...], list[str]]]:
+        """Return each distinct marking reachable within ``max_depth`` firings with its first-found path.
+
+        The search is breadth-first, so each path is a shortest firing sequence.
+        """
         self._validate_max_depth(max_depth)
         visited: dict[tuple[Fraction, ...], list[str]] = {self._initial: []}
         queue: deque[tuple[tuple[Fraction, ...], list[str]]] = deque([(self._initial, [])])
@@ -659,6 +721,7 @@ class FormalPetriNetVerifier:
         return list(visited.items())
 
     def _reachable_path_tree(self, *, max_depth: int) -> list[tuple[tuple[Fraction, ...], list[str]]]:
+        """Return every firing path of at most ``max_depth`` steps from the initial marking."""
         return self._reachable_path_tree_from(self._initial, [], max_depth=max_depth)
 
     def _reachable_path_tree_from(
@@ -668,6 +731,11 @@ class FormalPetriNetVerifier:
         *,
         max_depth: int,
     ) -> list[tuple[tuple[Fraction, ...], list[str]]]:
+        """Return every firing path of at most ``max_depth`` steps from ``marking``.
+
+        Unlike the state map, markings are not deduplicated: each path is listed
+        with the marking it ends in, starting with ``(marking, path)`` itself.
+        """
         self._validate_max_depth(max_depth)
         states: list[tuple[tuple[Fraction, ...], list[str]]] = [(marking, path)]
         queue: deque[tuple[tuple[Fraction, ...], list[str], int]] = deque([(marking, path, 0)])
@@ -685,6 +753,12 @@ class FormalPetriNetVerifier:
         return states
 
     def _fire_if_enabled(self, marking: tuple[Fraction, ...], transition: str) -> tuple[Fraction, ...] | None:
+        """Return the marking after firing ``transition``, or ``None`` when it cannot fire.
+
+        A transition cannot fire when an input place holds less than its arc
+        weight, an inhibitor place reaches its threshold, or the result would make
+        a place negative.
+        """
         t_idx = self._transition_index[transition]
         for p_idx, weight in self._inputs[t_idx].items():
             if marking[p_idx] < weight:
@@ -704,11 +778,17 @@ class FormalPetriNetVerifier:
     def _extract_transition_relation(
         self,
     ) -> tuple[list[dict[int, Fraction]], list[dict[int, Fraction]], list[dict[int, Fraction]]]:
+        """Return per-transition input, output and inhibitor weights as exact fractions.
+
+        Place-to-transition arcs are inputs, or inhibitors when flagged or
+        negative; transition-to-place arcs are outputs. Parallel arcs add up.
+        """
         inputs: list[dict[int, Fraction]] = [dict() for _ in self.transition_names]
         outputs: list[dict[int, Fraction]] = [dict() for _ in self.transition_names]
         inhibitors: list[dict[int, Fraction]] = [dict() for _ in self.transition_names]
 
-        for source, target, weight, is_inhibitor in self.net._arcs:  # noqa: SLF001 - verifier is a trusted SCPN peer.
+        # The verifier is a trusted SCPN peer and reads the net's arcs directly.
+        for source, target, weight, is_inhibitor in self.net._arcs:
             amount = _as_fraction(abs(weight))
             if source in self._place_index:
                 t_idx = self._transition_index[target]
@@ -724,6 +804,14 @@ class FormalPetriNetVerifier:
         return inputs, outputs, inhibitors
 
     def _validate_bounds(self, bounds: dict[str, tuple[float, float]]) -> None:
+        """Check that the bounds are non-empty, name known places and are finite and ordered.
+
+        Raises
+        ------
+        ValueError
+            The bounds are empty, name an unknown place, have a lower bound above
+            the upper one, or hold a non-finite value.
+        """
         if not bounds:
             raise ValueError("marking bounds must not be empty")
         for place, (lower, upper) in bounds.items():
@@ -734,6 +822,14 @@ class FormalPetriNetVerifier:
             _as_fraction(upper)
 
     def _validate_invariant_weights(self, invariant: PlaceInvariant) -> dict[int, Fraction]:
+        """Return the invariant's weights by place index as exact fractions.
+
+        Raises
+        ------
+        ValueError
+            The invariant has no name or no weights, names an unknown place, has a
+            non-finite weight, or is identically zero.
+        """
         if not invariant.name:
             raise ValueError("place invariant name must not be empty")
         if not invariant.weights:
@@ -747,9 +843,11 @@ class FormalPetriNetVerifier:
         return weights
 
     def _invariant_value(self, marking: tuple[Fraction, ...], weights: dict[int, Fraction]) -> Fraction:
+        """Return the weighted sum of the marking over the invariant's places."""
         return sum((weight * marking[p_idx] for p_idx, weight in weights.items()), Fraction(0))
 
     def _transition_invariant_delta(self, transition: str, weights: dict[int, Fraction]) -> Fraction:
+        """Return the change of the weighted invariant sum when ``transition`` fires once."""
         t_idx = self._transition_index[transition]
         delta = Fraction(0)
         for p_idx, weight in self._inputs[t_idx].items():
@@ -760,14 +858,35 @@ class FormalPetriNetVerifier:
 
     @staticmethod
     def _validate_max_depth(max_depth: int) -> None:
+        """Check that ``max_depth`` is a non-negative integer and not a bool.
+
+        Raises
+        ------
+        ValueError
+            The depth is a bool, not an integer value, or negative.
+        """
         if isinstance(max_depth, bool) or int(max_depth) != max_depth or max_depth < 0:
             raise ValueError("max_depth must be an integer >= 0")
 
     def _require_place(self, place: str) -> None:
+        """Check that ``place`` is a place of the net.
+
+        Raises
+        ------
+        ValueError
+            The place is unknown.
+        """
         if place not in self._place_index:
             raise ValueError(f"unknown place {place!r}")
 
     def _require_transition(self, transition: str) -> None:
+        """Check that ``transition`` is a transition of the net.
+
+        Raises
+        ------
+        ValueError
+            The transition is unknown.
+        """
         if transition not in self._transition_index:
             raise ValueError(f"unknown transition {transition!r}")
 
