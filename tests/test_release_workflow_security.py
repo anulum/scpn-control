@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import Any
 
 import pytest
 import yaml
@@ -22,9 +23,11 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def _workflow(name: str) -> dict[str, object]:
+def _workflow(name: str) -> dict[str, Any]:
     """Load one committed workflow as its parsed mapping."""
-    return yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8"))
+    document = yaml.safe_load((ROOT / ".github" / "workflows" / name).read_text(encoding="utf-8"))
+    assert isinstance(document, dict), name
+    return document
 
 
 def test_production_pypi_step_requires_tag_for_push_and_dispatch() -> None:
@@ -111,3 +114,84 @@ def test_release_changelog_extraction_refuses_unsafe_or_missing_tags(tmp_path: P
         assert output.read_text(encoding="utf-8") == f"notes_file={tmp_path}/release_notes.md\n"
     else:
         assert not output.exists()
+
+
+_DIGEST_IMAGE = re.compile(r"@sha256:[0-9a-f]{64}(?![0-9a-f])")
+_PINNED_ACTION = re.compile(r"[^@\s]+@[0-9a-f]{40}")
+
+
+def _all_workflows() -> list[tuple[str, dict[str, Any]]]:
+    """Return every committed workflow file name with its parsed mapping."""
+    loaded: list[tuple[str, dict[str, Any]]] = []
+    for path in sorted((ROOT / ".github" / "workflows").glob("*.yml")):
+        document = yaml.safe_load(path.read_text(encoding="utf-8"))
+        assert isinstance(document, dict), path.name
+        loaded.append((path.name, document))
+    return loaded
+
+
+def _jobs(workflow: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """Return the workflow's jobs, each as a mapping."""
+    jobs = workflow.get("jobs", {})
+    assert isinstance(jobs, dict)
+    return {str(name): body for name, body in jobs.items() if isinstance(body, dict)}
+
+
+def _container_images(job: dict[str, Any]) -> list[str]:
+    """Return the job container and service images a job declares."""
+    images: list[str] = []
+    container = job.get("container")
+    if isinstance(container, dict):
+        images.append(str(container.get("image", "")))
+    elif container is not None:
+        images.append(str(container))
+    services = job.get("services") or {}
+    assert isinstance(services, dict)
+    for service in services.values():
+        images.append(str(service.get("image", "")) if isinstance(service, dict) else str(service))
+    return images
+
+
+def test_workflow_container_images_are_pinned_by_digest() -> None:
+    """Every ``docker run`` command, job container and service image names a SHA-256 digest."""
+    checked = 0
+    for name, workflow in _all_workflows():
+        for job in _jobs(workflow).values():
+            for step in job.get("steps", []):
+                script = step.get("run") if isinstance(step, dict) else None
+                if not isinstance(script, str):
+                    continue
+                for command in script.replace("\\\n", " ").splitlines():
+                    if "docker run" in command:
+                        checked += 1
+                        assert _DIGEST_IMAGE.search(command), f"{name}: {command.strip()}"
+            for image in _container_images(job):
+                checked += 1
+                assert _DIGEST_IMAGE.search(image), f"{name}: {image}"
+    assert checked >= 1
+
+
+@pytest.mark.parametrize(("name", "attesting_job"), [("publish-pypi.yml", "build"), ("release.yml", "release")])
+def test_release_attestation_is_pinned_and_job_scoped(name: str, attesting_job: str) -> None:
+    """Only the attesting job may write attestations; every action is pinned by commit."""
+    document = _workflow(name)
+    assert document["permissions"] == {}
+    jobs = _jobs(document)
+    for job_name, job in jobs.items():
+        for step in job.get("steps", []):
+            if isinstance(step, dict) and "uses" in step:
+                assert _PINNED_ACTION.fullmatch(str(step["uses"])), f"{name}: {step['uses']}"
+        permissions = job.get("permissions", {})
+        assert isinstance(permissions, dict)
+        if job_name == attesting_job:
+            assert permissions.get("id-token") == "write"
+            assert permissions.get("attestations") == "write"
+        else:
+            assert "attestations" not in permissions
+    attest = [
+        step
+        for step in jobs[attesting_job]["steps"]
+        if str(step.get("uses", "")).startswith("actions/attest-build-provenance@")
+    ]
+    assert len(attest) == 1
+    assert str(attest[0]["with"]["subject-path"]).strip()

@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Added — 2026-12-08 — workflow tests pin container images and the release attestations
+
+- A test refuses any `docker run` command, job container or service image
+  in the workflows that is not pinned by a SHA-256 digest.
+- A test requires the publish and release workflows to keep top-level
+  `permissions: {}`, pin every action by commit, and grant
+  `attestations: write` only to the job that attests, together with
+  `id-token: write`. It also checks that each of those jobs has one
+  attestation step with a subject. Replacing the semgrep digest with a tag,
+  pinning the attestation action by tag, or widening the top-level
+  permissions now fails these tests.
+- The test module's workflow loader is typed for the complete-file mypy
+  check. One existing `skipif` in the module moved down three lines, so
+  the coverage exception ledger is resealed: same entry, same 376 total.
+
 ### Fixed — 2026-12-08 — the metrics writer refuses an extra file before fetching
 
 - The download-history workflow checks the `metrics` branch before it

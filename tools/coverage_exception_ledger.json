@@ -4812,10 +4812,10 @@
       "condition": "sys.platform == \"win32\"",
       "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
-      "id": "covexc-30f705150a5b3b21",
+      "id": "covexc-6acd19f2c7195988",
       "kind": "pytest-skipif",
       "last_review": "2026-11-18",
-      "line": 76,
+      "line": 79,
       "owner": "tests/release_workflow_security",
       "path": "tests/test_release_workflow_security.py",
       "reason": "release step runs in POSIX bash, not on win32",
@@ -5649,7 +5649,7 @@
     }
   ],
   "entry_count": 376,
-  "entry_sha256": "1a79cfe840431d061a21edd1967957635f0295fd3ea7ff7bb64d2c5177f5a1f2",
+  "entry_sha256": "8d5f7d540786b63bec2e0363bf5cc2d5f2863f6ad54abe85563d1bfa6e8742cf",
   "generated_from": [
     "src/scpn_control/**/*.py",
     "tests/**/*.py",
