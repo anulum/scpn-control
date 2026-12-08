@@ -2,6 +2,25 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-08 — the free-boundary outer solve refuses an iteration limit below one
+
+- `solve_free_boundary` with `max_outer_iter` of 0 or less ran no outer
+  iteration and then failed with an `UnboundLocalError` while building its
+  result. It now refuses such a limit with a `ValueError` before any work,
+  as the free-boundary tracking controller already did for its own limit.
+- With at least one outer iteration, the X-point and divertor flux targets
+  are always resolved inside the loop. The two fallbacks that re-resolved
+  them after the loop could not run, so they are removed.
+- The coil-set builder and eight kernel helpers of the free-boundary path
+  were excluded from coverage as whole functions. Those exclusions are
+  removed and the helpers are counted. New tests cover the twelve malformed
+  `free_boundary` keys that the builder refuses, each with its exact
+  message. They also cover a divertor strike-point set without a flux value
+  or separatrix, which tracks its own sampled flux. The coverage-exception
+  ledger and its pinned count, the generated capability manifest, the README
+  tree and the pitch page record the change (365 owned entries, 879 Python
+  test files).
+
 ### Security — 2026-12-08 — provider endpoints with dot segments never match a prefix
 
 - A configured provider endpoint whose path holds a `.` or `..` segment,

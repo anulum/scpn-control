@@ -37,6 +37,7 @@ class FreeBoundarySolveKernel(Protocol):
     cfg: dict[str, Any]
 
     def _compute_external_flux(self, coils: CoilSet) -> FloatArray:
+        """Return the vacuum flux of the external coils on the grid."""
         raise NotImplementedError
 
     def solve_equilibrium(
@@ -48,28 +49,35 @@ class FreeBoundarySolveKernel(Protocol):
         raise NotImplementedError
 
     def _sample_flux_at_points(self, obs_points: FloatArray) -> FloatArray:
+        """Sample the current flux map at observation points."""
         raise NotImplementedError
 
     def _resolve_shape_target_flux(self, coils: CoilSet, current_flux: FloatArray) -> tuple[FloatArray, str]:
+        """Resolve the boundary-shape flux target and its mode."""
         raise NotImplementedError
 
     def _shape_error_metrics(self, current_flux: FloatArray, target_flux: FloatArray) -> dict[str, float]:
+        """Return RMS and max-abs error against a flux target."""
         raise NotImplementedError
 
     def _resolve_separatrix_flux_target(self, coils: CoilSet, shape_target_flux: FloatArray | None) -> float | None:
+        """Resolve a scalar separatrix-flux target from active objectives."""
         raise NotImplementedError
 
     def _resolve_x_point_flux_target(
         self, coils: CoilSet, separatrix_flux_target: float | None
     ) -> tuple[float | None, str]:
+        """Resolve the X-point flux target and its mode."""
         raise NotImplementedError
 
     def _resolve_divertor_flux_targets(
         self, coils: CoilSet, separatrix_flux_target: float | None
     ) -> tuple[FloatArray | None, str]:
+        """Resolve the divertor strike-point flux targets and their mode."""
         raise NotImplementedError
 
     def _interp_psi_gradient(self, R_pt: float, Z_pt: float) -> tuple[float, float]:
+        """Estimate the flux gradient at one point."""
         raise NotImplementedError
 
     def find_x_point(self, Psi: FloatArray) -> tuple[tuple[float, float], float]:
@@ -77,6 +85,7 @@ class FreeBoundarySolveKernel(Protocol):
         raise NotImplementedError
 
     def _interp_psi(self, R_pt: float, Z_pt: float) -> float:
+        """Interpolate the flux at one point."""
         raise NotImplementedError
 
     def _evaluate_free_boundary_objective_status(
@@ -91,6 +100,7 @@ class FreeBoundarySolveKernel(Protocol):
         divertor_error_rms: float | None,
         divertor_error_max_abs: float | None,
     ) -> dict[str, Any]:
+        """Evaluate the objective metrics against their tolerances."""
         raise NotImplementedError
 
     def _resolve_free_boundary_objective_tolerances(
@@ -98,6 +108,7 @@ class FreeBoundarySolveKernel(Protocol):
         cfg_objective_tolerances: Any,
         override_objective_tolerances: dict[str, float] | None = None,
     ) -> dict[str, float]:
+        """Validate and merge configured and override tolerances."""
         raise NotImplementedError
 
     def optimize_coil_currents(
@@ -113,6 +124,7 @@ class FreeBoundarySolveKernel(Protocol):
         raise NotImplementedError
 
     def _divertor_configuration_label(self, strike_points: FloatArray | None) -> str:
+        """Return a coarse label for the divertor configuration."""
         raise NotImplementedError
 
 
@@ -143,6 +155,7 @@ def solve_free_boundary(
         External coil set.
     max_outer_iter : int
         Maximum outer-loop iterations for the experimental coil-coupled path.
+        Must be at least 1.
     tol : float
         Convergence tolerance on max |delta psi|.
     optimize_shape : bool
@@ -162,7 +175,14 @@ def solve_free_boundary(
     dict
         ``{"outer_iterations": int, "final_diff": float,
         "coil_currents": AnyFloatArray}``
+
+    Raises
+    ------
+    ValueError
+        ``max_outer_iter`` is below 1.
     """
+    if max_outer_iter < 1:
+        raise ValueError("max_outer_iter must be >= 1.")
     psi_ext = kernel._compute_external_flux(coils)
     shape_error_history: list[float] = []
     shape_error_max_history: list[float] = []
@@ -350,11 +370,6 @@ def solve_free_boundary(
         dpsi_dR_target, dpsi_dZ_target = kernel._interp_psi_gradient(float(x_target[0]), float(x_target[1]))
         x_point_target_gradient_norm = float(np.hypot(dpsi_dR_target, dpsi_dZ_target))
         x_point_flux_actual = float(kernel._interp_psi(float(x_target[0]), float(x_target[1])))
-        if x_point_flux_target_used is None:  # pragma: no cover - defensive free-boundary fallback path
-            x_point_flux_target_used, x_point_objective_mode = kernel._resolve_x_point_flux_target(
-                coils,
-                kernel._resolve_separatrix_flux_target(coils, target_flux_used),
-            )
         if x_point_flux_target_used is not None:  # pragma: no branch - always set when x_point set; #129
             x_point_flux_error = float(x_point_flux_actual - x_point_flux_target_used)
         if (currents_updated or not x_point_detected_error_history) and x_point_detected_error is not None:
@@ -367,11 +382,6 @@ def solve_free_boundary(
     divertor_error_final_max_abs: float | None = None
     if objective_enabled and coils.divertor_strike_points is not None:
         divertor_flux_actual = kernel._sample_flux_at_points(coils.divertor_strike_points)
-        if divertor_flux_target_used is None:  # pragma: no cover - defensive free-boundary fallback path
-            divertor_flux_target_used, divertor_objective_mode = kernel._resolve_divertor_flux_targets(
-                coils,
-                kernel._resolve_separatrix_flux_target(coils, target_flux_used),
-            )
         if divertor_flux_target_used is not None:  # pragma: no branch - always set when divertor set; #129
             divertor_metrics_final = kernel._shape_error_metrics(divertor_flux_actual, divertor_flux_target_used)
             divertor_error_final_rms = divertor_metrics_final["shape_error_rms"]

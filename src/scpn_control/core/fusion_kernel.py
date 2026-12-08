@@ -302,7 +302,7 @@ class FusionKernel:
         else:
             logger.info("HPC Acceleration UNAVAILABLE (using Python fallback).")
 
-    def build_coilset_from_config(self) -> CoilSet:  # pragma: no cover - defensive free-boundary fallback path
+    def build_coilset_from_config(self) -> CoilSet:
         """Build a free-boundary ``CoilSet`` from the active JSON configuration."""
         coils_cfg = list(self.cfg.get("coils", []))
         positions = [(float(coil["r"]), float(coil["z"])) for coil in coils_cfg]
@@ -1346,14 +1346,12 @@ class FusionKernel:
         """Compute RMS and max-abs error for a boundary-shape target."""
         return _gs_fb.shape_error_metrics(current_flux, target_flux)
 
-    def _coil_flux_response_at_point(
-        self, coils: CoilSet, point: FloatArray
-    ) -> FloatArray:  # pragma: no cover - defensive free-boundary fallback path
+    def _coil_flux_response_at_point(self, coils: CoilSet, point: FloatArray) -> FloatArray:
         """Return per-coil flux response at a single observation point."""
         point_arr = np.asarray(point, dtype=np.float64).reshape(1, 2)
         return self._build_mutual_inductance_matrix(coils, point_arr)[:, 0].astype(np.float64, copy=False)
 
-    def _estimate_point_gradient(  # pragma: no cover - defensive free-boundary fallback path
+    def _estimate_point_gradient(
         self,
         sample_fn: Any,
         R_pt: float,
@@ -1372,7 +1370,7 @@ class FusionKernel:
             dZ=float(self.dZ),
         )
 
-    def _coil_flux_gradient_response(  # pragma: no cover - defensive free-boundary fallback path
+    def _coil_flux_gradient_response(
         self,
         coils: CoilSet,
         point: FloatArray,
@@ -1398,14 +1396,14 @@ class FusionKernel:
         return float(np.asarray(d_dR).reshape(())), float(np.asarray(d_dZ).reshape(()))
 
     @staticmethod
-    def _resolve_separatrix_flux_target(  # pragma: no cover - defensive free-boundary fallback path
+    def _resolve_separatrix_flux_target(
         coils: CoilSet,
         shape_target_flux: FloatArray | None,
     ) -> float | None:
         """Resolve a scalar separatrix-flux target from active objectives."""
         return _gs_fb.resolve_separatrix_flux_target(coils, shape_target_flux)
 
-    def _resolve_x_point_flux_target(  # pragma: no cover - defensive free-boundary fallback path
+    def _resolve_x_point_flux_target(
         self,
         coils: CoilSet,
         separatrix_flux_target: float | None,
@@ -1417,7 +1415,7 @@ class FusionKernel:
             local_flux = float(self._interp_psi(float(R_x), float(Z_x)))
         return _gs_fb.resolve_x_point_flux_target(coils, separatrix_flux_target, local_flux)
 
-    def _resolve_divertor_flux_targets(  # pragma: no cover - defensive free-boundary fallback path
+    def _resolve_divertor_flux_targets(
         self,
         coils: CoilSet,
         separatrix_flux_target: float | None,
@@ -1472,7 +1470,7 @@ class FusionKernel:
         """Return a coarse divertor-target configuration label."""
         return _gs_fb.divertor_configuration_label(strike_points)
 
-    def _resolve_shape_target_flux(  # pragma: no cover - defensive free-boundary fallback path
+    def _resolve_shape_target_flux(
         self,
         coils: CoilSet,
         current_flux: FloatArray,
@@ -1480,7 +1478,7 @@ class FusionKernel:
         """Resolve the shape objective target for free-boundary optimisation."""
         return _gs_fb.resolve_shape_target_flux(coils, current_flux)
 
-    def optimize_coil_currents(  # pragma: no cover - defensive free-boundary fallback path
+    def optimize_coil_currents(
         self,
         coils: CoilSet,
         target_flux: FloatArray,
@@ -1559,6 +1557,7 @@ class FusionKernel:
             External coil set.
         max_outer_iter : int
             Maximum outer-loop iterations for the experimental coil-coupled path.
+            Must be at least 1.
         tol : float
             Convergence tolerance on max |delta psi|.
         optimize_shape : bool
@@ -1578,6 +1577,11 @@ class FusionKernel:
         dict
             ``{"outer_iterations": int, "final_diff": float,
             "coil_currents": AnyFloatArray}``
+
+        Raises
+        ------
+        ValueError
+            ``max_outer_iter`` is below 1.
         """
         return _gs_fb_solve.solve_free_boundary(
             self,
