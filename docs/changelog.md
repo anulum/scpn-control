@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added — 2026-12-08 — semgrep in CI, gitleaks in the hooks, Scorecard badge
+
+- The security job runs semgrep with the `p/python` and `p/security-audit`
+  packs over `src/scpn_control/`, failing on any finding. Semgrep 1.179.0
+  runs from its official image pinned by digest. The package is clean
+  under those packs.
+- The pre-commit hooks run gitleaks v8.30.1 on staged changes.
+- The README shows the OpenSSF Scorecard score badge next to the Best
+  Practices badge.
+
 ### Changed — 2026-12-08 — the physics-debug providers open only HTTP and HTTPS
 
 - The HTTP chat and guardrail providers post through an opener that
