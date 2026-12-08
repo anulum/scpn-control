@@ -234,28 +234,6 @@ def _deterministic_risk_samples(
     return np.asarray(samples, dtype=float)
 
 
-def _model_risk_samples(  # pragma: no cover - requires torch
-    model: Any,
-    signal: Any,
-    *,
-    seq_len: int,
-) -> FloatArray:
-    """Return the model's clipped risk at each sigma level of a perturbed signal window."""
-    if torch is None:
-        raise RuntimeError("Torch is required for model-based risk samples.")
-    prepared = _prepare_signal_window(signal, seq_len)
-    noise_scale = _estimate_signal_noise_scale(prepared)
-    pattern = _sigma_point_pattern(prepared.size)
-    samples: list[float] = []
-    model.eval()
-    for level in PROBABILISTIC_SIGMA_LEVELS:
-        perturbed = prepared + float(level) * noise_scale * pattern
-        input_tensor = torch.tensor(perturbed, dtype=torch.float32).reshape(1, -1, 1)
-        with torch.no_grad():
-            samples.append(float(np.clip(float(model(input_tensor).item()), 0.0, 1.0)))
-    return np.asarray(samples, dtype=float)
-
-
 if TYPE_CHECKING:
 
     class _TorchModule:

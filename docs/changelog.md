@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Removed — 2026-12-08 — an unused model-risk helper of the disruption predictor
+
+- `_model_risk_samples` in `scpn_control.control.disruption_predictor` evaluated the model at the sigma-point
+  levels of a perturbed signal window. Since the predictor takes the model's own risk spread from Monte Carlo
+  dropout (March 2026), nothing calls it. It was kept out of coverage because it needs torch. The helper and its
+  coverage exclusion are removed; the exception ledger now holds 326 entries. Results are unchanged.
+
 ### Changed — 2026-12-08 — checkpoint disruption metadata keeps the model's own risk spread
 
 - In checkpoint mode, `predict_disruption_risk_safe` wrote the model's MC-dropout mean and spread to `risk_mean` and

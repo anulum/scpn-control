@@ -26,7 +26,7 @@ def test_live_coverage_exception_inventory_is_complete() -> None:
     """
     ledger = coverage_exception_ledger.build_ledger()
 
-    assert ledger["counts"]["pragma-no-cover"] == 107
+    assert ledger["counts"]["pragma-no-cover"] == 106
     assert ledger["counts"]["pytest-skipif"] == 148
     assert ledger["counts"]["pytest-runtime-skip"] == 59
     assert ledger["counts"]["pytest-xfail"] == 2

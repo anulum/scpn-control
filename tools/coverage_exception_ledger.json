@@ -1,7 +1,7 @@
 {
   "counts": {
     "coverage-exclude-pattern": 11,
-    "pragma-no-cover": 107,
+    "pragma-no-cover": 106,
     "pytest-runtime-skip": 59,
     "pytest-skipif": 148,
     "pytest-xfail": 2
@@ -248,29 +248,14 @@
       "status": "external-blocked"
     },
     {
-      "classification": "torch",
-      "condition": "def _model_risk_samples(",
-      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
-      "external_dependency": "PyTorch CPU runtime",
-      "id": "covexc-7f8335802c4a4f98",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 237,
-      "owner": "python/control",
-      "path": "src/scpn_control/control/disruption_predictor.py",
-      "reason": "requires torch",
-      "removal_condition": "Remove when PyTorch is mandatory for all supported environments or the optional path is retired.",
-      "status": "variant-ci-lane"
-    },
-    {
       "classification": "optional-package",
       "condition": "class DisruptionTransformer(_DisruptionTransformerImpl):",
       "execution_lane": "baseline or named optional-owner lane",
       "external_dependency": "optional Python package not admitted to every CI context",
-      "id": "covexc-2d27470f55c7a3ed",
+      "id": "covexc-9ab4c205c24e1194",
       "kind": "pragma-no-cover",
       "last_review": "2026-11-18",
-      "line": 410,
+      "line": 388,
       "owner": "python/control",
       "path": "src/scpn_control/control/disruption_predictor.py",
       "reason": "optional dependency fallback",
@@ -4913,8 +4898,8 @@
       "status": "variant-ci-lane"
     }
   ],
-  "entry_count": 327,
-  "entry_sha256": "59e3bbdfb70f04d68247cea7b4b3367d52198f01fd4e884ec0bdc8e8a55d89f9",
+  "entry_count": 326,
+  "entry_sha256": "e20a001eeb62b3e56be973a613205e183b84b587e26605866f0c16fa5135d37b",
   "generated_from": [
     "src/scpn_control/**/*.py",
     "tests/**/*.py",
