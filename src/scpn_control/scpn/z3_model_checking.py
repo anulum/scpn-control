@@ -876,7 +876,7 @@ class Z3BoundedModelChecker:
         for place, variable in zip(self.place_names, marking_vars, strict=True):
             value = model.evaluate(variable, model_completion=True)
             # The transition relation is linear over the rationals, so a sound model is rational;
-            # anything else fails closed instead of being parsed as an approximation.
+            # anything else fails closed instead of being parsed from its printed decimal form.
             if not z3.is_rational_value(value):
                 raise RuntimeError(
                     f"Z3 returned a non-rational value {value} for place {place!r}; "
