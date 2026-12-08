@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — checkpoint disruption metadata keeps the model's own risk spread
+
+- In checkpoint mode, `predict_disruption_risk_safe` wrote the model's MC-dropout mean and spread to `risk_mean` and
+  `risk_std`. The sigma-point summary then overwrote both with the statistics of the combined samples, so the model's
+  own spread was lost. The function's docstring still called `risk_std` the epistemic uncertainty.
+- The model's values are now kept as `model_risk_mean` and `model_risk_std`; the spread is `0.0` for a deterministic
+  model. `risk_mean`, `risk_std` and the other summary keys keep their documented meaning, the statistics of the
+  sigma-point samples joined by the model risk, and their values are unchanged. The docstring and the API page say
+  so. New tests pin both keys for a deterministic model and for an MC-dropout model.
+
 ### Fixed — 2026-12-08 — Anderson mixing in the Grad-Shafranov solve uses the least-squares weights
 
 - The `anderson` solver method mixed its iterates with weights that do not minimise the mixed residual. It solved

@@ -2833,7 +2833,9 @@ decision is returned.
 `predict_disruption_risk_safe()` still returns a bounded scalar risk, but its
 metadata now includes deterministic sigma-point uncertainty summaries
 (`risk_p05`, `risk_p50`, `risk_p95`, `risk_std`, `risk_interval`) for both
-fallback and checkpoint inference paths. `DisruptionTransformer.predict()`
+fallback and checkpoint inference paths. In checkpoint mode these summaries
+include the model risk, and the model's own MC-dropout mean and spread are kept
+as `model_risk_mean` and `model_risk_std`. `DisruptionTransformer.predict()`
 returns the same bounded scalar-risk shape expected by `evaluate_predictor()`,
 so trained transformer instances can be evaluated directly without wrapper
 adapters.

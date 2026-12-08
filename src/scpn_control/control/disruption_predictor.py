@@ -428,8 +428,13 @@ def predict_disruption_risk_safe(
     Returns
     -------
     risk, metadata
-        ``risk`` is the MC mean risk in ``[0, 1]``.
-        ``metadata`` includes ``risk_std`` (epistemic uncertainty).
+        ``risk`` is the model's mean risk in ``[0, 1]`` (the MC-dropout mean when
+        the model offers ``predict_with_uncertainty``), or the heuristic risk in
+        fallback mode. The ``risk_*`` summary keys (``risk_mean``, ``risk_std``,
+        quantiles and interval) describe the deterministic sigma-point samples,
+        joined by the model risk in checkpoint mode. Checkpoint mode also
+        records the model's own ``model_risk_mean`` and ``model_risk_std`` (the
+        MC-dropout spread, ``0.0`` for a deterministic model).
     """
     base_risk = float(np.clip(predict_disruption_risk(signal, toroidal_observables), 0.0, 1.0))
     if allow_inference_fallback and not allow_legacy_inference_fallback:
@@ -477,8 +482,8 @@ def predict_disruption_risk_safe(
         out_meta = dict(meta)
         out_meta["mode"] = "checkpoint"
         out_meta["risk_source"] = "transformer_mc_dropout"
-        out_meta["risk_std"] = std_risk
-        out_meta["risk_mean"] = mean_risk
+        out_meta["model_risk_mean"] = mean_risk
+        out_meta["model_risk_std"] = std_risk
 
         input_samples = _deterministic_risk_samples(signal, toroidal_observables)
         combined_samples = np.append(input_samples, [mean_risk])

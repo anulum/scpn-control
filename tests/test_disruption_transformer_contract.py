@@ -102,6 +102,38 @@ def test_checkpoint_inference_accepts_a_model_without_mc_dropout(monkeypatch: py
     assert meta["risk_center"] == pytest.approx(expected)
     assert meta["risk_samples_used"] == len(disruption_predictor.PROBABILISTIC_SIGMA_LEVELS) + 1
     assert meta["probabilistic_method"] == "transformer_mc_plus_sigma_points"
+    assert meta["model_risk_mean"] == pytest.approx(expected)
+    assert meta["model_risk_std"] == 0.0
+
+
+class _McDropoutModel:
+    """A loaded model that reports an MC-dropout mean and spread."""
+
+    def predict_with_uncertainty(self, batch: torch.Tensor, n_samples: int) -> tuple[float, float]:
+        """Return a fixed mean and spread for any batch."""
+        return 0.3, 0.05
+
+
+def test_checkpoint_metadata_keeps_the_model_spread_apart_from_the_summary(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The model's MC-dropout mean and spread survive beside the combined sigma-point summary."""
+    _serve_model(monkeypatch, _McDropoutModel())
+    signal = np.linspace(0.0, 1.0, 12)
+
+    risk, meta = predict_disruption_risk_safe(signal)
+
+    combined = np.clip(
+        np.append(
+            disruption_predictor._deterministic_risk_samples(signal, None),
+            [0.3],
+        ),
+        0.0,
+        1.0,
+    )
+    assert risk == pytest.approx(0.3)
+    assert meta["model_risk_mean"] == pytest.approx(0.3)
+    assert meta["model_risk_std"] == pytest.approx(0.05)
+    assert meta["risk_mean"] == pytest.approx(float(np.mean(combined)))
+    assert meta["risk_std"] == pytest.approx(float(np.std(combined)))
 
 
 def test_checkpoint_inference_failure_raises_without_the_legacy_opt_in(monkeypatch: pytest.MonkeyPatch) -> None:
