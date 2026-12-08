@@ -27,9 +27,9 @@ except ImportError:
     _HAS_JAX = False
 
 try:
-    import torch  # pragma: no cover - optional TorchScript backend path
+    import torch
 
-    _HAS_TORCH = True  # pragma: no cover - optional TorchScript backend path
+    _HAS_TORCH = True
 except ImportError:
     torch = None
     _HAS_TORCH = False
@@ -78,6 +78,7 @@ class TraceableBackendParityReport:
 
 
 def _validate_spec(spec: TraceableRuntimeSpec) -> None:
+    """Refuse a non-finite or non-positive step, time constant or command limit, or a non-finite gain."""
     if not np.isfinite(spec.dt_s) or spec.dt_s <= 0.0:
         raise ValueError("dt_s must be finite and > 0.")
     if not np.isfinite(spec.tau_s) or spec.tau_s <= 0.0:
@@ -89,6 +90,7 @@ def _validate_spec(spec: TraceableRuntimeSpec) -> None:
 
 
 def _validate_commands(commands: FloatArray) -> None:
+    """Refuse commands that are not a non-empty, finite 1D array."""
     if commands.ndim != 1 or commands.size == 0:
         raise ValueError("commands must be a non-empty 1D array.")
     if not np.all(np.isfinite(commands)):
@@ -96,6 +98,7 @@ def _validate_commands(commands: FloatArray) -> None:
 
 
 def _validate_batch_commands(commands: FloatArray) -> None:
+    """Refuse batch commands that are not a non-empty, finite (batch, steps) array."""
     if commands.ndim != 2 or commands.shape[0] == 0 or commands.shape[1] == 0:
         raise ValueError("commands must have shape (batch, steps) with non-zero sizes.")
     if not np.all(np.isfinite(commands)):
@@ -103,6 +106,7 @@ def _validate_batch_commands(commands: FloatArray) -> None:
 
 
 def _require_positive_int(name: str, value: int) -> int:
+    """Return value if it is a positive integer and not a bool; raise otherwise."""
     if isinstance(value, bool) or not isinstance(value, int):
         raise TypeError(f"{name} must be an integer.")
     if value <= 0:
@@ -111,12 +115,14 @@ def _require_positive_int(name: str, value: int) -> int:
 
 
 def _require_int(name: str, value: int) -> int:
+    """Return value if it is an integer and not a bool; raise TypeError otherwise."""
     if isinstance(value, bool) or not isinstance(value, int):
         raise TypeError(f"{name} must be an integer.")
     return int(value)
 
 
 def _coerce_scalar_initial_state(initial_state: float) -> float:
+    """Return a finite scalar initial state as a float."""
     arr = np.asarray(initial_state, dtype=np.float64)
     if arr.ndim != 0:
         raise ValueError("initial_state must be scalar for single-loop rollout.")
@@ -132,6 +138,7 @@ def _resolve_backend(
     allow_numpy_fallback: bool = False,
     allow_legacy_numpy_fallback: bool = False,
 ) -> str:
+    """Resolve a backend name; auto prefers JAX, then TorchScript, and NumPy only with both fallback flags."""
     b = str(backend).strip().lower()
     if b not in {"auto", "numpy", "jax", "torchscript"}:
         raise ValueError("backend must be one of: auto, numpy, jax, torchscript.")
@@ -167,6 +174,7 @@ def available_traceable_backends() -> list[str]:
 
 
 def _resolve_backend_set(backends: list[str] | tuple[str, ...] | None) -> list[str]:
+    """Return the requested backends, deduplicated and checked against this host, or all available ones."""
     available = available_traceable_backends()
     if backends is None:
         return available
@@ -187,6 +195,7 @@ def _resolve_backend_set(backends: list[str] | tuple[str, ...] | None) -> list[s
 
 
 def _simulate_numpy(commands: FloatArray, initial_state: float, spec: TraceableRuntimeSpec) -> FloatArray:
+    """Roll out the clipped first-order lag response with NumPy."""
     alpha = float(spec.dt_s / (spec.tau_s + spec.dt_s))
     state = float(initial_state)
     out = np.empty_like(commands, dtype=np.float64)
@@ -198,6 +207,7 @@ def _simulate_numpy(commands: FloatArray, initial_state: float, spec: TraceableR
 
 
 def _jax_float_dtype() -> Any:
+    """Return float64 when JAX x64 mode is enabled, else float32."""
     if not _HAS_JAX:
         raise RuntimeError("JAX backend requested but JAX is not installed.")
     assert jnp is not None
@@ -207,6 +217,7 @@ def _jax_float_dtype() -> Any:
 
 
 def _simulate_jax(commands: FloatArray, initial_state: float, spec: TraceableRuntimeSpec) -> FloatArray:
+    """Roll out the clipped first-order lag response with a jitted JAX scan."""
     if not _HAS_JAX:
         raise RuntimeError("JAX backend requested but JAX is not installed.")
     assert jnp is not None
@@ -219,12 +230,14 @@ def _simulate_jax(commands: FloatArray, initial_state: float, spec: TraceableRun
     limit = jnp.asarray(spec.command_limit, dtype=dtype)
 
     def _step(state: Any, u: Any) -> tuple[Any, Any]:
+        """Advance the lag state by one clipped command."""
         u_clip = jnp.clip(u, -limit, limit)
         next_state = state + alpha * ((gain * u_clip) - state)
         return next_state, next_state
 
     @jax.jit
     def _rollout(x0: Any, u: Any) -> Any:
+        """Scan the step over the command sequence."""
         _, hist = jax.lax.scan(_step, x0, u)
         return hist
 
@@ -255,6 +268,7 @@ def _compile_torchscript_rollouts() -> tuple[Any, Any]:  # pragma: no cover - to
         gain: float,
         limit: float,
     ) -> torch.Tensor:
+        """Roll out one command sequence in TorchScript."""
         n = cmd.numel()
         out = torch.empty((n,), dtype=cmd.dtype, device=cmd.device)
         state = torch.tensor(initial_state, dtype=cmd.dtype, device=cmd.device)
@@ -271,6 +285,7 @@ def _compile_torchscript_rollouts() -> tuple[Any, Any]:  # pragma: no cover - to
         gain: float,
         limit: float,
     ) -> torch.Tensor:
+        """Roll out a batch of command sequences in TorchScript."""
         batch = cmd.size(0)
         steps = cmd.size(1)
         out = torch.empty((batch, steps), dtype=cmd.dtype, device=cmd.device)
@@ -295,6 +310,7 @@ def _compile_torchscript_rollouts() -> tuple[Any, Any]:  # pragma: no cover - to
 def _simulate_torchscript(
     commands: FloatArray, initial_state: float, spec: TraceableRuntimeSpec
 ) -> FloatArray:  # pragma: no cover - optional TorchScript backend path
+    """Roll out the clipped first-order lag response with the TorchScript kernel."""
     rollout, _ = _compile_torchscript_rollouts()
 
     cmd = torch.as_tensor(commands, dtype=torch.float64)
@@ -310,6 +326,7 @@ def _simulate_torchscript(
 
 
 def _simulate_numpy_batch(commands: FloatArray, initial_state: FloatArray, spec: TraceableRuntimeSpec) -> FloatArray:
+    """Roll out a batch of clipped first-order lag responses with NumPy."""
     alpha = float(spec.dt_s / (spec.tau_s + spec.dt_s))
     state = np.asarray(initial_state, dtype=np.float64).copy()
     out = np.empty_like(commands, dtype=np.float64)
@@ -321,6 +338,7 @@ def _simulate_numpy_batch(commands: FloatArray, initial_state: FloatArray, spec:
 
 
 def _simulate_jax_batch(commands: FloatArray, initial_state: FloatArray, spec: TraceableRuntimeSpec) -> FloatArray:
+    """Roll out a batch of clipped first-order lag responses with a jitted JAX scan."""
     if not _HAS_JAX:
         raise RuntimeError("JAX backend requested but JAX is not installed.")
     assert jnp is not None
@@ -334,12 +352,14 @@ def _simulate_jax_batch(commands: FloatArray, initial_state: FloatArray, spec: T
     limit = jnp.asarray(spec.command_limit, dtype=dtype)
 
     def _step(state: Any, u_t: Any) -> tuple[Any, Any]:
+        """Advance every lag state by one clipped command column."""
         u_clip = jnp.clip(u_t, -limit, limit)
         next_state = state + alpha * ((gain * u_clip) - state)
         return next_state, next_state
 
     @jax.jit
     def _rollout_batch(batch_x0: Any, batch_u: Any) -> Any:
+        """Scan the step over the time axis of the batch."""
         _, hist_tb = jax.lax.scan(_step, batch_x0, jnp.swapaxes(batch_u, 0, 1))
         return jnp.swapaxes(hist_tb, 0, 1)
 
@@ -350,6 +370,7 @@ def _simulate_jax_batch(commands: FloatArray, initial_state: FloatArray, spec: T
 def _simulate_torchscript_batch(  # pragma: no cover - optional TorchScript backend path
     commands: FloatArray, initial_state: FloatArray, spec: TraceableRuntimeSpec
 ) -> FloatArray:
+    """Roll out a batch of clipped first-order lag responses with the TorchScript kernel."""
     _, rollout_batch = _compile_torchscript_rollouts()
 
     cmd = torch.as_tensor(commands, dtype=torch.float64)

@@ -63,14 +63,14 @@ try:
     import matplotlib.pyplot as plt
 
     _HAS_MPL = True
-except ImportError:  # pragma: no cover - optional plot path
+except ImportError:
     _HAS_MPL = False
 
 try:
-    import torch  # pragma: no cover - optional torch model path
-    import torch.nn as nn  # pragma: no cover - optional torch model path
-    import torch.optim as optim  # pragma: no cover - optional torch model path
-except ImportError:  # pragma: no cover - optional dependency path
+    import torch
+    import torch.nn as nn
+    import torch.optim as optim
+except ImportError:
     torch = None
     nn = None
     optim = None

@@ -33,9 +33,9 @@ import numpy as np
 from scpn_control._typing import FloatArray
 
 try:
-    import torch  # pragma: no cover - optional torch model path
-    import torch.nn as nn  # pragma: no cover - optional torch model path
-except ImportError:  # pragma: no cover - optional dependency path
+    import torch
+    import torch.nn as nn
+except ImportError:
     torch = None
     nn = None
 
@@ -145,10 +145,12 @@ from scpn_control.control.disruption_risk_claims import (
 
 
 def _normalize_seq_len(seq_len: int) -> int:
+    """Return seq_len as an integer of at least 8."""
     return _require_int("seq_len", seq_len, 8)
 
 
 def _prepare_signal_window(signal: Any, seq_len: int) -> FloatArray:
+    """Return the first seq_len samples of the signal, edge-padded when it is shorter."""
     seq_len = _normalize_seq_len(seq_len)
     flat = np.asarray(signal, dtype=float).reshape(-1)
     if flat.size == 0:
@@ -159,6 +161,7 @@ def _prepare_signal_window(signal: Any, seq_len: int) -> FloatArray:
 
 
 def _estimate_signal_noise_scale(signal: Any) -> float:
+    """Return the spread of successive sample differences, floored at the minimum noise scale."""
     flat = np.asarray(signal, dtype=float).reshape(-1)
     if flat.size < 2:
         return MIN_PROBABILISTIC_NOISE_SCALE
@@ -167,6 +170,7 @@ def _estimate_signal_noise_scale(signal: Any) -> float:
 
 
 def _sigma_point_pattern(length: int) -> FloatArray:
+    """Return a -1 to 1 ramp scaled to unit RMS, or a single one for one sample."""
     n = _require_int("length", length, 1)
     if n == 1:
         return np.ones(1, dtype=float)
@@ -179,6 +183,7 @@ def _perturb_toroidal_observables(
     toroidal_observables: dict[str, float] | None,
     sigma_level: float,
 ) -> dict[str, float] | None:
+    """Scale every toroidal observable by one plus the perturbation fraction times the sigma level."""
     if toroidal_observables is None:
         return None
     scale = 1.0 + TOROIDAL_PERTURB_FRACTION * float(sigma_level)
@@ -191,6 +196,7 @@ def _summarize_risk_samples(
     center_risk: float,
     method: str,
 ) -> dict[str, Any]:
+    """Summarise the clipped risk samples by mean, spread and 5, 50 and 95 % quantiles."""
     clipped = np.clip(np.asarray(samples, dtype=float).reshape(-1), 0.0, 1.0)
     if clipped.size < 1:
         clipped = np.asarray([center_risk], dtype=float)
@@ -214,6 +220,7 @@ def _deterministic_risk_samples(
     signal: Any,
     toroidal_observables: dict[str, float] | None,
 ) -> FloatArray:
+    """Return the heuristic risk at each sigma level of a noise-scaled signal perturbation."""
     flat = np.asarray(signal, dtype=float).reshape(-1)
     noise_scale = _estimate_signal_noise_scale(flat)
     pattern = _sigma_point_pattern(max(flat.size, 1))
@@ -233,6 +240,7 @@ def _model_risk_samples(  # pragma: no cover - requires torch
     *,
     seq_len: int,
 ) -> FloatArray:
+    """Return the model's clipped risk at each sigma level of a perturbed signal window."""
     if torch is None:
         raise RuntimeError("Torch is required for model-based risk samples.")
     prepared = _prepare_signal_window(signal, seq_len)
@@ -253,19 +261,26 @@ if TYPE_CHECKING:
     class _TorchModule:
         """Static subset of ``torch.nn.Module`` used by this optional model."""
 
-        def __init__(self) -> None: ...
+        def __init__(self) -> None:
+            """Initialise the module."""
 
-        def train(self, mode: bool = True) -> Any: ...
+        def train(self, mode: bool = True) -> Any:
+            """Set the training mode."""
 
-        def eval(self) -> Any: ...
+        def eval(self) -> Any:
+            """Switch to evaluation mode."""
 
-        def parameters(self) -> Any: ...
+        def parameters(self) -> Any:
+            """Return the trainable parameters."""
 
-        def state_dict(self) -> Any: ...
+        def state_dict(self) -> Any:
+            """Return the parameter state."""
 
-        def load_state_dict(self, state_dict: Any) -> Any: ...
+        def load_state_dict(self, state_dict: Any) -> Any:
+            """Load a parameter state."""
 
-        def __call__(self, *args: Any, **kwargs: Any) -> Any: ...
+        def __call__(self, *args: Any, **kwargs: Any) -> Any:
+            """Run the forward pass."""
 
 
 class _DisruptionTransformerImpl:  # pragma: no cover - requires torch for full model
@@ -277,6 +292,7 @@ class _DisruptionTransformerImpl:  # pragma: no cover - requires torch for full 
     """
 
     def __init__(self, seq_len: int = DEFAULT_SEQ_LEN, dropout: float = 0.1) -> None:
+        """Build the embedding, positional encoding, encoder and classifier."""
         if torch is None or nn is None:
             raise RuntimeError("Torch is required for DisruptionTransformer.")
         super().__init__()

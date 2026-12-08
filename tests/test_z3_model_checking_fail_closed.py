@@ -19,6 +19,7 @@ from fractions import Fraction
 from typing import Any
 
 import pytest
+import z3
 
 from scpn_control.scpn.formal_verification import NeverCoMarked
 from scpn_control.scpn.structure import StochasticPetriNet
@@ -72,41 +73,20 @@ def test_co_marking_fails_closed_on_a_model_without_a_co_marked_step(monkeypatch
     assert calls == [2, 2, 2]
 
 
-class _IrrationalValue:
-    """A model value that a Z3 algebraic number would print as."""
-
-    def __str__(self) -> str:
-        """Return the approximate decimal form Z3 prints for an algebraic number."""
-        return "1.4142135623?"
-
-
-class _AlgebraicZ3:
-    """The one z3 predicate the marking reader consults, answering "not rational"."""
-
-    @staticmethod
-    def is_rational_value(value: object) -> bool:
-        """Report every value as non-rational."""
-        return False
-
-
-class _AlgebraicModel:
-    """A model whose every variable evaluates to an algebraic number."""
-
-    @staticmethod
-    def evaluate(variable: object, *, model_completion: bool) -> _IrrationalValue:
-        """Return an irrational value for any variable."""
-        return _IrrationalValue()
-
-
 def test_a_non_rational_marking_fails_closed() -> None:
-    """A non-rational marking value raises and names the place instead of being approximated."""
+    """A real algebraic Z3 value raises and names the place instead of being approximated."""
     checker = Z3BoundedModelChecker(_transfer_net())
-    message = (
-        "Z3 returned a non-rational value 1.4142135623? for place 'source'; markings are linear over the rationals."
-    )
+    root = z3.Real("root")
+    solver = z3.Solver()
+    solver.add(root * root == 2, root > 0)
+    assert solver.check() == z3.sat
+    model = solver.model()
+    printed = str(model.evaluate(root, model_completion=True))
+    assert printed.endswith("?")
+    message = f"Z3 returned a non-rational value {printed} for place 'source'; markings are linear over the rationals."
 
     with pytest.raises(RuntimeError, match=f"^{re.escape(message)}$"):
-        checker._marking_from_model(_AlgebraicZ3(), _AlgebraicModel(), [object(), object()])
+        checker._marking_from_model(z3, model, [root, root])
 
 
 def test_rational_markings_are_read_exactly() -> None:

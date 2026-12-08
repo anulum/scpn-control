@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — the optional torch imports are counted in coverage
+
+- The torch imports of the disruption checkpoint, the disruption
+  predictor and the traceable runtime carried coverage exclusions. These
+  imports run in the coverage jobs, which install torch, and the import
+  fallbacks are already excluded by the project-wide `except ImportError`
+  rule. The ten redundant exclusions are removed. All three modules stay at
+  full line and branch coverage.
+- Both runtime modules now document every function, including the typing
+  stubs and the TorchScript kernels.
+- The Z3 non-rational-marking test now solves a real algebraic model
+  (`x * x == 2`, `x > 0`) instead of using test doubles.
+- The coverage-exception ledger and its pinned count record the change
+  (343 owned entries).
+
 ### Fixed — 2026-12-08 — the Z3 model checker fails closed on a model it cannot explain
 
 - A Z3 marking whose value was not rational was parsed from its printed
