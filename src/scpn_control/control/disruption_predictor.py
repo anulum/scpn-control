@@ -283,7 +283,7 @@ if TYPE_CHECKING:
             """Run the forward pass."""
 
 
-class _DisruptionTransformerImpl:  # pragma: no cover - requires torch for full model
+class _DisruptionTransformerImpl:
     """Transformer encoder for disruption prediction with MC dropout.
 
     Architecture follows Kates-Harbeck et al. 2019, Nature 568, 526 (FRNN)
@@ -402,7 +402,7 @@ if TYPE_CHECKING:
 
 elif nn is not None:
 
-    class DisruptionTransformer(_DisruptionTransformerImpl, nn.Module):  # pragma: no cover - requires torch
+    class DisruptionTransformer(_DisruptionTransformerImpl, nn.Module):
         """Runtime transformer surface backed by ``torch.nn.Module``."""
 
 else:
@@ -461,7 +461,7 @@ def predict_disruption_risk_safe(
         )
         return base_risk, out_meta
 
-    try:  # pragma: no cover - requires torch model
+    try:
         model_seq_len = int(meta.get("seq_len", _normalize_seq_len(seq_len)))
         input_sig = _prepare_signal_window(signal, model_seq_len)
         input_tensor = torch.tensor(input_sig, dtype=torch.float32).reshape(1, -1, 1)
@@ -491,7 +491,7 @@ def predict_disruption_risk_safe(
             )
         )
         return mean_risk, out_meta
-    except (RuntimeError, ValueError, OSError) as exc:  # pragma: no cover - requires torch model
+    except (RuntimeError, ValueError, OSError) as exc:
         if not allow_inference_fallback:
             raise RuntimeError(
                 "Transformer inference failed and legacy inference fallback is disabled. "

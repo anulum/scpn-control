@@ -249,7 +249,7 @@ _torchscript_rollout = None
 _torchscript_rollout_batch = None
 
 
-def _compile_torchscript_rollouts() -> tuple[Any, Any]:  # pragma: no cover - torch optional, absent on CI
+def _compile_torchscript_rollouts() -> tuple[Any, Any]:
     """Compile optional TorchScript kernels lazily to keep module import warning-clean."""
     global _torchscript_rollout, _torchscript_rollout_batch
     if not _HAS_TORCH:
@@ -307,9 +307,7 @@ def _compile_torchscript_rollouts() -> tuple[Any, Any]:  # pragma: no cover - to
     return _torchscript_rollout, _torchscript_rollout_batch
 
 
-def _simulate_torchscript(
-    commands: FloatArray, initial_state: float, spec: TraceableRuntimeSpec
-) -> FloatArray:  # pragma: no cover - optional TorchScript backend path
+def _simulate_torchscript(commands: FloatArray, initial_state: float, spec: TraceableRuntimeSpec) -> FloatArray:
     """Roll out the clipped first-order lag response with the TorchScript kernel."""
     rollout, _ = _compile_torchscript_rollouts()
 
@@ -367,7 +365,7 @@ def _simulate_jax_batch(commands: FloatArray, initial_state: FloatArray, spec: T
     return np.asarray(hist, dtype=np.float64)
 
 
-def _simulate_torchscript_batch(  # pragma: no cover - optional TorchScript backend path
+def _simulate_torchscript_batch(
     commands: FloatArray, initial_state: FloatArray, spec: TraceableRuntimeSpec
 ) -> FloatArray:
     """Roll out a batch of clipped first-order lag responses with the TorchScript kernel."""
@@ -420,7 +418,7 @@ def run_traceable_control_loop(
             compiled=True,
         )
 
-    if b == "torchscript":  # pragma: no cover - optional TorchScript backend path
+    if b == "torchscript":
         return TraceableRuntimeResult(
             state_history=_simulate_torchscript(cmd_arr, x0, runtime_spec),
             backend_used="torchscript",
@@ -479,7 +477,7 @@ def run_traceable_control_batch(
             backend_used="jax",
             compiled=True,
         )
-    if b == "torchscript":  # pragma: no cover - optional TorchScript backend path
+    if b == "torchscript":
         return TraceableRuntimeBatchResult(
             state_history=_simulate_torchscript_batch(cmd_arr, x0, runtime_spec),
             backend_used="torchscript",

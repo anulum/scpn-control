@@ -2,6 +2,26 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — the torch inference paths are counted in coverage
+
+- The disruption transformer, its torch-backed public class and the
+  checkpoint-inference path of `predict_disruption_risk_safe` were
+  excluded from coverage as needing torch. The coverage jobs install
+  torch, so these paths are now counted. New tests cover:
+  - the transformer's refusals without torch;
+  - its refusal of a sequence with two features, of rank four, or of
+    more than one sequence;
+  - checkpoint inference with a model that has no MC dropout;
+  - a failing model, which raises unless both legacy inference opt-ins
+    are set, and with them falls back to the heuristic risk and records
+    the failure.
+- The TorchScript wrappers of the traceable runtime are counted too.
+  Only the JIT-compiled kernel bodies stay excluded, because coverage
+  cannot trace compiled execution.
+- The coverage-exception ledger and its pinned count, the generated
+  capability manifest, the README tree and the pitch page record the
+  change (334 owned entries, 884 Python test files).
+
 ### Changed — 2026-12-08 — the optional torch imports are counted in coverage
 
 - The torch imports of the disruption checkpoint, the disruption
