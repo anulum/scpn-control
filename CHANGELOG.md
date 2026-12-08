@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-08 — GEQDSK training refuses inputs it cannot use
+
+- GEQDSK training with fewer than 3 samples (files × (1 + n_perturbations))
+  failed inside the test evaluation with a NumPy reduction error, after
+  epochs whose validation set was empty. It now refuses such input with a
+  `ValueError` that names the count. Every admitted split has a validation
+  and a test sample, so the branch for an empty validation set is removed.
+- An equilibrium whose boundary flux equals its axis flux was trained on
+  with an arbitrary flux scale of 1, because its normalised flux is
+  undefined. It is now refused with a `ValueError` that names the file.
+- The claim-evidence builder re-checks the reference source after the
+  reference validator passes. A new test runs that re-check with a relaxed
+  validator, and it is now counted in coverage.
+- The coverage-exception ledger and its pinned count, the generated
+  capability manifest, the README tree and the pitch page record the
+  change (356 owned entries, 882 Python test files).
+
 ### Changed — 2026-12-08 — the equilibrium solves' final-residual paths are counted in coverage
 
 - A Picard solve that diverges on its first iteration records no residual.

@@ -1,7 +1,7 @@
 {
   "counts": {
     "coverage-exclude-pattern": 11,
-    "pragma-no-cover": 139,
+    "pragma-no-cover": 136,
     "pytest-runtime-skip": 59,
     "pytest-skipif": 148,
     "pytest-xfail": 2
@@ -1504,51 +1504,6 @@
       "owner": "python/core",
       "path": "src/scpn_control/core/fusion_kernel.py",
       "reason": "numerical safety",
-      "removal_condition": "Remove when the defensive branch becomes reachable through an admitted public/runtime input or the branch is deleted.",
-      "status": "reasoned-control-flow"
-    },
-    {
-      "classification": "reference-artifact",
-      "condition": "if abs(denom) < 1e-12:",
-      "execution_lane": "none unless an admitted manifest supplies the artifact",
-      "external_dependency": "reference data or trained weight artifact",
-      "id": "covexc-c3abafca82b2a867",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 709,
-      "owner": "python/core",
-      "path": "src/scpn_control/core/neural_equilibrium.py",
-      "reason": "real GEQDSK boundary flux differs from axis flux; defensive",
-      "removal_condition": "Remove after a provenance-checked redistributable artifact is installed in a named executing lane or the test is retired.",
-      "status": "external-blocked"
-    },
-    {
-      "classification": "intrinsic-control-flow",
-      "condition": "else:",
-      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
-      "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
-      "id": "covexc-a8082b9d405d393a",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 864,
-      "owner": "python/core",
-      "path": "src/scpn_control/core/neural_equilibrium.py",
-      "reason": "the 70/15/15 split yields a non-empty val set for any trainable size (n>=3); defensive",
-      "removal_condition": "Remove when the defensive branch becomes reachable through an admitted public/runtime input or the branch is deleted.",
-      "status": "reasoned-control-flow"
-    },
-    {
-      "classification": "intrinsic-control-flow",
-      "condition": "):",
-      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
-      "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
-      "id": "covexc-aad76c8b06b258aa",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 1133,
-      "owner": "python/core",
-      "path": "src/scpn_control/core/neural_equilibrium.py",
-      "reason": "validator restricts reference source",
       "removal_condition": "Remove when the defensive branch becomes reachable through an admitted public/runtime input or the branch is deleted.",
       "status": "reasoned-control-flow"
     },
@@ -5393,8 +5348,8 @@
       "status": "variant-ci-lane"
     }
   ],
-  "entry_count": 359,
-  "entry_sha256": "47d631d018f89daf95047f11bb8c0ff6939a63b18a53357ffbfa6c4d71d1eb88",
+  "entry_count": 356,
+  "entry_sha256": "de6b6ed39dc095afb6f8160aea4ae0d2ee0b27fdbe5f437a526ed8b0d055283a",
   "generated_from": [
     "src/scpn_control/**/*.py",
     "tests/**/*.py",

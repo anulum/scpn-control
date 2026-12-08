@@ -630,6 +630,10 @@ class NeuralEquilibriumAccelerator:
         weights, clips them to [-1, 1] element-wise and then applies momentum.
         The weights of the best validation epoch are restored before the test
         evaluation, so ``val_loss`` and the returned model belong together.
+
+        Raises ``ValueError`` when an equilibrium's boundary flux equals its axis
+        flux, or when fewer than 3 samples result, since the split needs a
+        training, a validation and a test sample.
         """
         from scpn_control.core.eqdsk import read_geqdsk
 
@@ -692,6 +696,13 @@ class NeuralEquilibriumAccelerator:
             X_features.append(base_features)
             Y_psi.append(psi_interp.ravel())
 
+            # The normalised flux that the perturbations blend is undefined when the
+            # boundary flux equals the axis flux, so such an equilibrium is refused.
+            denom = eq.sibry - eq.simag
+            if abs(denom) < 1e-12:
+                raise ValueError(f"{path}: the boundary flux equals the axis flux; the normalised flux is undefined.")
+            psi_n = (psi_interp - eq.simag) / denom
+
             # Perturbed samples: scale p'/FF' and blend psi
             for _ in range(n_perturbations):
                 pp_scale = rng.uniform(0.7, 1.3)
@@ -705,11 +716,6 @@ class NeuralEquilibriumAccelerator:
 
                 # Linearly blend psi with a scale-dependent offset
                 # This simulates the effect of profile scaling on equilibrium
-                denom = eq.sibry - eq.simag
-                if abs(denom) < 1e-12:  # pragma: no cover - real GEQDSK boundary flux differs from axis flux; defensive
-                    denom = 1.0
-                psi_n = (psi_interp - eq.simag) / denom
-
                 # Profile perturbation modifies the normalised psi shape
                 mix = 0.5 * (pp_scale + ff_scale) - 1.0  # deviation from 1.0
                 # Perturb interior normalised psi
@@ -723,6 +729,11 @@ class NeuralEquilibriumAccelerator:
         X = np.array(X_features)
         Y = np.array(Y_psi)
         n_samples = len(X)
+        if n_samples < 3:
+            raise ValueError(
+                "GEQDSK training needs at least 3 samples (files × (1 + n_perturbations)) "
+                f"for its train, validation and test sets; got {n_samples}."
+            )
         logger.info("Training data: %d samples, %d features → %d outputs", n_samples, X.shape[1], Y.shape[1])
 
         # Normalise inputs
@@ -742,8 +753,8 @@ class NeuralEquilibriumAccelerator:
 
         # ── Train/val/test split (70/15/15) ────────────────────────
         indices = rng.permutation(n_samples)
-        n_val = max(1, int(0.15 * n_samples)) if n_samples >= 3 else 0
-        n_train = n_samples - n_val - (1 if n_samples >= 3 else 0)
+        n_val = max(1, int(0.15 * n_samples))
+        n_train = n_samples - n_val - 1
         train_idx = indices[:n_train]
         val_idx = indices[n_train : n_train + n_val]
         test_idx = indices[n_train + n_val :]
@@ -852,17 +863,15 @@ class NeuralEquilibriumAccelerator:
                 best_train_loss = epoch_loss
 
             # ── Validation loss (MSE + lambda_gs * GS) ────────────
-            if len(X_val) > 0:
-                val_pred = self.mlp.forward(X_val)
-                val_mse = float(np.mean((val_pred - Y_val) ** 2))
-                val_gs = 0.0
-                for row in range(len(X_val)):
-                    psi_pred_flat = self.pca.inverse_transform(val_pred[row : row + 1])[0]
-                    val_gs += self._gs_residual_loss(psi_pred_flat, self.cfg.grid_shape)
-                val_gs /= len(X_val)
-                val_loss = val_mse + self.cfg.lambda_gs * val_gs
-            else:  # pragma: no cover - the 70/15/15 split yields a non-empty val set for any trainable size (n>=3); defensive
-                val_loss = epoch_loss
+            # At least 3 samples leave a non-empty validation set.
+            val_pred = self.mlp.forward(X_val)
+            val_mse = float(np.mean((val_pred - Y_val) ** 2))
+            val_gs = 0.0
+            for row in range(len(X_val)):
+                psi_pred_flat = self.pca.inverse_transform(val_pred[row : row + 1])[0]
+                val_gs += self._gs_residual_loss(psi_pred_flat, self.cfg.grid_shape)
+            val_gs /= len(X_val)
+            val_loss = val_mse + self.cfg.lambda_gs * val_gs
 
             if val_loss < best_val_loss:
                 best_val_loss = val_loss
@@ -1127,10 +1136,9 @@ def neural_equilibrium_claim_evidence(
             raise ValueError("neural-equilibrium reference artifact failed strict validation")
         payload = json.loads(artifact_path.read_text(encoding="utf-8"))
         reference_source = _non_empty_text("source", str(payload["source"]))
-        # validate_neural_equilibrium_reference already enforces source admissibility; defensive re-check.
-        if (
-            reference_source not in _NEURAL_EQUILIBRIUM_REFERENCE_SOURCES
-        ):  # pragma: no cover - validator restricts reference source
+        # validate_neural_equilibrium_reference already enforces source admissibility; this
+        # re-check keeps the claim fail-closed if the validator is ever relaxed.
+        if reference_source not in _NEURAL_EQUILIBRIUM_REFERENCE_SOURCES:
             raise ValueError("neural-equilibrium reference source is not admissible")
         if payload["trained_weights_sha256"].lower() != weights_sha256.lower():
             raise ValueError("neural-equilibrium reference artifact does not match supplied weights")
