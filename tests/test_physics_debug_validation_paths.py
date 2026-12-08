@@ -756,6 +756,10 @@ def test_remote_endpoints_are_rejected_without_explicit_allowlist(
         ("https://api.example.com/v1/", "https://api.example.com/v2", False),
         ("http://127.0.0.1", "http://127.0.0.1:notaport/v1", False),
         ("http://127.0.0.1", "ftp://127.0.0.1/v1", False),
+        ("https://api.example.com:443", "https://api.example.com/v1", True),
+        ("https://api.example.com/v1", "https://api.example.com/v1/../admin", False),
+        ("https://api.example.com/v1", "https://api.example.com/v1/%2e%2e/admin", False),
+        ("https://api.example.com/v1", "https://api.example.com/v1/./chat", False),
     ],
     ids=[
         "host-path",
@@ -771,6 +775,10 @@ def test_remote_endpoints_are_rejected_without_explicit_allowlist(
         "path-trailing-slash",
         "bad-port",
         "non-http",
+        "default-port-named",
+        "dot-dot",
+        "encoded-dot-dot",
+        "dot",
     ],
 )
 def test_endpoint_prefixes_match_by_origin_and_path_segment(prefix: str, endpoint: str, allowed: bool) -> None:

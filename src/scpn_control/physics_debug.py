@@ -104,18 +104,24 @@ def _prefix_allows(endpoint: str, prefix: str) -> bool:
     """Return whether ``endpoint`` lies under ``prefix`` by origin and path segment.
 
     The scheme and host must be equal. A prefix that names a port admits only
-    that port, and a prefix without one admits any port of its host. The path
-    must equal the prefix path or continue it after a ``/``, so
-    ``https://api.example.com`` admits neither ``https://api.example.com.evil.invalid/``
-    nor ``https://api.example.com@evil.invalid/``.
+    that port, compared with the endpoint's effective port (so ``:443`` admits
+    an ``https`` endpoint without a port), and a prefix without one admits any
+    port of its host. The path must equal the prefix path or continue it after
+    a ``/``, so ``https://api.example.com`` admits neither
+    ``https://api.example.com.evil.invalid/`` nor ``https://api.example.com@evil.invalid/``.
+    A path with a ``.`` or ``..`` segment, also percent-encoded, never matches,
+    because a server may resolve it outside the prefix path.
     """
-    if _origin(endpoint) is None:
+    origin = _origin(endpoint)
+    if origin is None:
         return False
     target = urllib.parse.urlsplit(endpoint)
     allowed = urllib.parse.urlsplit(prefix)
     if target.scheme != allowed.scheme or target.hostname != allowed.hostname:
         return False
-    if allowed.port is not None and target.port != allowed.port:
+    if allowed.port is not None and origin[2] != allowed.port:
+        return False
+    if any(segment in {".", ".."} for segment in urllib.parse.unquote(target.path).split("/")):
         return False
     base = allowed.path.rstrip("/")
     return not base or target.path == base or target.path.startswith(base + "/")

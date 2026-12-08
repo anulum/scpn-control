@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Security — 2026-12-08 — provider endpoints with dot segments never match a prefix
+
+- A configured provider endpoint whose path holds a `.` or `..` segment,
+  also percent-encoded, no longer matches any policy prefix. A server may
+  resolve such a path outside the prefix path; redirects were already
+  normalised before the check.
+- A prefix that names the scheme's default port (for example
+  `https://api.example.com:443`) now also admits endpoints that omit it.
+
 ### Changed — 2026-12-08 — the read-only mount test reads every mount spelling
 
 - The workflow test that requires read-only workspace mounts now parses
