@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Added — 2026-12-08 — build-provenance attestations for the published artifacts
+
+- The PyPI publish workflow's build job attests the build provenance of the
+  wheel and sdist with `actions/attest-build-provenance` v4.2.2, pinned by
+  commit as in SCPN Phase Orchestrator. The release workflow attests the
+  sdist, the SBOM and `SHA256SUMS.txt` it attaches to the GitHub release.
+  Only those two jobs gain `id-token: write` and `attestations: write`.
+  Anyone can check a downloaded file with `gh attestation verify <file>
+  --repo anulum/scpn-control`.
+
 ### Changed — 2026-12-08 — no inert lint waivers in the package
 
 - Four `noqa` comments in `core/tearing_mode_coupling.py`,
