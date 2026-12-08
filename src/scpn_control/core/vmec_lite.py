@@ -418,7 +418,8 @@ class VMECLiteSolver:
             raise ValueError("R00 boundary mode must be positive before VMEC-lite solve")
         dp_ds = np.gradient(self.pressure, self.s_grid)
         q_profile = 1.0 / np.maximum(np.abs(self.iota), 0.01)
-        R_00_bound = max(abs(self.R_mn[-1, idx_00]), 1e-3) if idx_00 >= 0 else 1.0
+        # The raise above guarantees idx_00 >= 0 from here on.
+        R_00_bound = max(abs(self.R_mn[-1, idx_00]), 1e-3)
 
         for it in range(max_iter):
             F_R = np.zeros_like(self.R_mn)
@@ -430,9 +431,8 @@ class VMECLiteSolver:
 
             # Pressure-driven Shafranov shift: F ~ −q²(dp/ds)/R₀
             # Freidberg 2014, Ideal MHD, Ch. 3 — radial force balance
-            if idx_00 >= 0:  # pragma: no branch - idx_00>=0 guaranteed by the raise at line 408; see #129
-                for i in range(1, self.n_s - 1):
-                    F_R[i, idx_00] -= q_profile[i] ** 2 * dp_ds[i] / R_00_bound * 1e-6
+            for i in range(1, self.n_s - 1):
+                F_R[i, idx_00] -= q_profile[i] ** 2 * dp_ds[i] / R_00_bound * 1e-6
 
             residual = float(np.max(np.abs(F_R)) + np.max(np.abs(F_Z)))
 
@@ -447,10 +447,9 @@ class VMECLiteSolver:
         # B_φ ∝ 1/R (Wesson 2011, Ch. 3), B_θ ∝ ι
         B_mn = np.zeros_like(self.R_mn)
         for s in range(self.n_s):
-            R_00 = max(abs(self.R_mn[s, idx_00]), 1e-6) if idx_00 >= 0 else 1.0
+            R_00 = max(abs(self.R_mn[s, idx_00]), 1e-6)
             iota_s = self.iota[s]
-            if idx_00 >= 0:  # pragma: no branch - idx_00>=0 guaranteed by the raise at line 408; see #129
-                B_mn[s, idx_00] = 1.0
+            B_mn[s, idx_00] = 1.0
             for k, (m, _n) in enumerate(self.basis.mn_modes):
                 if k == idx_00:
                     continue

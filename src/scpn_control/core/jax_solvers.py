@@ -154,6 +154,7 @@ if _HAS_JAX:
 
         # Forward sweep
         def fwd_step(carry: tuple[Any, ...], i: jnp.ndarray) -> tuple[Any, ...]:
+            """Eliminate one row: return the next forward-sweep coefficients as carry and output."""
             cp_prev, dp_prev = carry
             # Use where to handle i==0 (no previous cp/dp)
             ai = jnp.where(i > 0, a[i - 1], 0.0)
@@ -170,6 +171,7 @@ if _HAS_JAX:
 
         # Back substitution
         def bwd_step(x_next: jnp.ndarray, i: jnp.ndarray) -> tuple[Any, ...]:
+            """Back-substitute one row: return its solution value as carry and output."""
             x_i = dp_all[i] - cp_all[i] * x_next
             return x_i, x_i
 
@@ -389,8 +391,7 @@ def crank_nicolson_step(
         coeff_ip = chi_ip * r_ip / (r * dr * dr)
         coeff_im = chi_im * r_im / (r * dr * dr)
         b_diag[i] = 1.0 + 0.5 * dt * (coeff_ip + coeff_im)
-        if i < n - 1:  # pragma: no branch - always True for i in range(1, n-1); see #129
-            c_sup[i] = -0.5 * dt * coeff_ip
+        c_sup[i] = -0.5 * dt * coeff_ip
         a_sub[i - 1] = -0.5 * dt * coeff_im
 
     rhs = T + 0.5 * dt * Lh + dt * source
@@ -448,6 +449,7 @@ def batched_crank_nicolson(
 
     @jax.vmap
     def step(T_single: jnp.ndarray) -> jnp.ndarray:
+        """Advance one temperature profile by one Crank-Nicolson step."""
         result: jnp.ndarray = _cn_step_jax(T_single, chi_j, source_j, rho_j, float(drho), float(dt), float(T_edge))
         return result
 

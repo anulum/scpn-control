@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — three always-true branches removed from the VMEC-lite and transport solvers
+
+- The VMEC-lite solve refuses a missing or non-positive `(0, 0)` boundary mode before it iterates. Two later
+  `idx_00 >= 0` checks and two `idx_00 >= 0` fallbacks in its conditional expressions could therefore never take
+  their other branch. They are removed, together with their two branch-coverage exclusions.
+- The Crank-Nicolson transport step checked `i < n - 1` inside `for i in range(1, n - 1)`, which is always true. The
+  check and its exclusion are removed.
+- The three nested JAX helpers of the transport solver are now documented. Results are unchanged.
+
 ### Changed — 2026-12-08 — the validate command prints its evidence sections without impossible branches
 
 - `scpn-control validate` builds six evidence sections: data manifests, JAX GK parity, physics traceability,
