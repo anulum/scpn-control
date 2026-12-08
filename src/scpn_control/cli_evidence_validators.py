@@ -20,6 +20,8 @@ from __future__ import annotations
 import importlib
 import json
 import sys
+from collections.abc import Mapping
+from typing import Any
 
 import click
 
@@ -148,69 +150,64 @@ def validate(
             result["contaminated_module"] = mod
             break
 
-    if no_data_manifests:
-        result["data_manifests"] = {"status": "skipped"}
-    else:
+    manifest_section: Mapping[str, Any] = {"status": "skipped"}
+    if not no_data_manifests:
         from validation.validate_data_manifests import ROOT, validate_manifest_directory
 
         validation_root = data_manifest_root or str(ROOT / "validation" / "reference_data")
-        manifest_report = validate_manifest_directory(validation_root, verify_artifacts=not no_verify_artifacts)
-        result["data_manifests"] = manifest_report
-        if manifest_report["status"] != "pass":
+        manifest_section = validate_manifest_directory(validation_root, verify_artifacts=not no_verify_artifacts)
+        if manifest_section["status"] != "pass":
             result["status"] = "fail"
             validation_failed = True
+    result["data_manifests"] = manifest_section
 
-    if no_jax_gk_parity:
-        result["jax_gk_parity"] = {"status": "skipped"}
-    else:
+    parity_section: Mapping[str, Any] = {"status": "skipped"}
+    if not no_jax_gk_parity:
         from validation.validate_jax_gk_parity import ROOT, validate_jax_gk_parity
 
         parity_root = jax_gk_parity_root or str(ROOT / "validation" / "reports" / "jax_gk_parity")
-        parity_report = validate_jax_gk_parity(
+        parity_section = validate_jax_gk_parity(
             parity_root,
             require_parity_artifacts=True,
             require_cases=("cyclone_base_case", "tem_kinetic_electron", "stable_mode"),
             require_backends=("cpu", "gpu"),
         )
-        result["jax_gk_parity"] = parity_report
-        if parity_report["status"] != "pass":
+        if parity_section["status"] != "pass":
             result["status"] = "fail"
             validation_failed = True
+    result["jax_gk_parity"] = parity_section
 
-    if no_physics_traceability:
-        result["physics_traceability"] = {"status": "skipped"}
-    else:
+    traceability_section: Mapping[str, Any] = {"status": "skipped"}
+    if not no_physics_traceability:
         from validation.validate_physics_traceability import ROOT, validate_physics_traceability
 
         registry_path = physics_traceability_registry or str(ROOT / "validation" / "physics_traceability.json")
-        traceability_report = validate_physics_traceability(registry_path)
-        result["physics_traceability"] = traceability_report
-        if traceability_report["status"] != "pass":
+        traceability_section = validate_physics_traceability(registry_path)
+        if traceability_section["status"] != "pass":
             result["status"] = "fail"
             validation_failed = True
+    result["physics_traceability"] = traceability_section
 
-    if no_multi_shot_campaign_evidence:
-        result["multi_shot_campaign"] = {"status": "skipped"}
-    else:
+    multi_shot_section: Mapping[str, Any] = {"status": "skipped"}
+    if not no_multi_shot_campaign_evidence:
         from validation.validate_multi_shot_campaign_evidence import (
             DEFAULT_PYTHON_REPORT,
             DEFAULT_RUST_REPORT,
             validate_multi_shot_campaign_evidence,
         )
 
-        multi_shot_report = validate_multi_shot_campaign_evidence(
+        multi_shot_section = validate_multi_shot_campaign_evidence(
             multi_shot_campaign_python_report or DEFAULT_PYTHON_REPORT,
             multi_shot_campaign_rust_report or DEFAULT_RUST_REPORT,
             minimum_digest_count=multi_shot_min_digest_count,
         ).as_dict()
-        result["multi_shot_campaign"] = multi_shot_report
-        if multi_shot_report["status"] != "pass":
+        if multi_shot_section["status"] != "pass":
             result["status"] = "fail"
             validation_failed = True
+    result["multi_shot_campaign"] = multi_shot_section
 
-    if no_runtime_admission_evidence:
-        result["runtime_admission"] = {"status": "skipped"}
-    else:
+    runtime_section: Mapping[str, Any] = {"status": "skipped"}
+    if not no_runtime_admission_evidence:
         from validation.validate_runtime_admission_evidence import (
             DEFAULT_REPORT as DEFAULT_RUNTIME_ADMISSION_REPORT,
         )
@@ -218,41 +215,40 @@ def validate(
             validate_runtime_admission_evidence,
         )
 
-        runtime_report = validate_runtime_admission_evidence(
+        runtime_section = validate_runtime_admission_evidence(
             runtime_admission_report or DEFAULT_RUNTIME_ADMISSION_REPORT
         ).as_dict()
-        result["runtime_admission"] = runtime_report
-        if runtime_report["status"] != "pass":
+        if runtime_section["status"] != "pass":
             result["status"] = "fail"
             validation_failed = True
+    result["runtime_admission"] = runtime_section
 
-    if no_native_formal_certificate:
-        result["native_formal_certificate"] = {"status": "skipped"}
-    else:
+    certificate_section: Mapping[str, Any] = {"status": "skipped"}
+    if not no_native_formal_certificate:
         from validation.validate_native_formal_certificate_evidence import (
             DEFAULT_REPORT,
             validate_native_formal_certificate_evidence,
         )
 
         certificate_report_path = native_formal_certificate_report or str(DEFAULT_REPORT)
-        certificate_report = validate_native_formal_certificate_evidence(
+        certificate_section = validate_native_formal_certificate_evidence(
             certificate_report_path,
             max_aot_p99_cycle_us=native_formal_max_aot_p99_cycle_us,
         ).as_dict()
-        result["native_formal_certificate"] = certificate_report
-        if certificate_report["status"] != "pass":
+        if certificate_section["status"] != "pass":
             result["status"] = "fail"
             validation_failed = True
+    result["native_formal_certificate"] = certificate_section
 
     if json_out:
         click.echo(json.dumps(result, indent=2))
     else:
         click.echo(f"Transport solver: {'OK' if has_transport else 'MISSING'}")
         click.echo(f"Import clean: {'OK' if result['import_clean'] else 'FAIL'}")
-        data_manifests = result["data_manifests"]
-        if isinstance(data_manifests, dict) and data_manifests.get("status") == "skipped":
+        data_manifests = manifest_section
+        if data_manifests.get("status") == "skipped":
             click.echo("Data manifests: SKIPPED")
-        elif isinstance(data_manifests, dict):  # pragma: no branch - dict (skip or validator); see #129
+        else:
             click.echo(
                 "Data manifests: "
                 f"{data_manifests['status']} "
@@ -262,17 +258,17 @@ def validate(
             )
             for error in data_manifests["errors"]:
                 click.echo(f"ERROR {error['path']}: {error['error']}", err=True)
-        jax_gk_parity = result["jax_gk_parity"]
-        if isinstance(jax_gk_parity, dict) and jax_gk_parity.get("status") == "skipped":
+        jax_gk_parity = parity_section
+        if jax_gk_parity.get("status") == "skipped":
             click.echo("JAX GK parity: SKIPPED")
-        elif isinstance(jax_gk_parity, dict):  # pragma: no branch - dict (skip or validator); see #129
+        else:
             click.echo(f"JAX GK parity: {jax_gk_parity['status']} parity_artifacts={jax_gk_parity['parity_artifacts']}")
             for error in jax_gk_parity["errors"]:
                 click.echo(f"ERROR {error['path']}: {error['error']}", err=True)
-        physics_traceability = result["physics_traceability"]
-        if isinstance(physics_traceability, dict) and physics_traceability.get("status") == "skipped":
+        physics_traceability = traceability_section
+        if physics_traceability.get("status") == "skipped":
             click.echo("Physics traceability: SKIPPED")
-        elif isinstance(physics_traceability, dict):  # pragma: no branch - dict (skip or validator); see #129
+        else:
             click.echo(
                 "Physics traceability: "
                 f"{physics_traceability['status']} "
@@ -283,10 +279,10 @@ def validate(
             for error in physics_traceability["errors"]:
                 index = error.get("index", "-")
                 click.echo(f"ERROR {error['path']}[{index}].{error['field']}: {error['error']}", err=True)
-        multi_shot_campaign = result["multi_shot_campaign"]
-        if isinstance(multi_shot_campaign, dict) and multi_shot_campaign.get("status") == "skipped":
+        multi_shot_campaign = multi_shot_section
+        if multi_shot_campaign.get("status") == "skipped":
             click.echo("Multi-shot campaign evidence: SKIPPED")
-        elif isinstance(multi_shot_campaign, dict):  # pragma: no branch - dict (skip or validator); see #129
+        else:
             surfaces = multi_shot_campaign.get("admitted_surfaces", ())
             surface_count = len(surfaces) if isinstance(surfaces, list) else 0
             click.echo(
@@ -297,10 +293,10 @@ def validate(
             )
             for error in multi_shot_campaign["errors"]:
                 click.echo(f"ERROR multi_shot_campaign: {error}", err=True)
-        runtime_admission = result["runtime_admission"]
-        if isinstance(runtime_admission, dict) and runtime_admission.get("status") == "skipped":
+        runtime_admission = runtime_section
+        if runtime_admission.get("status") == "skipped":
             click.echo("Runtime admission evidence: SKIPPED")
-        elif isinstance(runtime_admission, dict):  # pragma: no branch - dict (skip or validator); see #129
+        else:
             click.echo(
                 "Runtime admission evidence: "
                 f"{runtime_admission['status']} "
@@ -309,10 +305,10 @@ def validate(
             )
             for error in runtime_admission["errors"]:
                 click.echo(f"ERROR runtime_admission: {error}", err=True)
-        native_formal_certificate = result["native_formal_certificate"]
-        if isinstance(native_formal_certificate, dict) and native_formal_certificate.get("status") == "skipped":
+        native_formal_certificate = certificate_section
+        if native_formal_certificate.get("status") == "skipped":
             click.echo("Native formal certificate: SKIPPED")
-        elif isinstance(native_formal_certificate, dict):  # pragma: no branch - dict (skip or validator); see #129
+        else:
             digest = native_formal_certificate.get("certificate_assumption_sha256") or "-"
             admitted_cases = native_formal_certificate.get("admitted_cases", ())
             admitted_count = len(admitted_cases) if isinstance(admitted_cases, list) else 0

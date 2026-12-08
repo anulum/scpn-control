@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — the validate command prints its evidence sections without impossible branches
+
+- `scpn-control validate` builds six evidence sections: data manifests, JAX GK parity, physics traceability,
+  multi-shot campaign, runtime admission and native formal certificate. Each is either `{"status": "skipped"}` or the
+  validator's report. The text output read each section back from the untyped result dictionary and checked
+  `isinstance(..., dict)` twice. The second check could never be false, so it was excluded from branch coverage six
+  times.
+- Each section is now held in a typed local (`Mapping[str, Any]`) and stored in the result once. The text output
+  reads the typed local, and a section is either skipped or printed. The six exclusions are gone. The JSON and text
+  output, including the key order, are unchanged.
+
 ### Changed — 2026-12-08 — typing protocols and optional native calls are counted in coverage
 
 - The four typing protocols of the exact-current LIF runtime were excluded
