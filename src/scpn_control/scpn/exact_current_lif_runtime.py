@@ -80,38 +80,56 @@ class ExactCurrentLIFExecutionError(ExactCurrentLIFError):
     code = "exact_current_lif_execution_failed"
 
 
-class _Profile(Protocol):  # pragma: no cover - static typing contract
+class _Profile(Protocol):
+    """Static view of the SC-NeuroCore exact-current LIF profile."""
+
     digest: str
     v_rest: float
 
-    def to_payload(self) -> dict[str, object]: ...
+    def to_payload(self) -> dict[str, object]:
+        """Return the profile as a JSON-ready payload."""
 
-    def verify_source_binding(self) -> None: ...
+    def verify_source_binding(self) -> None:
+        """Raise unless the profile is bound to its pinned source."""
 
 
-class _State(Protocol):  # pragma: no cover - static typing contract
+class _State(Protocol):
+    """Static view of a session state."""
+
     shot_id: str
 
 
-class _Packet(Protocol):  # pragma: no cover - static typing contract
-    def to_json(self) -> str: ...
+class _Packet(Protocol):
+    """Static view of one executed tick packet."""
+
+    def to_json(self) -> str:
+        """Return the packet as canonical JSON."""
 
 
-class _Session(Protocol):  # pragma: no cover - static typing contract
+class _Session(Protocol):
+    """Static view of an exact-current LIF session."""
+
     @property
-    def state(self) -> _State: ...
+    def state(self) -> _State:
+        """Return the current session state."""
 
-    def execute(self, ticks: Sequence[object]) -> _Packet: ...
+    def execute(self, ticks: Sequence[object]) -> _Packet:
+        """Execute the given ticks and return their packet."""
 
-    def serialize_state(self) -> str: ...
+    def serialize_state(self) -> str:
+        """Return the session state as serialised text."""
 
-    def restore_state(self, serialized: str | bytes) -> _State: ...
+    def restore_state(self, serialized: str | bytes) -> _State:
+        """Restore the session from serialised state and return it."""
 
-    def reset_shot(self, shot_id: str) -> _State: ...
+    def reset_shot(self, shot_id: str) -> _State:
+        """Start a new shot and return its state."""
 
 
 @dataclass(frozen=True)
 class _SCContract:
+    """The SC-NeuroCore entry points bound after the contract checks."""
+
     profile_from_json: Callable[[str | bytes], _Profile]
     tick_factory: Callable[[float, tuple[float, ...]], object]
     session_factory: Callable[..., _Session]
@@ -119,14 +137,17 @@ class _SCContract:
 
 
 def _sha256(data: bytes) -> str:
+    """Return the SHA-256 hex digest of data."""
     return hashlib.sha256(data).hexdigest()
 
 
 def _canonical_json(payload: Mapping[str, object]) -> str:
+    """Return payload as sorted, compact JSON that refuses non-finite numbers."""
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
 def _object_without_duplicates(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Build a JSON object, refusing duplicate fields."""
     result: dict[str, object] = {}
     for key, value in pairs:
         if key in result:
@@ -136,6 +157,7 @@ def _object_without_duplicates(pairs: list[tuple[str, object]]) -> dict[str, obj
 
 
 def _load_json(name: str, serialized: str | bytes, *, maximum_bytes: int) -> object:
+    """Parse bounded JSON text, refusing oversized input and duplicate fields."""
     size = len(serialized.encode("utf-8")) if isinstance(serialized, str) else len(serialized)
     if size > maximum_bytes:
         raise ValueError(f"{name} exceeds the {maximum_bytes}-byte limit")
@@ -146,12 +168,14 @@ def _load_json(name: str, serialized: str | bytes, *, maximum_bytes: int) -> obj
 
 
 def _mapping(name: str, value: object) -> Mapping[str, object]:
+    """Return value as a mapping, refusing anything else."""
     if not isinstance(value, Mapping):
         raise ValueError(f"{name} must be an object")
     return cast(Mapping[str, object], value)
 
 
 def _exact_keys(name: str, payload: Mapping[str, object], expected: set[str]) -> None:
+    """Refuse a payload whose fields differ from the expected set."""
     observed = set(payload)
     if observed != expected:
         raise ValueError(
@@ -160,6 +184,7 @@ def _exact_keys(name: str, payload: Mapping[str, object], expected: set[str]) ->
 
 
 def _load_sc_contract() -> _SCContract:
+    """Bind the pinned SC-NeuroCore exact-current LIF contract after checking version and source digest."""
     try:
         solvers = import_module("sc_neurocore.solvers")
         contract_module = import_module("sc_neurocore.solvers.exact_lif_profile")
@@ -311,6 +336,7 @@ class ExactCurrentLIFTransitionTick:
     transition_currents: tuple[tuple[float, ...], ...]
 
     def __post_init__(self) -> None:
+        """Refuse a non-positive or non-finite duration and malformed transition currents."""
         if isinstance(self.duration_ms, bool) or not isinstance(self.duration_ms, (int, float)):
             raise ExactCurrentLIFInputError("duration_ms must be a finite positive real value")
         duration_ms = float(self.duration_ms)
@@ -347,6 +373,7 @@ class ExactCurrentLIFTransitionPacket:
     packet_json: str
 
     def __post_init__(self) -> None:
+        """Refuse an unnamed transition or a packet that is not a valid execution packet."""
         if not isinstance(self.transition_name, str) or not self.transition_name:
             raise ExactCurrentLIFExecutionError("transition_name must be a non-empty string")
         try:
@@ -390,6 +417,7 @@ class ExactCurrentLIFExecution:
     packets: tuple[ExactCurrentLIFTransitionPacket, ...]
 
     def __post_init__(self) -> None:
+        """Refuse an empty packet list and duplicate transition names."""
         if not self.packets or any(not isinstance(packet, ExactCurrentLIFTransitionPacket) for packet in self.packets):
             raise ExactCurrentLIFExecutionError("packets must contain complete transition packets")
         names = [packet.transition_name for packet in self.packets]
@@ -423,6 +451,7 @@ class ExactCurrentLIFRuntime:
         *,
         shot_id: str = "shot-0",
     ) -> None:
+        """Validate the unique transition names and the profile binding, then open one session per transition."""
         names = tuple(transition_names)
         if not names or any(not isinstance(name, str) or not name for name in names):
             raise ExactCurrentLIFBindingError("transition_names must contain non-empty strings")
@@ -452,6 +481,7 @@ class ExactCurrentLIFRuntime:
         shot_id: str,
         serialized_state: str | None = None,
     ) -> _Session:
+        """Return a new SC-NeuroCore session, restored from serialised state when given."""
         session = self._contract.session_factory(
             self._profile,
             producer_commit=self.binding.implementation_commit,

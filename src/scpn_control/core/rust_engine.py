@@ -72,6 +72,7 @@ _ITPA_DEFAULT_PATH = (
 
 
 def _validate_transport_heartbeat_key(key: object) -> bytes:
+    """Return the heartbeat HMAC key as bytes, refusing other types and out-of-range lengths."""
     if not isinstance(key, (bytes, bytearray, memoryview)):
         raise TypeError("transport heartbeat HMAC key must be bytes-like")
     key_bytes = bytes(key)
@@ -211,6 +212,8 @@ def _coerce_telemetry_int(value: object, default: int = 0) -> int:
 
 @dataclass(slots=True)
 class _TransportSettings:
+    """UDP transport and heartbeat settings for the native bridge."""
+
     endpoint: str = "239.0.0.1"
     port: int = 5555
     ttl: int = 1
@@ -222,6 +225,8 @@ class _TransportSettings:
 
 @dataclass(slots=True)
 class _ExecutionSettings:
+    """CPU cores pinned to the SNN, Z3, network and heartbeat workers."""
+
     core_snn: int = 1
     core_z3: int = 2
     core_net: int = 3
@@ -230,6 +235,8 @@ class _ExecutionSettings:
 
 @dataclass(slots=True)
 class _FormalVerificationSettings:
+    """Bounded formal-verification dispatch settings for the native runtime."""
+
     enabled: bool = True
     mode: str = "async_drop"
     max_marking: int = 100
@@ -240,6 +247,8 @@ class _FormalVerificationSettings:
 
 @dataclass(slots=True)
 class _CampaignSnapshot:
+    """The last control step of a campaign, kept for its summary."""
+
     step: int
     measured_r: float
     measured_z: float
@@ -270,6 +279,7 @@ class NeuroCyberneticEngine:
         state_init_z: float = 0.0,
         plant_gain: float = 0.0,
     ) -> None:
+        """Store the controller settings, the default targets and the transport and verification settings."""
         self._n_neurons = int(n_neurons)
         self._seed = int(seed)
         self._plant_gain = float(plant_gain)
@@ -671,8 +681,7 @@ class NeuroCyberneticEngine:
         else:
             if steps is not None and steps < 0:
                 raise ValueError("steps must be non-negative")
-            if runtime_steps is not None and runtime_steps < 0:  # pragma: no cover - non-negative by construction
-                runtime_steps = 0
+            # runtime_steps is already >= 0: runtime_s >= 0 and tick_interval > 0 are validated above.
             if steps is None:
                 max_iterations = runtime_steps
             elif runtime_steps is None:
@@ -992,6 +1001,7 @@ class NeuroCyberneticEngine:
         tick_interval: float,
         max_iterations: int | None,
     ) -> dict[str, Any]:
+        """Run the Python-coordinated loop over the Rust SNN, PID and UDP primitives."""
         measured_r, measured_z = initial_state
         self._snn = RustSnnController(target_r, target_z)
         self._pid_r = RustPIDController.radial()
@@ -1207,6 +1217,7 @@ class NeuroCyberneticEngine:
         execution_mode: str = "python",
         native_summary: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
+        """Return the campaign summary from its counters and last snapshot."""
         avg_cycle_us = 0.0 if steps == 0 else total_cycle_ns / max(1, steps) / 1000.0
         result: dict[str, Any] = {
             "status": status,
@@ -1265,6 +1276,7 @@ class NeuroCyberneticEngine:
         *args: Any,
         **kwargs: Any,
     ) -> Any:
+        """Call an optional native method, retrying keyword arguments positionally; return None when it is absent or fails."""
         if target is None or not hasattr(target, method_name):
             return None
         method = getattr(target, method_name)
@@ -1281,7 +1293,7 @@ class NeuroCyberneticEngine:
                     if len(payload) == len(kwargs):
                         try:
                             return method(*args, *payload)
-                        except Exception as fallback_exc:  # pragma: no cover - backend-specific
+                        except Exception as fallback_exc:
                             _LOGGER.debug(
                                 "native optional method fallback for %s failed: %s",
                                 method_name,
@@ -1294,7 +1306,7 @@ class NeuroCyberneticEngine:
                 exc,
             )
             return None
-        except Exception as exc:  # pragma: no cover - optional path
+        except Exception as exc:
             _LOGGER.debug(
                 "native optional method %s() failed without hard-fail: %s",
                 method_name,
@@ -1310,6 +1322,7 @@ def _finite_float(
     min_value: float | None = None,
     max_value: float | None = None,
 ) -> float:
+    """Return value as a finite float within the optional bounds."""
     try:
         parsed = float(value)
     except (TypeError, ValueError) as exc:
@@ -1326,10 +1339,12 @@ def _finite_float(
 
 
 def _finite_scalar(name: str, value: Any) -> float:
+    """Return value as a finite float."""
     return _finite_float(name, value)
 
 
 def _coerce_int(name: str, value: Any, *, minimum: int | None = None, maximum: int | None = None) -> int:
+    """Return value as an integer within the optional bounds."""
     parsed = int(_finite_float(name, value))
     if minimum is not None and parsed < minimum:
         raise ValueError(f"{name} must be >= {minimum}")
@@ -1339,6 +1354,7 @@ def _coerce_int(name: str, value: Any, *, minimum: int | None = None, maximum: i
 
 
 def _coalesce_key(data: Mapping[str, Any], keys: Sequence[str], *, default: Any) -> Any:
+    """Return the value of the first key present in data, else the default."""
     for key in keys:
         if key in data:
             return data[key]
@@ -1346,6 +1362,7 @@ def _coalesce_key(data: Mapping[str, Any], keys: Sequence[str], *, default: Any)
 
 
 def _read_json_dict(path: str | Path) -> dict[str, Any]:
+    """Return the JSON object stored at path."""
     file_path = Path(path)
     if not file_path.exists():
         raise FileNotFoundError(f"file does not exist: {file_path}")

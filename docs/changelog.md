@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — typing protocols and optional native calls are counted in coverage
+
+- The four typing protocols of the exact-current LIF runtime were excluded
+  from coverage as whole classes. Their method stubs now have docstring
+  bodies instead of `...`, so the classes run in full at import and are
+  counted.
+- The engine's optional native calls return `None` when a positional retry
+  fails, or when the call fails for a reason other than its signature.
+  Both paths were excluded from coverage; new tests cover them and their
+  debug records.
+- A clamp of the runtime-derived step count to zero is removed. The count
+  is never negative, because the runtime and the tick interval are
+  validated before it is computed.
+- Both modules now document every function and settings class.
+- The coverage-exception ledger and its pinned count, the generated
+  capability manifest, the README tree and the pitch page record the
+  change (327 owned entries, 885 Python test files).
+
 ### Changed — 2026-12-08 — the torch inference paths are counted in coverage
 
 - The disruption transformer, its torch-backed public class and the
