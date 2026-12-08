@@ -195,3 +195,22 @@ def test_release_attestation_is_pinned_and_job_scoped(name: str, attesting_job: 
     ]
     assert len(attest) == 1
     assert str(attest[0]["with"]["subject-path"]).strip()
+
+
+def test_workflow_containers_mount_the_workspace_read_only() -> None:
+    """A ``docker run`` that mounts the checked-out workspace mounts it read-only."""
+    mounts: list[tuple[str, str]] = []
+    for name, workflow in _all_workflows():
+        for job in _jobs(workflow).values():
+            for step in job.get("steps", []):
+                script = step.get("run") if isinstance(step, dict) else None
+                if not isinstance(script, str):
+                    continue
+                for command in script.replace("\\\n", " ").splitlines():
+                    if "docker run" in command:
+                        mounts.extend(
+                            (name, mount) for mount in re.findall(r'-v\s+"?(\$GITHUB_WORKSPACE[^"\s]*)', command)
+                        )
+    assert mounts
+    for name, mount in mounts:
+        assert mount.endswith(":ro"), f"{name}: {mount}"

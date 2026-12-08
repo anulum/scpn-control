@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Security — 2026-12-08 — semgrep reads the checkout through a read-only mount
+
+- The semgrep step mounts the workspace into its container read-only
+  (`:ro`). The scan only reads the sources, and a local run of the pinned
+  image over `src/scpn_control/` with the read-only mount exits 0. A
+  workflow test requires every `docker run` that mounts
+  `$GITHUB_WORKSPACE` to mount it read-only.
+
 ### Security — 2026-12-08 — physics-debug providers follow only allowed redirects
 
 - The HTTP chat and guardrail providers used a standard redirect handler.

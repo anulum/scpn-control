@@ -79,7 +79,7 @@ jobs:
         run: |
           docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
             -e SEMGREP_SEND_METRICS=off \
-            -v "$GITHUB_WORKSPACE:/src" -w /src \
+            -v "$GITHUB_WORKSPACE:/src:ro" -w /src \
             semgrep/semgrep@sha256:93963d9295a366f59e4850127b1550400ee7b388f04fe144e4a1f6325d96e01b \
             semgrep scan --config p/python --config p/security-audit \
             --error --metrics off --timeout 30 src/scpn_control/
