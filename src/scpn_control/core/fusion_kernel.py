@@ -924,7 +924,6 @@ class FusionKernel:
         converged = False
         final_iter = 0
         gs_best: float = float("inf")
-        final_source: FloatArray | None = None
 
         self._seed_plasma(mu0)
 
@@ -940,7 +939,6 @@ class FusionKernel:
                 self.J_phi = self.update_plasma_source_nonlinear(Psi_axis, Psi_boundary)
 
             Source = -mu0 * self.RR * self.J_phi
-            final_source = Source
             Psi_new = self._elliptic_solve(Source, Psi_vac_boundary)
 
             if np.isnan(Psi_new).any() or np.isinf(Psi_new).any():  # pragma: no cover - bounded solve does not diverge
@@ -981,7 +979,6 @@ class FusionKernel:
 
                 # Residual: r_k = L[psi] + mu0*R*J_phi  (Source = -mu0*R*J)
                 Source = -mu0 * self.RR * self.J_phi
-                final_source = Source
                 r_k = self._compute_gs_residual(Source)
                 res_norm = float(np.sqrt(np.sum(r_k[1:-1, 1:-1] ** 2)))
                 gs_residual = float(np.sqrt(np.mean(r_k[1:-1, 1:-1] ** 2)))
@@ -1029,15 +1026,10 @@ class FusionKernel:
                         raise RuntimeError(f"Newton solver diverged at iter={k}")
                     break
 
-        if final_source is None:  # pragma: no cover - defensive free-boundary fallback path
-            gs_final = float("inf")
-            gs_best_out = float("inf")
-        elif gs_residual_history:
-            gs_final = gs_residual_history[-1]
-            gs_best_out = gs_best
-        else:  # pragma: no cover — warmup always populates gs_residual_history
-            gs_final = self._compute_gs_residual_rms(final_source)
-            gs_best_out = gs_final
+        # The history is never empty: a converged warm-up step records its residual, and
+        # otherwise phase B runs at least once (warmup_steps < max_iter) and records one first.
+        gs_final = gs_residual_history[-1]
+        gs_best_out = gs_best
 
         self.compute_b_field()
         elapsed = time.time() - t0
@@ -1169,13 +1161,14 @@ class FusionKernel:
         gs_residual_history: list[float] = []
         converged = False
         gs_best: float = float("inf")
-        final_source: FloatArray | None = None
 
         # Anderson acceleration history buffers
         psi_history: list[FloatArray] = []
         res_history: list[FloatArray] = []
 
         self._seed_plasma(mu0)
+        # The seeded current's source; every iteration replaces it before it can stop.
+        final_source: FloatArray = -mu0 * self.RR * self.J_phi
 
         final_iter = 0
         for k in range(max_iter):
@@ -1257,13 +1250,11 @@ class FusionKernel:
                     x_point_pos[1],
                 )
 
-        if final_source is None:  # pragma: no cover - defensive free-boundary fallback path
-            gs_final = float("inf")
-            gs_best_out = float("inf")
-        elif gs_residual_history:
+        if gs_residual_history:
             gs_final = gs_residual_history[-1]
             gs_best_out = gs_best
-        else:  # pragma: no cover - defensive free-boundary fallback path
+        else:
+            # Only a divergence on the first iteration leaves no residual: report its source's.
             gs_final = self._compute_gs_residual_rms(final_source)
             gs_best_out = gs_final
 

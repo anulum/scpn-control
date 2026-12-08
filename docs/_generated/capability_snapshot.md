@@ -12,7 +12,7 @@
 | Rust PyO3 exports | 39 |
 | Validation scripts | 275 |
 | Optional extras | 25 |
-| Python test files | 880 |
+| Python test files | 881 |
 | Public documentation pages | 80 |
 | GitHub Actions workflows | 22 |
 

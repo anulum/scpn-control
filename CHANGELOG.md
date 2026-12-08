@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — the equilibrium solves' final-residual paths are counted in coverage
+
+- A Picard solve that diverges on its first iteration records no residual.
+  It reports the residual of that iteration's source, and this path ran in
+  an existing test while it was excluded from coverage. It is now counted.
+  A new test checks the reported value against the source's own residual.
+- The Picard solve no longer keeps an optional source with a branch for
+  "none". It starts from the seeded current's source, which every iteration
+  replaces before it can stop.
+- The Newton solve always records at least one residual. A converged
+  warm-up step records its own, and otherwise the Newton phase runs at
+  least once. It now reports the last recorded residual directly; the two
+  excluded branches for "no source" and "no residual" are removed. New
+  tests cover one, two and five iterations.
+- The coverage-exception ledger and its pinned count, the generated
+  capability manifest, the README tree and the pitch page record the
+  change (359 owned entries, 881 Python test files).
+
 ### Changed — 2026-12-08 — two more coverage exclusions paid in the NMPC and JAX gyrokinetic paths
 
 - The acados backend sends the nonlinear-constraint bounds `lh` and `uh`
