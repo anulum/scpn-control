@@ -99,7 +99,11 @@ class Z3BoundedModelChecker:
         max_depth: int,
         weight_bounds: dict[str, tuple[float, float]] | None = None,
     ) -> Z3ModelCheckingReport:
-        """Prove marking bounds by asking Z3 for a reachable counterexample."""
+        """Prove marking bounds by asking Z3 for a reachable counterexample.
+
+        Raises ``RuntimeError`` when z3 is not installed, or when its ``sat`` model
+        shows no step outside the bounds.
+        """
         self._validate_max_depth(max_depth)
         self._validate_bounds(bounds)
         z3, solver, markings, firings, _idle = self._transition_system(max_depth, weight_bounds=weight_bounds or {})
@@ -146,9 +150,7 @@ class Z3BoundedModelChecker:
         # Unreachable by SMT soundness: a `sat` result on the disjunction of
         # out-of-bounds terms guarantees at least one (step, place) violates, so
         # the loop above always returns. The raise is a fail-closed guard.
-        raise RuntimeError(  # pragma: no cover - optional Z3 solver state invariant
-            "Z3 returned a model without an identifiable marking-bound violation."
-        )
+        raise RuntimeError("Z3 returned a model without an identifiable marking-bound violation.")
 
     def verify_temporal_specs(
         self,
@@ -466,7 +468,7 @@ class Z3BoundedModelChecker:
         ValueError
             A place is unknown or the threshold is not finite.
         RuntimeError
-            z3 is not installed.
+            z3 is not installed, or its ``sat`` model shows no co-marked step.
         """
         self._require_place(spec.place_a)
         self._require_place(spec.place_b)
@@ -504,9 +506,7 @@ class Z3BoundedModelChecker:
                 return Z3ModelCheckingReport(False, "z3", max_depth, "sat", [violation], [spec.name])
         # Unreachable by SMT soundness: a `sat` co-marking disjunction guarantees
         # some step has both places above threshold, so the loop returns first.
-        raise RuntimeError(  # pragma: no cover - optional Z3 solver state invariant
-            "Z3 returned a model without an identifiable co-marking violation."
-        )
+        raise RuntimeError("Z3 returned a model without an identifiable co-marking violation.")
 
     def _prove_fire_leads_to_marking(
         self,
@@ -875,10 +875,14 @@ class Z3BoundedModelChecker:
         marking: dict[str, Fraction] = {}
         for place, variable in zip(self.place_names, marking_vars, strict=True):
             value = model.evaluate(variable, model_completion=True)
-            if z3.is_rational_value(value):
-                marking[place] = Fraction(value.numerator_as_long(), value.denominator_as_long())
-            else:  # pragma: no cover - the transition relation is linear in rationals, so Z3 models are always rational
-                marking[place] = Fraction(str(value))
+            # The transition relation is linear over the rationals, so a sound model is rational;
+            # anything else fails closed instead of being parsed as an approximation.
+            if not z3.is_rational_value(value):
+                raise RuntimeError(
+                    f"Z3 returned a non-rational value {value} for place {place!r}; "
+                    "markings are linear over the rationals."
+                )
+            marking[place] = Fraction(value.numerator_as_long(), value.denominator_as_long())
         return marking
 
     def _extract_transition_relation(

@@ -1,7 +1,7 @@
 {
   "counts": {
     "coverage-exclude-pattern": 11,
-    "pragma-no-cover": 136,
+    "pragma-no-cover": 133,
     "pytest-runtime-skip": 59,
     "pytest-skipif": 148,
     "pytest-xfail": 2
@@ -2166,51 +2166,6 @@
       "reason": "environment guard",
       "removal_condition": "Remove when installed-wheel refusal tests collect and merge subprocess branch coverage; existing package-layout probes are not wheel-installation or in-process coverage evidence.",
       "status": "separate-process-evidence"
-    },
-    {
-      "classification": "optional-package",
-      "condition": "raise RuntimeError(",
-      "execution_lane": "baseline or named optional-owner lane",
-      "external_dependency": "optional Python package not admitted to every CI context",
-      "id": "covexc-74424e0e5a84348d",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 149,
-      "owner": "python/scpn",
-      "path": "src/scpn_control/scpn/z3_model_checking.py",
-      "reason": "optional Z3 solver state invariant",
-      "removal_condition": "Remove when the package is installed in a named executing lane or the optional feature is retired.",
-      "status": "explicit-environment-blocker"
-    },
-    {
-      "classification": "optional-package",
-      "condition": "raise RuntimeError(",
-      "execution_lane": "baseline or named optional-owner lane",
-      "external_dependency": "optional Python package not admitted to every CI context",
-      "id": "covexc-9eb24d7e1812e980",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 507,
-      "owner": "python/scpn",
-      "path": "src/scpn_control/scpn/z3_model_checking.py",
-      "reason": "optional Z3 solver state invariant",
-      "removal_condition": "Remove when the package is installed in a named executing lane or the optional feature is retired.",
-      "status": "explicit-environment-blocker"
-    },
-    {
-      "classification": "intrinsic-control-flow",
-      "condition": "else:",
-      "execution_lane": "python-coverage-shard: Ubuntu 3.12 coverage",
-      "external_dependency": "none; defensive, protocol, or interpreter-only control flow",
-      "id": "covexc-a41beeac4520afc0",
-      "kind": "pragma-no-cover",
-      "last_review": "2026-11-18",
-      "line": 880,
-      "owner": "python/scpn",
-      "path": "src/scpn_control/scpn/z3_model_checking.py",
-      "reason": "the transition relation is linear in rationals, so Z3 models are always rational",
-      "removal_condition": "Remove when the defensive branch becomes reachable through an admitted public/runtime input or the branch is deleted.",
-      "status": "reasoned-control-flow"
     },
     {
       "classification": "filesystem-capability",
@@ -5348,8 +5303,8 @@
       "status": "variant-ci-lane"
     }
   ],
-  "entry_count": 356,
-  "entry_sha256": "de6b6ed39dc095afb6f8160aea4ae0d2ee0b27fdbe5f437a526ed8b0d055283a",
+  "entry_count": 353,
+  "entry_sha256": "9f0fde53ff366faf2188bc3bfa92848a6bf3f3b8e0f3a4961c84db73c2947ec8",
   "generated_from": [
     "src/scpn_control/**/*.py",
     "tests/**/*.py",

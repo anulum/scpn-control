@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-08 — the Z3 model checker fails closed on a model it cannot explain
+
+- A Z3 marking whose value was not rational was parsed from its printed
+  form. For an algebraic number such as `1.4142135623?` that failed with a
+  `ValueError` from `Fraction`. The checker now raises a `RuntimeError`
+  that names the place and the value. Its transition relation is linear
+  over the rationals, so a sound model never gives such a value.
+- The two guards that raise when a `sat` model shows no marking-bound
+  violation or no co-marked step were excluded from coverage. New tests
+  give the checker a model that shows no violation and expect the raise,
+  so an unsound answer is never reported as a proof. Both are now counted.
+- The coverage-exception ledger and its pinned count, the generated
+  capability manifest, the README tree and the pitch page record the
+  change (353 owned entries, 883 Python test files).
+
 ### Fixed — 2026-12-08 — GEQDSK training refuses inputs it cannot use
 
 - GEQDSK training with fewer than 3 samples (files × (1 + n_perturbations))
