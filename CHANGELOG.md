@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — two more coverage exclusions paid in the NMPC and JAX gyrokinetic paths
+
+- The acados backend sends the nonlinear-constraint bounds `lh` and `uh`
+  through `constraints_set` when the solver has one, as real acados
+  requires. That dispatch was excluded from coverage. New tests cover the
+  dispatch, the fall-back to `set` for solvers without `constraints_set`,
+  every other stage field, and a failing constraint setter.
+- The JAX gyrokinetic RK4 step chose between a checkpointed and a plain
+  right-hand side by JAX availability. The step only runs once JAX is
+  present, so the excluded plain branch is removed and the step always
+  checkpoints.
+- Both modules now document every function. The coverage-exception ledger
+  and its pinned count, the generated capability manifest, the README tree
+  and the pitch page record the change (363 owned entries, 880 Python test
+  files).
+
 ### Fixed — 2026-12-08 — the free-boundary outer solve refuses an iteration limit below one
 
 - `solve_free_boundary` with `max_outer_iter` of 0 or less ran no outer

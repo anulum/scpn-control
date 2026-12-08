@@ -114,6 +114,7 @@ class NMPCAcados(NMPCQPSolver):
         return ocp
 
     def _make_acados_solver(self, ocp: object) -> object:
+        """Create the acados OCP solver through the factory or acados_template."""
         kwargs = {
             "json_file": self.config.acados_json_file,
             "build": self.config.acados_build,
@@ -174,6 +175,7 @@ class NMPCAcados(NMPCQPSolver):
 
     @staticmethod
     def _acados_set(solver: object, stage: int, field: str, value: AnyFloatArray) -> None:
+        """Set one stage field; constraint bounds go through constraints_set when the solver has it."""
         solver_api: Any = solver
         array = np.asarray(value, dtype=np.float64)
         try:
@@ -182,7 +184,7 @@ class NMPCAcados(NMPCQPSolver):
             # constraints_set when the solver exposes it, falling back to set()
             # for solvers/test doubles that accept bounds through set().
             if field in ("lh", "uh") and hasattr(solver_api, "constraints_set"):
-                solver_api.constraints_set(stage, field, array)  # pragma: no cover - real acados only
+                solver_api.constraints_set(stage, field, array)
             else:
                 solver_api.set(stage, field, array)
         except Exception as exc:
@@ -190,6 +192,7 @@ class NMPCAcados(NMPCQPSolver):
 
     @staticmethod
     def _acados_get(solver: object, stage: int, field: str) -> FloatArray:
+        """Read one stage field as a float64 array."""
         solver_api: Any = solver
         try:
             return np.asarray(solver_api.get(stage, field), dtype=np.float64)
@@ -198,6 +201,7 @@ class NMPCAcados(NMPCQPSolver):
 
     @staticmethod
     def _acados_iterations(solver: object) -> int:
+        """Return the SQP iteration count the solver reports, or 0 when unavailable."""
         get_stats = getattr(solver, "get_stats", None)
         if get_stats is None:
             return 0

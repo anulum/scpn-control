@@ -59,6 +59,7 @@ class JaxNonlinearGKSolver:
         allow_numpy_fallback: bool = False,
         allow_legacy_numpy_fallback: bool = False,
     ):
+        """Configure the solver and compile the JAX kernels when JAX is present."""
         if allow_numpy_fallback and not allow_legacy_numpy_fallback:
             raise ValueError(
                 "allow_numpy_fallback=True requires allow_legacy_numpy_fallback=True; "
@@ -78,6 +79,7 @@ class JaxNonlinearGKSolver:
             )
 
     def _compile_kernels(self) -> None:
+        """Copy the NumPy solver's grids and operators into JAX arrays."""
         self._kx_j = jnp.array(self._np_solver.kx)
         self._ky_j = jnp.array(self._np_solver.ky)
         self._kperp2_j = jnp.array(self._np_solver.kperp2)
@@ -122,6 +124,7 @@ class JaxNonlinearGKSolver:
     # ------------------------------------------------------------------
 
     def _jax_field_solve(self, f: jnp.ndarray) -> jnp.ndarray:
+        """Solve gyrokinetic quasineutrality for the electrostatic potential."""
         c = self.cfg
         f_ion = f[0]
         n_ion = jnp.sum(f_ion * self._dv_weights_j, axis=(-2, -1))
@@ -156,6 +159,7 @@ class JaxNonlinearGKSolver:
     # ------------------------------------------------------------------
 
     def _jax_exb_bracket(self, phi: jnp.ndarray, f_s: jnp.ndarray) -> jnp.ndarray:
+        """Return the dealiased E×B nonlinearity of one species in Fourier space."""
         shape5 = f_s.shape
         n_batch = shape5[2] * shape5[3] * shape5[4]
 
@@ -187,6 +191,7 @@ class JaxNonlinearGKSolver:
     # ------------------------------------------------------------------
 
     def _jax_ampere_solve(self, f: jnp.ndarray) -> jnp.ndarray:
+        """Solve parallel Ampère's law for A_parallel; zero when electrostatic."""
         c = self.cfg
         if not c.electromagnetic:
             return jnp.zeros((c.n_kx, c.n_ky, c.n_theta), dtype=f.dtype)
@@ -208,15 +213,18 @@ class JaxNonlinearGKSolver:
     # ------------------------------------------------------------------
 
     def _jax_collide(self, f_s: jnp.ndarray) -> jnp.ndarray:
+        """Apply the configured collision operator to one species."""
         if self.cfg.collision_model == "sugama":
             return self._jax_collide_sugama(f_s)
         return self._jax_collide_krook(f_s)
 
     def _jax_collide_krook(self, f_s: jnp.ndarray) -> jnp.ndarray:
+        """Return the k-perpendicular-squared Krook damping of one species."""
         kp2 = self._kperp2_j[:, :, None, None, None]
         return -self.cfg.nu_collision * kp2 * f_s
 
     def _jax_collide_sugama(self, f_s: jnp.ndarray) -> jnp.ndarray:
+        """Return the Sugama-model collision term with its density, momentum and energy moments removed."""
         nu = self.cfg.nu_collision
         dvp = self._np_solver.dvpar
 
@@ -245,6 +253,7 @@ class JaxNonlinearGKSolver:
     # ------------------------------------------------------------------
 
     def _jax_rhs_species(self, f_s: jnp.ndarray, phi: jnp.ndarray, species_idx: int = 0) -> jnp.ndarray:
+        """Return the streaming, drift, nonlinear, collision and hyperdiffusion terms of one species."""
         c = self.cfg
         terms = jnp.zeros_like(f_s)
 
@@ -288,6 +297,7 @@ class JaxNonlinearGKSolver:
         return jnp.asarray(terms)
 
     def _jax_gradient_drive(self, f: jnp.ndarray, phi: jnp.ndarray) -> jnp.ndarray:
+        """Return the ion and electron diamagnetic gradient drive."""
         ky_5d = self._ky_j[None, None, :, None, None, None]
         vpar2 = self._vpar_j[None, None, None, None, :, None] ** 2
         vpar_6d = self._vpar_j[None, None, None, None, :, None]
@@ -317,6 +327,7 @@ class JaxNonlinearGKSolver:
         return dfdt
 
     def _jax_cfl_dt(self, phi: jnp.ndarray) -> float:
+        """Return the CFL-limited time step, capped at the configured step."""
         c = self.cfg
         if not c.cfl_adapt:
             return float(c.dt)
@@ -346,6 +357,7 @@ class JaxNonlinearGKSolver:
         """Single RK4 step with checkpointing."""
 
         def rhs_full(f_in: jnp.ndarray) -> jnp.ndarray:
+            """Return the full right-hand side for every evolved species."""
             phi = self._jax_field_solve(f_in)
             dfdt = jnp.zeros_like(f_in)
             for s in range(self.cfg.n_species):
@@ -358,10 +370,8 @@ class JaxNonlinearGKSolver:
             dfdt = dfdt - self._rh_rate_j * f_in * self._ky_zero_5d_j
             return dfdt
 
-        if _HAS_JAX:
-            rhs_ckpt = jax.checkpoint(rhs_full)
-        else:  # pragma: no cover - this method only runs when _HAS_JAX is True
-            rhs_ckpt = rhs_full
+        # Only run() calls this step, after it has returned when JAX is absent.
+        rhs_ckpt = jax.checkpoint(rhs_full)
 
         k1 = rhs_ckpt(f)
         k2 = rhs_ckpt(f + 0.5 * dt * k1)
