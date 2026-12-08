@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Security — 2026-12-08 — workflow hardening: checkout credentials, a dispatch input, two workflow linters
+
+- Every `actions/checkout` step now sets `persist-credentials: false` (40 steps in 17 workflows), so no job keeps
+  the token in the repository's Git configuration after the checkout.
+- The nightly fuzz workflow passes its dispatch input to the shell through an environment variable. It no longer
+  expands the input inline in the script.
+- The static-governance job runs two workflow linters. A zizmor finding of medium or higher severity fails CI.
+  - actionlint 1.7.12: the release binary, checked against its pinned SHA-256 before it runs.
+  - zizmor 1.33.1: hash-locked in `requirements/ci-lint.txt`.
+- The notebook, tutorial, JAX-parity and Nengo Loihi jobs moved from the Python quality workflow into a new
+  reusable workflow, `CI / Python Smoke Lanes`. This keeps every reusable workflow within its 500-line budget. The
+  job names are unchanged, and the CI gate also waits for the new category.
+- New tests pin the credential, input and linter invariants in every test shard.
+
 ### Fixed — 2026-12-08 — the mutation gate refuses paths outside the repository on Windows too
 
 - The ceiling's module and runner paths were checked with the platform's path type. On Windows `/abs/step.py` is not

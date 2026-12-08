@@ -1,0 +1,137 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Control — CI Python smoke lanes (notebooks, tutorials, JAX parity, Nengo Loihi).
+
+name: CI / Python Smoke Lanes
+
+on:
+  workflow_call:
+
+permissions: {}
+
+env:
+  CARGO_TERM_COLOR: always
+  PYTHONPATH: ${{ github.workspace }}/src
+
+jobs:
+  # ─── Job 2: Notebook smoke tests ───
+  notebook-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+      - name: Install notebook dependencies
+        run: |
+          pip install --require-hashes -r requirements/ci-deps.txt
+          pip install --require-hashes -r requirements/ci-viz.txt
+          pip install --require-hashes -r requirements/ci-notebook.txt
+      - name: Execute notebooks
+        run: |
+          mkdir -p artifacts/notebook-exec
+          NOTEBOOKS=(
+            "examples/q10_breakeven_demo.ipynb"
+            "examples/snn_compiler_walkthrough.ipynb"
+            "examples/paper27_phase_dynamics_demo.ipynb"
+            "examples/h_infinity_controller_demo.ipynb"
+            "examples/frontier_physics_demo.ipynb"
+            "examples/advanced_control_demo.ipynb"
+            "examples/snn_pac_closed_loop_demo.ipynb"
+          )
+
+          if python -c "import importlib.util, sys; sys.exit(0 if importlib.util.find_spec('sc_neurocore') is not None else 1)"
+          then
+            NOTEBOOKS+=("examples/neuro_symbolic_control_demo.ipynb")
+          else
+            echo "Skipping examples/neuro_symbolic_control_demo.ipynb (sc_neurocore not available)"
+          fi
+
+          for nb in "${NOTEBOOKS[@]}"; do
+            jupyter nbconvert --to notebook --execute --ExecutePreprocessor.timeout=900 --output-dir artifacts/notebook-exec "$nb"
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: executed-notebooks
+          path: artifacts/notebook-exec/
+
+  # ─── Job 2b: Tutorial script smoke tests ───
+  tutorial-smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: |
+          pip install --require-hashes -r requirements/ci-deps.txt
+          pip install --require-hashes -r requirements/ci-viz.txt
+      - name: Run tutorial 01 (closed-loop control)
+        run: PYTHONIOENCODING=utf-8 python examples/tutorial_01_closed_loop_control.py
+        timeout-minutes: 5
+      - name: Run tutorial 04 (neural transport)
+        run: PYTHONIOENCODING=utf-8 python examples/tutorial_04_neural_transport.py
+        timeout-minutes: 5
+      - name: Run tutorial 05 (phase dynamics)
+        run: PYTHONIOENCODING=utf-8 python examples/tutorial_05_adaptive_phase_dynamics.py
+        timeout-minutes: 5
+
+  # ─── Job 16: JAX backend parity ───
+  jax-parity:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install --require-hashes -r requirements/ci-deps.txt
+          pip install --require-hashes -r requirements/ci-test.txt
+          pip install --require-hashes -r requirements/ci-jax.txt
+      - name: JAX runtime + solver tests
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+          JAX_ENABLE_X64: "1"
+        run: |
+          pytest -p hypothesis.extra.pytestplugin tests/test_jax_traceable_runtime.py -v --tb=short
+          pytest tests/test_jax_solvers.py -v --tb=short
+          pytest tests/test_jax_neural_equilibrium.py -v --tb=short
+      - name: Persisted GK parity evidence gate
+        run: |
+          python validation/validate_jax_gk_parity.py \
+            --artifact-root validation/reports/jax_gk_parity \
+            --require-parity-artifacts \
+            --require-cases cyclone_base_case,tem_kinetic_electron,stable_mode \
+            --require-backends cpu,gpu
+
+  # ─── Job 17: Nengo Loihi emulator ───
+  nengo-loihi:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          pip install --require-hashes -r requirements/ci-deps.txt
+          pip install --require-hashes -r requirements/ci-test.txt
+          pip install --require-hashes -r requirements/ci-nengo.txt
+      - name: Nengo tests
+        env:
+          PYTEST_DISABLE_PLUGIN_AUTOLOAD: "1"
+        run: pytest tests/test_nengo_snn_wrapper.py -v --tb=short

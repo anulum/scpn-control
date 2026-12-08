@@ -28,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
+          persist-credentials: false
           # The changed-source hooks compare against the origin revision that
           # tools/docstring_debt_ceiling.json records; a shallow clone lacks it.
           fetch-depth: 0

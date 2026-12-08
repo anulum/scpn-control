@@ -29,6 +29,9 @@ jobs:
     secrets:
       CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
 
+  python-smoke:
+    uses: ./.github/workflows/ci-python-smoke.yml
+
   build-package:
     uses: ./.github/workflows/ci-build-package.yml
 
@@ -64,6 +67,7 @@ jobs:
     needs:
       - static-governance
       - python-quality
+      - python-smoke
       - build-package
       - native-polyglot
       - native-coverage

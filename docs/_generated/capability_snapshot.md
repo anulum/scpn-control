@@ -12,9 +12,9 @@
 | Rust PyO3 exports | 39 |
 | Validation scripts | 275 |
 | Optional extras | 25 |
-| Python test files | 886 |
+| Python test files | 887 |
 | Public documentation pages | 81 |
-| GitHub Actions workflows | 23 |
+| GitHub Actions workflows | 24 |
 
 **Evidence roots:** `src/scpn_control/core`, `src/scpn_control/control`, `src/scpn_control/phase`, `src/scpn_control/scpn`, `src/scpn_control/reactor_semantic_admission`, `scpn-control-rs/crates`, `validation`, `tests`, `docs`, and `.github/workflows`.
 

@@ -35,6 +35,8 @@ jobs:
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7  # nightly-2026-08-18
         with:
           toolchain: nightly-2026-08-18
@@ -52,9 +54,13 @@ jobs:
       - name: Install cargo-fuzz
         run: cargo install cargo-fuzz --locked
       - name: Run fuzz campaign (fail-closed triage)
+        # The dispatch input reaches the shell only as an environment value; the
+        # campaign tool parses it as an integer and refuses anything else.
+        env:
+          MAX_TOTAL_TIME: ${{ github.event.inputs.max_total_time || '300' }}
         run: |
           python tools/run_fuzz_campaign.py \
-            --max-total-time "${{ github.event.inputs.max_total_time || '300' }}" \
+            --max-total-time "$MAX_TOTAL_TIME" \
             --evidence-class nightly_regression \
             --json-out artifacts/fuzz/fuzz_campaign_report.json \
             --markdown-out artifacts/fuzz/fuzz_campaign_report.md
@@ -79,6 +85,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
       - uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7  # nightly-2026-08-18
         with:
           toolchain: nightly-2026-08-18

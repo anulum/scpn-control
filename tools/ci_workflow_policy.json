@@ -50,11 +50,19 @@
         "python-shard",
         "python-coverage-shard",
         "python-tests",
-        "notebook-smoke",
-        "tutorial-smoke",
         "rmse-gate",
         "e2e-diiid",
-        "synthetic-diiid-reference",
+        "synthetic-diiid-reference"
+      ]
+    },
+    {
+      "id": "python-smoke",
+      "workflow": ".github/workflows/ci-python-smoke.yml",
+      "caller_needs": [],
+      "secrets": [],
+      "jobs": [
+        "notebook-smoke",
+        "tutorial-smoke",
         "jax-parity",
         "nengo-loihi"
       ]
