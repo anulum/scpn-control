@@ -21,6 +21,8 @@
 - The ceiling's module and runner paths were checked with the platform's path type. On Windows `/abs/step.py` is not
   absolute, so the check let it through there. The gate now applies one rule on every platform: POSIX and Windows
   absolute paths, drives, backslashes and parent segments are all refused. New tests cover each spelling.
+- The gate's messages name its pin file, `requirements/ci-mutation.txt`, with forward slashes on every platform;
+  on Windows they printed backslashes.
 
 ### Added — 2026-12-08 — mutation testing against a survivor ceiling
 

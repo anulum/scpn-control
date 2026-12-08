@@ -62,7 +62,9 @@ from pathlib import Path, PurePosixPath, PureWindowsPath
 from typing import Final, cast
 
 DEFAULT_POLICY: Final[Path] = Path("tools/mutation_survivor_ceiling.toml")
-PIN_FILE: Final[Path] = Path("requirements/ci-mutation.txt")
+# A POSIX string, not a Path: it is joined onto the repository root and also
+# printed in messages, which must read the same on every platform.
+PIN_FILE: Final[str] = "requirements/ci-mutation.txt"
 DISTRIBUTION: Final[str] = "mutmut"
 SCHEMA: Final[str] = "mutation_survivor_ceiling_v1"
 CEILINGS: Final[tuple[str, ...]] = ("survived", "timeout")
