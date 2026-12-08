@@ -116,8 +116,13 @@ def anderson_step(
 ) -> FloatArray:
     """Anderson acceleration (mixing) for the Picard iterate sequence.
 
-    Computes optimal coefficients from the last *m* residuals via a
-    least-squares solve, then returns the mixed iterate.
+    Computes the coefficients from the last *m* residuals by a least-squares
+    solve and returns the mixed iterate. With consecutive residual differences
+    ``dF_j = F_(j+1) - F_j`` the solve gives ``gamma`` minimising
+    ``||F_last - dF gamma||``; that mixed residual equals ``sum_j alpha_j F_j``
+    with ``alpha_0 = gamma_0``, ``alpha_j = gamma_j - gamma_(j-1)`` and
+    ``alpha_last = 1 - gamma_last``, which sum to one (Walker & Ni 2011,
+    SIAM J. Numer. Anal. 49, 1715-1735). The same weights mix the iterates.
     """
     k = len(res_history)
     mk = min(m, k)
@@ -143,15 +148,11 @@ def anderson_step(
     except np.linalg.LinAlgError:
         return psi_history[-1].copy()
 
-    # Reconstruct alpha from gamma
-    alpha = np.zeros(mk)
-    alpha[-1] = 1.0 - np.sum(gamma)
-    alpha[:-1] -= gamma  # alpha_j -= gamma_j
-    # But alpha must sum to 1; fix via normalisation
-    alpha_sum = np.sum(alpha)
-    if abs(alpha_sum) < 1e-12:
-        return psi_history[-1].copy()
-    alpha /= alpha_sum
+    # Affine weights of the minimal mixed residual; they sum to one by construction.
+    alpha = np.empty(mk)
+    alpha[0] = gamma[0]
+    alpha[1:-1] = np.diff(gamma)
+    alpha[-1] = 1.0 - gamma[-1]
 
     # Mix iterates
     mixed = np.zeros_like(psi_history[-1])

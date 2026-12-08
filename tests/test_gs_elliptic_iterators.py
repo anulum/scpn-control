@@ -16,6 +16,7 @@ from pathlib import Path
 import numpy as np
 
 import scpn_control.core.gs_elliptic_iterators as ell
+from scpn_control._typing import FloatArray
 from scpn_control.core.fusion_kernel import FusionKernel
 
 
@@ -119,15 +120,66 @@ def test_anderson_step_returns_the_latest_iterate_when_the_gram_matrix_is_singul
     assert mixed is not psi_history[-1]
 
 
-def test_anderson_step_returns_the_latest_iterate_when_the_coefficients_sum_to_zero() -> None:
-    """Residuals with gamma = 0.5 give coefficients summing to 1 - 2*gamma = 0.
+def test_anderson_step_mixes_with_affine_weights_when_gamma_is_one_half() -> None:
+    """Residuals with gamma = 0.5 give the weights (0.5, 0.5), which already sum to one.
 
     With dF = [1, 0] and F1[0] = 0.5 * (1 + 1e-10) the regularised solve gives
-    gamma = 0.5 exactly, so the normalisation guard returns a copy of the latest iterate.
+    gamma = 0.5, so the step returns the midpoint of the two iterates.
     """
     f1 = np.array([0.5 * (1.0 + 1.0e-10), 0.0])
     res_history = [f1 - np.array([1.0, 0.0]), f1]
     psi_history = [np.array([1.0, 2.0]), np.array([7.0, 8.0])]
     mixed = ell.anderson_step(psi_history, res_history, m=2)
-    np.testing.assert_array_equal(mixed, psi_history[-1])
-    assert mixed is not psi_history[-1]
+    np.testing.assert_allclose(mixed, [4.0, 5.0], rtol=1.0e-12)
+
+
+def _constrained_minimal_weights(residuals: list[FloatArray]) -> FloatArray:
+    """Return the weights minimising ||sum_j w_j F_j|| subject to sum_j w_j = 1 (KKT system)."""
+    stacked = np.column_stack([r.ravel() for r in residuals])
+    count = stacked.shape[1]
+    kkt = np.zeros((count + 1, count + 1))
+    kkt[:count, :count] = 2.0 * stacked.T @ stacked
+    kkt[:count, count] = 1.0
+    kkt[count, :count] = 1.0
+    rhs = np.zeros(count + 1)
+    rhs[count] = 1.0
+    weights = np.asarray(np.linalg.solve(kkt, rhs)[:count], dtype=np.float64)
+    return weights
+
+
+def test_anderson_weights_give_the_least_squares_minimal_residual() -> None:
+    """Mixing the residuals themselves yields the minimal-norm affine combination of them."""
+    rng = np.random.default_rng(41)
+    residuals = [rng.standard_normal((6, 5)) for _ in range(4)]
+
+    mixed = ell.anderson_step(residuals, residuals, m=4)
+
+    weights = _constrained_minimal_weights(residuals)
+    expected = sum(w * r for w, r in zip(weights, residuals, strict=True))
+    np.testing.assert_allclose(mixed, expected, rtol=1.0e-7, atol=1.0e-9)
+
+
+def test_anderson_weights_sum_to_one() -> None:
+    """Mixing identical iterates returns that iterate, whatever the residuals."""
+    rng = np.random.default_rng(7)
+    iterate = rng.standard_normal((4, 4))
+    residuals = [rng.standard_normal((4, 4)) for _ in range(5)]
+
+    mixed = ell.anderson_step([iterate.copy() for _ in range(5)], residuals, m=5)
+
+    np.testing.assert_allclose(mixed, iterate, rtol=1.0e-9, atol=1.0e-12)
+
+
+def test_anderson_solve_converges_on_the_diiid_configuration(tmp_path: Path) -> None:
+    """The DIII-D equilibrium converges under Anderson mixing well inside its iteration limit."""
+    root = Path(__file__).resolve().parents[1]
+    config = json.loads((root / "validation" / "diiid_config.json").read_text(encoding="utf-8"))
+    config["solver"]["solver_method"] = "anderson"
+    path = tmp_path / "diiid_anderson.json"
+    path.write_text(json.dumps(config), encoding="utf-8")
+
+    result = FusionKernel(path).solve_equilibrium()
+
+    assert result["converged"] is True
+    assert result["iterations"] < 200
+    assert result["gs_residual"] < 1.0

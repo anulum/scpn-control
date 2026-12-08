@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-08 — Anderson mixing in the Grad-Shafranov solve uses the least-squares weights
+
+- The `anderson` solver method mixed its iterates with weights that do not minimise the mixed residual. It solved
+  for `gamma` with consecutive residual differences, but rebuilt the weights as `-gamma` and `1 - sum(gamma)`, which
+  belong to a different difference form and have the wrong sign. It then rescaled them to sum to one, and when they
+  summed to zero it fell back to the latest iterate.
+- The weights are now the standard ones for this difference form: `gamma_0`, then `gamma_j - gamma_(j-1)`, then
+  `1 - gamma_last` (Walker and Ni, SIAM J. Numer. Anal. 49, 2011). They sum to one by construction, so the rescaling
+  and its fallback are gone.
+- On the repository's equilibrium configurations, with each solve's own iteration limit:
+  - DIII-D now converges in 72 iterations and SPARC in 827; neither converged before.
+  - JET and both ITER configurations end with smaller update and Grad-Shafranov residuals.
+- New tests check:
+  - the least-squares optimality of the weights, against an independent constrained solve;
+  - that the weights sum to one;
+  - the DIII-D convergence.
+
 ### Changed — 2026-12-08 — three always-true branches removed from the VMEC-lite and transport solvers
 
 - The VMEC-lite solve refuses a missing or non-positive `(0, 0)` boundary mode before it iterates. Two later
