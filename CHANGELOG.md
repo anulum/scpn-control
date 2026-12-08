@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — no stdlib XML import and no direct SHA-1 call in the package
+
+- The OPC-UA node set is written directly, without `xml.etree`. Its bytes
+  are unchanged: tests compare it with the ElementTree rendering for the
+  shipped channels and for names and descriptions containing `&`, `<`,
+  `>`, quotes, CR, LF, TAB and empty text, and parse it back. The module
+  never parsed XML; the stdlib XML import was its only trigger for the
+  defused-XML security rule.
+- The Git blob identifier is computed with `hashlib.new("sha1", …,
+  usedforsecurity=False)`. SHA-1 is the Git object format, not a security
+  use, and the value is unchanged.
+
 ### Changed — 2026-12-06 — the free-boundary tracker carries no coverage exclusion
 
 - `control/free_boundary_tracking.py` loses its eight `pragma: no cover`

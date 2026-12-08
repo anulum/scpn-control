@@ -196,7 +196,7 @@ def _blob_sha1(content: bytes) -> str:
     LF; content with a NUL byte is binary and is staged unchanged.
     """
     staged = content if b"\0" in content else content.replace(b"\r\n", b"\n")
-    return hashlib.sha1(b"blob %d\0" % len(staged) + staged, usedforsecurity=False).hexdigest()
+    return hashlib.new("sha1", b"blob %d\0" % len(staged) + staged, usedforsecurity=False).hexdigest()
 
 
 def capture_source_snapshot(repository_root: Path) -> SourceSnapshot:

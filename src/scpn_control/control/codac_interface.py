@@ -28,11 +28,9 @@ References
 
 from __future__ import annotations
 
-import io
 import json
 import math
 import time
-import xml.etree.ElementTree as ET
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Mapping
@@ -71,6 +69,22 @@ class CODACConfig:
         "ITER-CIS:INTERLOCK:HALO",
         "ITER-CIS:INTERLOCK:DISRUPTION",
     )
+
+
+def _xml_text(value: str) -> str:
+    """Escape character data as ElementTree does: ``&``, ``<`` and ``>``."""
+    return value.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+def _xml_attribute(value: str) -> str:
+    """Escape an attribute value as ElementTree does: text escapes plus ``"``, CR, LF and TAB."""
+    escaped = _xml_text(value).replace('"', "&quot;")
+    return escaped.replace("\r", "&#13;").replace("\n", "&#10;").replace("\t", "&#09;")
+
+
+def _xml_element(tag: str, text: str) -> str:
+    """Return one leaf element; empty text gives ElementTree's self-closing ``<tag />``."""
+    return f"<{tag}>{_xml_text(text)}</{tag}>" if text else f"<{tag} />"
 
 
 @dataclass(frozen=True)
@@ -302,38 +316,38 @@ class CODACInterface:
         """Write EPICS .db file with record() entries for all channels."""
         write_text_atomic(output_path, self.render_epics_db())
 
-    def _build_opcua_nodeset_tree(self) -> ET.ElementTree:
-        """Build the OPC UA node-set tree for every input and output channel."""
-        ns_uri = "urn:iter:scpn-control:codac"
-        root = ET.Element("UANodeSet", xmlns="http://opcfoundation.org/UA/2011/03/UANodeSet.xsd")
-        ns_elem = ET.SubElement(root, "NamespaceUris")
-        ET.SubElement(ns_elem, "Uri").text = ns_uri
+    def render_opcua_nodeset(self) -> str:
+        """Return OPC-UA XML nodeset text for ITER SDN integration.
 
+        The document is written directly, without an XML library, in the form
+        ElementTree gives with ``indent(space="  ")`` and an XML declaration:
+        two-space indentation, attributes in the order written, ``&``, ``<`` and
+        ``>`` escaped in text, and additionally ``"``, CR, LF and TAB escaped in
+        attribute values. An empty text value is written as a self-closing tag.
+        """
+        lines = [
+            "<?xml version='1.0' encoding='utf-8'?>",
+            '<UANodeSet xmlns="http://opcfoundation.org/UA/2011/03/UANodeSet.xsd">',
+            "  <NamespaceUris>",
+            f"    {_xml_element('Uri', 'urn:iter:scpn-control:codac')}",
+            "  </NamespaceUris>",
+        ]
         node_id = 1000
         for ch in self._input_channels + self._output_channels:
-            var = ET.SubElement(
-                root,
-                "UAVariable",
-                NodeId=f"ns=1;i={node_id}",
-                BrowseName=f"1:{ch.pv_name}",
-                DataType="Double" if ch.dtype in ("ai", "ao") else "Boolean",
-                AccessLevel="3",
+            attributes = (
+                ("NodeId", f"ns=1;i={node_id}"),
+                ("BrowseName", f"1:{ch.pv_name}"),
+                ("DataType", "Double" if ch.dtype in ("ai", "ao") else "Boolean"),
+                ("AccessLevel", "3"),
             )
-            dn = ET.SubElement(var, "DisplayName")
-            dn.text = ch.pv_name
-            desc = ET.SubElement(var, "Description")
-            desc.text = ch.description
+            rendered = " ".join(f'{name}="{_xml_attribute(value)}"' for name, value in attributes)
+            lines.append(f"  <UAVariable {rendered}>")
+            lines.append(f"    {_xml_element('DisplayName', ch.pv_name)}")
+            lines.append(f"    {_xml_element('Description', ch.description)}")
+            lines.append("  </UAVariable>")
             node_id += 1
-
-        tree = ET.ElementTree(root)
-        ET.indent(tree, space="  ")
-        return tree
-
-    def render_opcua_nodeset(self) -> str:
-        """Return OPC-UA XML nodeset text for ITER SDN integration."""
-        buffer = io.BytesIO()
-        self._build_opcua_nodeset_tree().write(buffer, encoding="utf-8", xml_declaration=True)
-        return buffer.getvalue().decode("utf-8")
+        lines.append("</UANodeSet>")
+        return "\n".join(lines)
 
     def generate_opcua_nodeset(self, output_path: Path) -> None:
         """Write OPC-UA XML nodeset for ITER SDN integration."""

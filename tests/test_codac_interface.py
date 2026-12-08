@@ -13,6 +13,7 @@
 
 from __future__ import annotations
 
+import io
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Any, cast
@@ -23,6 +24,7 @@ from scpn_control.control.codac_interface import (
     CODACConfig,
     CODACInterface,
     CycleTimer,
+    EPICSChannel,
 )
 
 
@@ -30,20 +32,24 @@ class _StubController:
     """Minimal controller stub returning fixed actuator commands."""
 
     def __init__(self) -> None:
+        """Start with no recorded control steps."""
         self.calls = 0
 
     def step(self, obs: dict[str, float], k: int) -> dict[str, float]:
+        """Count the call and return fixed PF coil current increments."""
         self.calls += 1
         return {"dI_PF3": 100.0, "dI_PF_topbot_A": 50.0}
 
 
 def _make_interface(config: CODACConfig | None = None) -> CODACInterface:
+    """Return a CODAC interface over the stub controller and ``config`` (default configuration if None)."""
     ctrl = _StubController()
     cfg = config or CODACConfig()
     return CODACInterface(cfg, ctrl)
 
 
 def _nominal_pv_values(config: CODACConfig | None = None) -> dict[str, float]:
+    """Return nominal input PV values, with every interlock PV of ``config`` at zero."""
     cfg = config or CODACConfig()
     values = {
         "Ip": 15.0,
@@ -295,6 +301,64 @@ def test_render_opcua_nodeset_matches_written_export(tmp_path: Path) -> None:
     xml_path = tmp_path / "nodeset.xml"
     iface.generate_opcua_nodeset(xml_path)
     assert iface.render_opcua_nodeset() == xml_path.read_text(encoding="utf-8")
+
+
+def _elementtree_nodeset(iface: CODACInterface) -> str:
+    """Render the nodeset with ElementTree, as the module did before it wrote the XML directly."""
+    root = ET.Element("UANodeSet", xmlns="http://opcfoundation.org/UA/2011/03/UANodeSet.xsd")
+    namespaces = ET.SubElement(root, "NamespaceUris")
+    ET.SubElement(namespaces, "Uri").text = "urn:iter:scpn-control:codac"
+    node_id = 1000
+    for ch in iface._input_channels + iface._output_channels:
+        var = ET.SubElement(
+            root,
+            "UAVariable",
+            NodeId=f"ns=1;i={node_id}",
+            BrowseName=f"1:{ch.pv_name}",
+            DataType="Double" if ch.dtype in ("ai", "ao") else "Boolean",
+            AccessLevel="3",
+        )
+        ET.SubElement(var, "DisplayName").text = ch.pv_name
+        ET.SubElement(var, "Description").text = ch.description
+        node_id += 1
+    tree = ET.ElementTree(root)
+    ET.indent(tree, space="  ")
+    buffer = io.BytesIO()
+    tree.write(buffer, encoding="utf-8", xml_declaration=True)
+    return buffer.getvalue().decode("utf-8")
+
+
+def test_rendered_nodeset_is_byte_identical_to_elementtree() -> None:
+    """The direct writer gives exactly the bytes ElementTree gave for the shipped channels."""
+    iface = _make_interface()
+    assert iface.render_opcua_nodeset() == _elementtree_nodeset(iface)
+
+
+def test_rendered_nodeset_escapes_text_and_attributes_like_elementtree() -> None:
+    """Markup characters, quotes, CR, LF, TAB and empty text are written as ElementTree writes them."""
+    iface = _make_interface()
+    iface._input_channels = [
+        EPICSChannel('P:A&B<C>"D', "input", "ai", "V", "x < y & z > w"),
+        EPICSChannel("P:line\nbreak\ttab\rcr", "input", "bi", "-", ""),
+    ]
+    iface._output_channels = [EPICSChannel("P:out", "output", "ao", "A", "quote \" and 'apostrophe'")]
+    rendered = iface.render_opcua_nodeset()
+    assert rendered == _elementtree_nodeset(iface)
+    assert 'BrowseName="1:P:A&amp;B&lt;C&gt;&quot;D"' in rendered
+    assert 'BrowseName="1:P:line&#10;break&#09;tab&#13;cr"' in rendered
+    assert "<Description />" in rendered
+
+
+def test_rendered_nodeset_parses_back_to_the_channel_table() -> None:
+    """A conforming XML parser reads back every channel's name, type and description."""
+    iface = _make_interface()
+    root = ET.fromstring(iface.render_opcua_nodeset().encode("utf-8"))
+    ns = {"ua": "http://opcfoundation.org/UA/2011/03/UANodeSet.xsd"}
+    channels = iface._input_channels + iface._output_channels
+    variables = root.findall("ua:UAVariable", ns)
+    assert [v.findtext("ua:DisplayName", namespaces=ns) for v in variables] == [ch.pv_name for ch in channels]
+    assert [v.findtext("ua:Description", namespaces=ns) for v in variables] == [ch.description for ch in channels]
+    assert [v.attrib["NodeId"] for v in variables] == [f"ns=1;i={1000 + i}" for i in range(len(channels))]
 
 
 # ── CycleTimer ────────────────────────────────────────────────────────
