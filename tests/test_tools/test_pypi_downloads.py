@@ -48,6 +48,7 @@ class _FakeResponse:
         body: bytes = b"{}",
         content_type: str = "application/json",
     ) -> None:
+        """Hold the status, body and content type the transport will see."""
         self.status = status
         self.reason = "test-reason"
         self.body = body
@@ -72,6 +73,7 @@ class _FakeConnection:
         *,
         request_error: BaseException | None = None,
     ) -> None:
+        """Hold the response to return and an optional request error to raise."""
         self.response = response
         self.request_error = request_error
         self.request_args: tuple[Any, ...] | None = None
@@ -123,6 +125,7 @@ def test_project_writer_rejects_every_alternate_target_before_fetch(
     fetched = False
 
     def unexpected_fetch(package: str) -> bytes:
+        """Record that a fetch happened; the refused target must prevent it."""
         nonlocal fetched
         fetched = True
         return b"{}"
@@ -181,6 +184,7 @@ def test_http_get_uses_fixed_host_bounded_read_and_closes(
     connection = _FakeConnection(response)
 
     def make_connection(host: str, *, timeout: int) -> _FakeConnection:
+        """Check the fixed host and timeout, then return the fake connection."""
         assert host == downloads.PYPISTATS_HOST
         assert timeout == downloads.REQUEST_TIMEOUT_SECONDS
         return connection
@@ -451,6 +455,7 @@ def test_atomic_write_removes_temporary_file_on_replace_failure(
     csv_path = tmp_path / "downloads" / "scpn-control.csv"
 
     def fail_replace(source: Path, target: Path) -> Path:
+        """Fail the atomic replacement."""
         raise OSError("replace failed")
 
     monkeypatch.setattr(Path, "replace", fail_replace)
@@ -494,6 +499,7 @@ def test_main_failure_keeps_existing_series(
     csv_path.write_text(original, encoding="utf-8")
 
     def fail_fetch(package: str) -> bytes:
+        """Fail the fetch with a permanent snapshot error."""
         raise downloads.DownloadSnapshotError("offline")
 
     assert downloads.main(["--package", "scpn-control", "--csv", str(csv_path)], fail_fetch) == 1
@@ -536,6 +542,7 @@ def test_transient_failures_retry_then_soft_skip(
     waits: list[float] = []
 
     def recover(package: str) -> bytes:
+        """Fail twice with a transient error, then return the sample payload."""
         nonlocal calls
         calls += 1
         if calls < 3:
@@ -551,6 +558,7 @@ def test_transient_failures_retry_then_soft_skip(
     downloads.write_csv(csv_path, {"2026-07-16": {"without_mirrors": 7, "with_mirrors": 9}})
 
     def unavailable(package: str) -> bytes:
+        """Fail every attempt with a transient error."""
         raise downloads.RetryableSnapshotError("busy")
 
     waits.clear()
@@ -595,3 +603,18 @@ def test_workflow_has_one_push_only_bounded_writer_and_pinned_actions() -> None:
     action_refs = re.findall(r"uses: [^@\n]+@([^\s#]+)", workflow)
     assert action_refs
     assert all(re.fullmatch(r"[0-9a-f]{40}", reference) for reference in action_refs)
+
+
+def test_workflow_refuses_any_unexpected_metrics_path_before_fetching() -> None:
+    """The pre-fetch guard groups the one-path case, so two paths always refuse.
+
+    Bash gives ``||`` and ``&&`` equal precedence. Without the group, a branch
+    holding the series and one extra file passed this guard.
+    """
+    workflow = (_ROOT / ".github" / "workflows" / "pypi-downloads.yml").read_text(encoding="utf-8")
+    guard = (
+        "if (( ${#tracked_before[@]} > 1 )) || \\\n"
+        "             { (( ${#tracked_before[@]} == 1 )) && \\\n"
+        '               [[ "${tracked_before[0]}" != "$csv_path" ]]; }; then\n'
+    )
+    assert guard in workflow
