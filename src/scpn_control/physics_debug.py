@@ -82,6 +82,50 @@ PROMPT_INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 ProviderTransport = Callable[[dict[str, Any]], Mapping[str, Any] | str | bytes]
 
 
+def _origin(url: str) -> tuple[str, str, int] | None:
+    """Return ``(scheme, host, effective port)`` of an absolute HTTP(S) URL, or ``None``.
+
+    ``None`` stands for a URL without a host, with user information, with an
+    invalid port or with a scheme other than ``http`` and ``https``.
+    """
+    parts = urllib.parse.urlsplit(url)
+    if parts.scheme not in {"http", "https"} or not parts.hostname:
+        return None
+    if parts.username is not None or parts.password is not None:
+        return None
+    try:
+        port = parts.port
+    except ValueError:
+        return None
+    return parts.scheme, parts.hostname, port if port is not None else (443 if parts.scheme == "https" else 80)
+
+
+def _prefix_allows(endpoint: str, prefix: str) -> bool:
+    """Return whether ``endpoint`` lies under ``prefix`` by origin and path segment.
+
+    The scheme and host must be equal. A prefix that names a port admits only
+    that port, and a prefix without one admits any port of its host. The path
+    must equal the prefix path or continue it after a ``/``, so
+    ``https://api.example.com`` admits neither ``https://api.example.com.evil.invalid/``
+    nor ``https://api.example.com@evil.invalid/``.
+    """
+    if _origin(endpoint) is None:
+        return False
+    target = urllib.parse.urlsplit(endpoint)
+    allowed = urllib.parse.urlsplit(prefix)
+    if target.scheme != allowed.scheme or target.hostname != allowed.hostname:
+        return False
+    if allowed.port is not None and target.port != allowed.port:
+        return False
+    base = allowed.path.rstrip("/")
+    return not base or target.path == base or target.path.startswith(base + "/")
+
+
+def _endpoint_matches_prefix(endpoint: str, policy: ProviderPolicy) -> bool:
+    """Return whether ``endpoint`` lies under any of the policy's endpoint prefixes."""
+    return any(_prefix_allows(endpoint, prefix) for prefix in policy.allowed_endpoint_prefixes)
+
+
 def _endpoint_permitted(endpoint: str, policy: ProviderPolicy) -> bool:
     """Return whether ``endpoint`` matches a policy prefix and, when remote, remote providers are on.
 
@@ -95,12 +139,13 @@ def _endpoint_permitted(endpoint: str, policy: ProviderPolicy) -> bool:
     Returns
     -------
     bool
-        ``True`` when the URL starts with an allowed prefix and its host is a
-        local loopback name or the policy allows remote providers.
+        ``True`` when the URL lies under an allowed prefix (see
+        :func:`_prefix_allows`) and its host is a local loopback name or the
+        policy allows remote providers.
     """
-    if not endpoint.startswith(policy.allowed_endpoint_prefixes):
+    if not _endpoint_matches_prefix(endpoint, policy):
         return False
-    hostname = urllib.parse.urlparse(endpoint).hostname or ""
+    hostname = urllib.parse.urlsplit(endpoint).hostname or ""
     return hostname in LOCAL_PROVIDER_HOSTS or policy.allow_remote_providers
 
 
@@ -110,7 +155,8 @@ class _PolicyRedirectHandler(urllib.request.HTTPRedirectHandler):
     ``urllib`` turns a redirected POST into a GET that keeps the caller's
     non-content headers, so an unchecked redirect could carry provider
     credentials to another host. Each target is checked with the same rule as
-    the configured endpoint before it is requested.
+    the configured endpoint before it is requested. A redirect that changes the
+    origin, even to another permitted one, carries none of the caller's headers.
     """
 
     def __init__(self, policy: ProviderPolicy) -> None:
@@ -138,7 +184,10 @@ class _PolicyRedirectHandler(urllib.request.HTTPRedirectHandler):
             raise urllib.error.HTTPError(
                 newurl, code, "redirect target is not allowed by the provider policy", headers, fp
             )
-        return super().redirect_request(req, fp, code, msg, headers, newurl)
+        redirected = super().redirect_request(req, fp, code, msg, headers, newurl)
+        if redirected is not None and _origin(newurl) != _origin(req.full_url):
+            redirected.headers = {}
+        return redirected
 
 
 def _http_opener(policy: ProviderPolicy) -> urllib.request.OpenerDirector:
@@ -184,6 +233,8 @@ class ProviderPolicy:
             raise ValueError("provider policy requires at least one endpoint prefix")
         if any(not isinstance(prefix, str) or not prefix for prefix in self.allowed_endpoint_prefixes):
             raise ValueError("provider policy endpoint prefixes must be non-empty strings")
+        if any(_origin(prefix) is None for prefix in self.allowed_endpoint_prefixes):
+            raise ValueError("provider policy endpoint prefixes must be http(s) URLs with a host and no user info")
         if self.max_prompt_chars <= 0:
             raise ValueError("provider policy max_prompt_chars must be positive")
         if self.max_response_chars <= 0:
@@ -976,7 +1027,7 @@ def _sanitized_evidence_payload(
 
 def _validate_provider_endpoint(provider: HTTPChatProvider, policy: ProviderPolicy) -> None:
     """Refuse a provider endpoint outside the policy prefixes or remote without permission."""
-    if not provider.endpoint.startswith(policy.allowed_endpoint_prefixes):
+    if not _endpoint_matches_prefix(provider.endpoint, policy):
         raise ValueError("physics debug provider endpoint is not allowed by policy")
     if not _endpoint_permitted(provider.endpoint, policy):
         raise ValueError("physics debug provider endpoint is not allowed unless remote providers are enabled")
@@ -984,7 +1035,7 @@ def _validate_provider_endpoint(provider: HTTPChatProvider, policy: ProviderPoli
 
 def _validate_guardrail_endpoint(provider: PhysicsDebugGuardrailProvider, policy: ProviderPolicy) -> None:
     """Refuse a guardrail endpoint outside the policy prefixes or remote without permission."""
-    if not provider.endpoint.startswith(policy.allowed_endpoint_prefixes):
+    if not _endpoint_matches_prefix(provider.endpoint, policy):
         raise ValueError("physics debug guardrail endpoint is not allowed by policy")
     if not _endpoint_permitted(provider.endpoint, policy):
         raise ValueError("physics debug guardrail endpoint is not allowed unless remote providers are enabled")

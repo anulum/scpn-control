@@ -694,35 +694,117 @@ def test_build_guardrail_provider_rejects_invalid_inputs(kwargs: dict[str, Any],
         build_guardrail_provider(model="m", provider_name="g", **kwargs)
 
 
-def test_remote_endpoints_are_rejected_without_explicit_allowlist() -> None:
-    # endpoint matches an allowed prefix yet resolves to a non-loopback host
-    """A remote endpoint is refused unless its host is explicitly allowed."""
+@pytest.mark.parametrize(
+    ("host", "policy", "match"),
+    [
+        # a host that only extends an allowed prefix string is outside the prefix
+        ("127.0.0.1.evil.example", ProviderPolicy(), "endpoint is not allowed by policy"),
+        # a remote host under an explicit prefix still needs remote providers enabled
+        (
+            "10.0.0.5",
+            ProviderPolicy(allowed_endpoint_prefixes=("http://10.0.0.5",)),
+            "endpoint is not allowed unless remote providers are enabled",
+        ),
+    ],
+    ids=["suffix-spoof", "remote-not-enabled"],
+)
+def test_remote_endpoints_are_rejected_without_explicit_allowlist(
+    host: str, policy: ProviderPolicy, match: str
+) -> None:
+    """A spoofed host fails the prefix check; a remote host needs remote providers enabled."""
     provider = HTTPChatProvider(
         provider_name="p",
-        endpoint="http://127.0.0.1.evil.example/v1/chat/completions",
+        endpoint=f"http://{host}/v1/chat/completions",
         model="m",
         transport=lambda payload: _safe_response(),
     )
-    with pytest.raises(ValueError, match="not allowed unless remote providers are enabled"):
-        provider.complete_json("prompt", ProviderPolicy())
+    with pytest.raises(ValueError, match=f"provider {match}"):
+        provider.complete_json("prompt", policy)
     guardrail = PhysicsDebugGuardrailProvider(
         provider_name="g",
-        endpoint="http://127.0.0.1.evil.example/v1/guardrails/physics-debug",
+        endpoint=f"http://{host}/v1/guardrails/physics-debug",
         model="m",
         profile="direct-json",
         transport=lambda payload: _safe_guardrail_review(),
     )
-    with pytest.raises(ValueError, match="guardrail endpoint is not allowed unless remote"):
+    with pytest.raises(ValueError, match=f"guardrail {match}"):
         guardrail.review(
             prompt="p",
             evidence=[{"evidence_id": "e"}],
             gaps=[],
             provider_metadata={},
             provider_output={},
-            policy=ProviderPolicy(),
+            policy=policy,
             safety_policy=PhysicsDebugSafetyPolicy(),
             guardrail_policy=PhysicsDebugGuardrailPolicy(),
         )
+
+
+@pytest.mark.parametrize(
+    ("prefix", "endpoint", "allowed"),
+    [
+        ("https://api.example.com", "https://api.example.com/v1/chat", True),
+        ("https://api.example.com", "https://api.example.com:8443/v1", True),
+        ("https://api.example.com", "https://api.example.com.evil.invalid/v1", False),
+        ("https://api.example.com", "https://api.example.com@evil.invalid/v1", False),
+        ("https://api.example.com", "https://user@api.example.com/v1", False),
+        ("https://api.example.com", "http://api.example.com/v1", False),
+        ("https://api.example.com:443", "https://api.example.com:4430/v1", False),
+        ("https://api.example.com/v1", "https://api.example.com/v1", True),
+        ("https://api.example.com/v1", "https://api.example.com/v1/chat", True),
+        ("https://api.example.com/v1", "https://api.example.com/v1x/chat", False),
+        ("https://api.example.com/v1/", "https://api.example.com/v2", False),
+        ("http://127.0.0.1", "http://127.0.0.1:notaport/v1", False),
+        ("http://127.0.0.1", "ftp://127.0.0.1/v1", False),
+    ],
+    ids=[
+        "host-path",
+        "host-any-port",
+        "suffix-spoof",
+        "userinfo-spoof",
+        "endpoint-userinfo",
+        "scheme",
+        "pinned-port",
+        "path-exact",
+        "path-child",
+        "path-sibling",
+        "path-trailing-slash",
+        "bad-port",
+        "non-http",
+    ],
+)
+def test_endpoint_prefixes_match_by_origin_and_path_segment(prefix: str, endpoint: str, allowed: bool) -> None:
+    """Prefixes match the scheme, host, any named port and whole path segments."""
+    policy = ProviderPolicy(allowed_endpoint_prefixes=(prefix,), allow_remote_providers=True)
+    assert pd._endpoint_permitted(endpoint, policy) is allowed
+
+
+@pytest.mark.parametrize(
+    "prefix",
+    ["ftp://127.0.0.1", "127.0.0.1", "http://user@127.0.0.1", "http://127.0.0.1:port"],
+    ids=["non-http", "no-scheme", "userinfo", "bad-port"],
+)
+def test_provider_policy_refuses_prefixes_that_are_not_plain_http_origins(prefix: str) -> None:
+    """A policy prefix must be an http(s) URL with a host and no user information."""
+    with pytest.raises(ValueError, match="must be http\\(s\\) URLs with a host and no user info"):
+        ProviderPolicy(allowed_endpoint_prefixes=(prefix,))
+
+
+def test_http_opener_drops_caller_headers_on_a_cross_origin_redirect(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A redirect between two permitted origins is followed without the caller's headers."""
+    _CaptureHandler.seen = []
+    capture = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _CaptureHandler)
+    threading.Thread(target=capture.serve_forever, daemon=True).start()
+    server, base = _serve_redirects(monkeypatch, f"http://localhost:{capture.server_address[1]}/ok")
+    request = urllib.request.Request(f"{base}/moved", headers={"Authorization": "Bearer local-test-token"})
+    try:
+        with pd._http_opener(ProviderPolicy()).open(request, timeout=5) as response:
+            assert response.status == 200
+    finally:
+        for running in (server, capture):
+            running.shutdown()
+            running.server_close()
+    assert _CaptureHandler.seen == [("GET /ok", None)]
 
 
 # ── advisory report schema admission (digest is last → no reseal) ─────

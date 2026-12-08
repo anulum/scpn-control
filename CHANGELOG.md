@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Security — 2026-12-08 — provider endpoint prefixes match by origin
+
+- A provider-policy prefix used to match any endpoint string that began
+  with it. With remote providers enabled, `https://api.example.com` also
+  admitted `https://api.example.com.evil.invalid/…` and
+  `https://api.example.com@evil.invalid/…`, and `https://host:80` admitted
+  port 8000. A prefix now matches by origin. The scheme and host must be
+  equal. A named port admits only that port; without one, any port of the
+  host is admitted. The path must equal the prefix path or continue it
+  after a `/`. Endpoints with user information never match, and a policy
+  refuses prefixes that are not plain `http(s)` URLs with a host.
+- A redirect that changes the origin, even between two permitted origins,
+  no longer carries the caller's headers, such as `Authorization`.
+- Under the default local-only policy, an endpoint such as
+  `http://127.0.0.1.evil.example/…` is now refused as outside the policy
+  prefixes rather than as a remote host.
+
 ### Security — 2026-12-08 — semgrep reads the checkout through a read-only mount
 
 - The semgrep step mounts the workspace into its container read-only
