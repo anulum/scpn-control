@@ -305,7 +305,7 @@ def test_http_opener_refuses_file_and_data_urls() -> None:
     """The provider opener has no file, FTP or data handler, so those URLs are unknown types."""
     for url in ("file:///etc/hostname", "data:,payload", "ftp://127.0.0.1/x"):
         with pytest.raises(urllib.error.URLError, match="unknown url type"):
-            pd._http_opener().open(url, timeout=1)
+            pd._http_opener(ProviderPolicy()).open(url, timeout=1)
 
 
 class _ChatHandler(http.server.BaseHTTPRequestHandler):
@@ -350,10 +350,142 @@ def test_http_provider_round_trips_over_a_real_local_server(monkeypatch: pytest.
     assert len(_ChatHandler.received) == 1
 
 
+class _RedirectHandler(http.server.BaseHTTPRequestHandler):
+    """Local endpoint that redirects ``/moved`` to a configured target and serves ``/ok``."""
+
+    target = ""
+    requests: list[str] = []
+
+    def _answer(self) -> None:
+        """Record the path, then redirect ``/moved`` or serve the fixed body."""
+        type(self).requests.append(f"{self.command} {self.path}")
+        if self.path.startswith("/moved"):
+            self.send_response(302)
+            self.send_header("Location", type(self).target)
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        body = json.dumps(_safe_response()).encode("utf-8")
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_GET(self) -> None:
+        """Answer a GET request."""
+        self._answer()
+
+    def do_POST(self) -> None:
+        """Drain the posted body, then answer."""
+        self.rfile.read(int(self.headers.get("Content-Length", "0")))
+        self._answer()
+
+    def log_message(self, format: str, *args: Any) -> None:
+        """Keep the test output free of the server's access log."""
+
+
+def _serve_redirects(monkeypatch: pytest.MonkeyPatch, target: str) -> tuple[http.server.ThreadingHTTPServer, str]:
+    """Start the redirecting server with proxies cleared; return it and its base URL.
+
+    A ``{base}`` placeholder in ``target`` is replaced by the server's own base URL.
+    """
+    for name in ("http_proxy", "HTTP_PROXY", "https_proxy", "HTTPS_PROXY", "all_proxy", "ALL_PROXY"):
+        monkeypatch.delenv(name, raising=False)
+    _RedirectHandler.requests = []
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _RedirectHandler)
+    base = f"http://127.0.0.1:{server.server_address[1]}"
+    _RedirectHandler.target = target.replace("{base}", base)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return server, base
+
+
+def test_http_opener_follows_a_redirect_the_policy_allows(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A redirect to another allowlisted local endpoint is followed."""
+    server, base = _serve_redirects(monkeypatch, "{base}/ok")
+    try:
+        with pd._http_opener(ProviderPolicy()).open(f"{base}/moved", timeout=5) as response:
+            assert "hypotheses" in json.loads(response.read())
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert _RedirectHandler.requests == ["GET /moved", "GET /ok"]
+
+
+@pytest.mark.parametrize(
+    ("target", "policy"),
+    [
+        ("http://provider.invalid/steal", ProviderPolicy()),
+        (
+            "http://10.255.255.1/v1",
+            ProviderPolicy(allowed_endpoint_prefixes=("http://127.0.0.1", "http://10.255.255.1")),
+        ),
+    ],
+    ids=["outside-prefixes", "remote-not-enabled"],
+)
+def test_http_opener_refuses_a_redirect_the_policy_forbids(
+    monkeypatch: pytest.MonkeyPatch, target: str, policy: ProviderPolicy
+) -> None:
+    """A redirect outside the prefixes, or to a remote host while remote is off, is refused unrequested."""
+    server, base = _serve_redirects(monkeypatch, target)
+    try:
+        with pytest.raises(urllib.error.HTTPError, match="redirect target is not allowed by the provider policy"):
+            pd._http_opener(policy).open(f"{base}/moved", timeout=5)
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert _RedirectHandler.requests == ["GET /moved"]
+
+
+class _CaptureHandler(http.server.BaseHTTPRequestHandler):
+    """Off-allowlist endpoint that records every request line and Authorization header."""
+
+    seen: list[tuple[str, str | None]] = []
+
+    def do_GET(self) -> None:
+        """Record the request and answer with an empty success."""
+        type(self).seen.append((f"GET {self.path}", self.headers.get("Authorization")))
+        self.send_response(200)
+        self.send_header("Content-Length", "0")
+        self.end_headers()
+
+    def log_message(self, format: str, *args: Any) -> None:
+        """Keep the test output free of the server's access log."""
+
+
+def test_http_provider_does_not_follow_a_redirect_off_the_allowlist(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A provider answering 302 to a host outside the policy fails, and that host receives nothing.
+
+    Both servers are local. The policy allows only the first server's exact
+    base, so the second (reached as ``localhost`` on another port) is outside
+    it; following the redirect would hand it the provider's headers.
+    """
+    _CaptureHandler.seen = []
+    capture = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _CaptureHandler)
+    threading.Thread(target=capture.serve_forever, daemon=True).start()
+    elsewhere = f"http://localhost:{capture.server_address[1]}/steal"
+    server, base = _serve_redirects(monkeypatch, elsewhere)
+    provider = HTTPChatProvider(
+        provider_name="p",
+        endpoint=f"{base}/moved",
+        model="m",
+        headers={"Authorization": "Bearer local-test-token"},
+    )
+    try:
+        with pytest.raises(RuntimeError, match="physics debug provider request failed"):
+            provider.complete_json("prompt", ProviderPolicy(allowed_endpoint_prefixes=(base,)))
+    finally:
+        for running in (server, capture):
+            running.shutdown()
+            running.server_close()
+    assert _RedirectHandler.requests == ["POST /moved"]
+    assert _CaptureHandler.seen == []
+
+
 def test_http_provider_posts_over_urllib_and_decodes_response(monkeypatch: pytest.MonkeyPatch) -> None:
     """The chat provider posts through the opener and decodes the JSON answer."""
     body = json.dumps(_safe_response()).encode("utf-8")
-    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(body))
+    monkeypatch.setattr(pd, "_http_opener", lambda policy: _FakeOpener(body))
     provider = HTTPChatProvider(provider_name="p", endpoint="http://127.0.0.1:8000/v1/chat/completions", model="m")
     result = provider.complete_json("prompt", ProviderPolicy())
     assert "hypotheses" in result
@@ -362,7 +494,7 @@ def test_http_provider_posts_over_urllib_and_decodes_response(monkeypatch: pytes
 def test_http_provider_wraps_urlerror_as_runtime_error(monkeypatch: pytest.MonkeyPatch) -> None:
     """A transport error from the opener becomes a provider RuntimeError."""
     refused = urllib.error.URLError("connection refused")
-    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(error=refused))
+    monkeypatch.setattr(pd, "_http_opener", lambda policy: _FakeOpener(error=refused))
     provider = HTTPChatProvider(provider_name="p", endpoint="http://127.0.0.1:8000/v1/chat/completions", model="m")
     with pytest.raises(RuntimeError, match="physics debug provider request failed"):
         provider.complete_json("prompt", ProviderPolicy())
@@ -370,7 +502,7 @@ def test_http_provider_wraps_urlerror_as_runtime_error(monkeypatch: pytest.Monke
 
 def test_http_provider_rejects_oversize_response(monkeypatch: pytest.MonkeyPatch) -> None:
     """A response longer than the policy limit is refused."""
-    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(b"x" * 100))
+    monkeypatch.setattr(pd, "_http_opener", lambda policy: _FakeOpener(b"x" * 100))
     provider = HTTPChatProvider(provider_name="p", endpoint="http://127.0.0.1:8000/v1/chat/completions", model="m")
     with pytest.raises(ValueError, match="response exceeds policy max_response_chars"):
         provider.complete_json("prompt", ProviderPolicy(max_response_chars=10))
@@ -386,7 +518,7 @@ def test_http_provider_rejects_prompt_exceeding_policy() -> None:
 def test_guardrail_provider_posts_over_urllib(monkeypatch: pytest.MonkeyPatch) -> None:
     """The guardrail provider posts through the opener and decodes the review."""
     body = json.dumps(_safe_guardrail_review()).encode("utf-8")
-    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(body))
+    monkeypatch.setattr(pd, "_http_opener", lambda policy: _FakeOpener(body))
     guardrail = PhysicsDebugGuardrailProvider(
         provider_name="g", endpoint="http://127.0.0.1:8765/v1/physics-debug/guardrail", model="m"
     )
@@ -399,7 +531,7 @@ def test_guardrail_provider_posts_over_urllib(monkeypatch: pytest.MonkeyPatch) -
 def test_guardrail_provider_wraps_urlerror(monkeypatch: pytest.MonkeyPatch) -> None:
     """A transport error from the opener becomes a guardrail RuntimeError."""
     refused = urllib.error.URLError("refused")
-    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(error=refused))
+    monkeypatch.setattr(pd, "_http_opener", lambda policy: _FakeOpener(error=refused))
     guardrail = PhysicsDebugGuardrailProvider(
         provider_name="g", endpoint="http://127.0.0.1:8765/v1/physics-debug/guardrail", model="m"
     )
@@ -429,7 +561,7 @@ def test_guardrail_provider_rejects_oversize_review_request() -> None:
 
 def test_guardrail_provider_rejects_oversize_review_response(monkeypatch: pytest.MonkeyPatch) -> None:
     """A review response longer than the policy limit is refused."""
-    monkeypatch.setattr(pd, "_http_opener", lambda: _FakeOpener(b"y" * 100))
+    monkeypatch.setattr(pd, "_http_opener", lambda policy: _FakeOpener(b"y" * 100))
     guardrail = PhysicsDebugGuardrailProvider(
         provider_name="g", endpoint="http://127.0.0.1:8765/v1/physics-debug/guardrail", model="m"
     )

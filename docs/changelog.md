@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+### Security — 2026-12-08 — physics-debug providers follow only allowed redirects
+
+- The HTTP chat and guardrail providers used a standard redirect handler.
+  `urllib` turns a redirected POST into a GET that keeps the caller's
+  non-content headers, so a provider answering 302 could send those
+  headers, including credentials, to a host outside the provider policy.
+  Every redirect target is now checked against the same policy as the
+  configured endpoint: an allowed prefix, and a loopback host unless remote
+  providers are enabled. Any other target raises `HTTPError`, which
+  reaches the caller as the existing provider-request failure.
+- Tests with real local servers cover three cases. A redirect to another
+  allowed endpoint is followed. Redirects outside the prefixes, or to a
+  remote host while remote providers are off, are refused before any
+  request. A provider redirected to a second local server outside its
+  policy fails, and that server receives nothing.
+
 ### Added — 2026-12-08 — workflow tests pin container images and the release attestations
 
 - A test refuses any `docker run` command, job container or service image

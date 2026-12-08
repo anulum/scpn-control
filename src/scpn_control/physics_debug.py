@@ -25,8 +25,9 @@ import urllib.parse
 import urllib.request
 from dataclasses import asdict, dataclass, field
 from datetime import UTC, datetime
+from http.client import HTTPMessage
 from pathlib import Path
-from typing import Any, Callable, Mapping, cast
+from typing import IO, Any, Callable, Mapping, cast
 
 from scpn_control._atomic import write_text_atomic
 
@@ -81,13 +82,73 @@ PROMPT_INJECTION_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
 ProviderTransport = Callable[[dict[str, Any]], Mapping[str, Any] | str | bytes]
 
 
-def _http_opener() -> urllib.request.OpenerDirector:
-    """Return an opener that can only speak HTTP and HTTPS.
+def _endpoint_permitted(endpoint: str, policy: ProviderPolicy) -> bool:
+    """Return whether ``endpoint`` matches a policy prefix and, when remote, remote providers are on.
+
+    Parameters
+    ----------
+    endpoint : str
+        Absolute URL of a provider endpoint or of a redirect target.
+    policy : ProviderPolicy
+        The provider policy whose prefixes and remote rule apply.
+
+    Returns
+    -------
+    bool
+        ``True`` when the URL starts with an allowed prefix and its host is a
+        local loopback name or the policy allows remote providers.
+    """
+    if not endpoint.startswith(policy.allowed_endpoint_prefixes):
+        return False
+    hostname = urllib.parse.urlparse(endpoint).hostname or ""
+    return hostname in LOCAL_PROVIDER_HOSTS or policy.allow_remote_providers
+
+
+class _PolicyRedirectHandler(urllib.request.HTTPRedirectHandler):
+    """Follow a redirect only to an endpoint the provider policy allows.
+
+    ``urllib`` turns a redirected POST into a GET that keeps the caller's
+    non-content headers, so an unchecked redirect could carry provider
+    credentials to another host. Each target is checked with the same rule as
+    the configured endpoint before it is requested.
+    """
+
+    def __init__(self, policy: ProviderPolicy) -> None:
+        """Keep the provider policy that every redirect target must satisfy."""
+        self._policy = policy
+
+    def redirect_request(
+        self,
+        req: urllib.request.Request,
+        fp: IO[bytes],
+        code: int,
+        msg: str,
+        headers: HTTPMessage,
+        newurl: str,
+    ) -> urllib.request.Request | None:
+        """Return the redirected request, or refuse a target outside the policy.
+
+        Raises
+        ------
+        urllib.error.HTTPError
+            The redirect target does not match a policy prefix, or is remote
+            while remote providers are disabled.
+        """
+        if not _endpoint_permitted(newurl, self._policy):
+            raise urllib.error.HTTPError(
+                newurl, code, "redirect target is not allowed by the provider policy", headers, fp
+            )
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _http_opener(policy: ProviderPolicy) -> urllib.request.OpenerDirector:
+    """Return an opener that speaks only HTTP and HTTPS and follows only allowed redirects.
 
     It carries the handlers of ``urllib.request.build_opener`` (environment
-    proxies, redirects, HTTP error processing) except the file, FTP and data
-    handlers, so a ``file:``, ``ftp:`` or ``data:`` URL fails as an unknown URL
-    type whatever the endpoint checks above it allow.
+    proxies, HTTP error processing) except the file, FTP and data handlers, so a
+    ``file:``, ``ftp:`` or ``data:`` URL fails as an unknown URL type whatever the
+    endpoint checks above it allow. Redirects are followed only to targets that
+    ``policy`` allows; any other target raises ``urllib.error.HTTPError``.
     """
     opener = urllib.request.OpenerDirector()
     for handler in (
@@ -96,7 +157,7 @@ def _http_opener() -> urllib.request.OpenerDirector:
         urllib.request.HTTPHandler(),
         urllib.request.HTTPSHandler(),
         urllib.request.HTTPDefaultErrorHandler(),
-        urllib.request.HTTPRedirectHandler(),
+        _PolicyRedirectHandler(policy),
         urllib.request.HTTPErrorProcessor(),
     ):
         opener.add_handler(handler)
@@ -303,7 +364,7 @@ class HTTPChatProvider:
         headers = {"Content-Type": "application/json", **dict(self.headers)}
         request = urllib.request.Request(self.endpoint, data=encoded, headers=headers, method="POST")
         try:
-            with _http_opener().open(request, timeout=self.timeout_seconds) as response:
+            with _http_opener(policy).open(request, timeout=self.timeout_seconds) as response:
                 body = cast(bytes, response.read(policy.max_response_chars + 1))
         except urllib.error.URLError as exc:
             raise RuntimeError(f"physics debug provider request failed: {exc}") from exc
@@ -404,7 +465,7 @@ class PhysicsDebugGuardrailProvider:
         headers = {"Content-Type": "application/json", **dict(self.headers)}
         request = urllib.request.Request(self.endpoint, data=encoded, headers=headers, method="POST")
         try:
-            with _http_opener().open(request, timeout=self.timeout_seconds) as response:
+            with _http_opener(policy).open(request, timeout=self.timeout_seconds) as response:
                 body = cast(bytes, response.read(policy.max_response_chars + 1))
         except urllib.error.URLError as exc:
             raise RuntimeError(f"physics debug guardrail request failed: {exc}") from exc
@@ -917,7 +978,7 @@ def _validate_provider_endpoint(provider: HTTPChatProvider, policy: ProviderPoli
     """Refuse a provider endpoint outside the policy prefixes or remote without permission."""
     if not provider.endpoint.startswith(policy.allowed_endpoint_prefixes):
         raise ValueError("physics debug provider endpoint is not allowed by policy")
-    if not provider.local_onsite and not policy.allow_remote_providers:
+    if not _endpoint_permitted(provider.endpoint, policy):
         raise ValueError("physics debug provider endpoint is not allowed unless remote providers are enabled")
 
 
@@ -925,7 +986,7 @@ def _validate_guardrail_endpoint(provider: PhysicsDebugGuardrailProvider, policy
     """Refuse a guardrail endpoint outside the policy prefixes or remote without permission."""
     if not provider.endpoint.startswith(policy.allowed_endpoint_prefixes):
         raise ValueError("physics debug guardrail endpoint is not allowed by policy")
-    if not provider.local_onsite and not policy.allow_remote_providers:
+    if not _endpoint_permitted(provider.endpoint, policy):
         raise ValueError("physics debug guardrail endpoint is not allowed unless remote providers are enabled")
 
 
