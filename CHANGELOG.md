@@ -2,6 +2,21 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-08 — serde_json 1.0.157 and a working cargo-deny job
+
+- Both Rust locks move serde_json from 1.0.154 (main workspace) and
+  1.0.150 (fuzz workspace) to 1.0.157, which fixes RUSTSEC-2026-0649 and
+  RUSTSEC-2026-0650. cargo-audit is clean on both locks and cargo-deny
+  passes its advisories, bans, licences and sources checks. No other
+  crate changes.
+- The cargo-deny job no longer uses the cargo-deny container action. That
+  container ships only Rust 1.85.0 and failed under the 1.98.0 toolchain
+  that `rust-toolchain.toml` pins. The job now installs the pinned
+  toolchain and cargo-deny 0.20.2 on the runner, as the audit job does,
+  and runs `cargo deny --all-features --log-level warn check` in
+  `scpn-control-rs`. The Rust toolchain contract now expects two pinned
+  1.98.0 toolchain steps with rustfmt and clippy in the security workflow.
+
 ### Added — 2026-12-08 — semgrep in CI, gitleaks in the hooks, Scorecard badge
 
 - The security job runs semgrep with the `p/python` and `p/security-audit`
