@@ -8,7 +8,7 @@
 
 [advisories]
 unmaintained = "all"
-yanked = "warn"
+yanked = "deny"
 # Expiring owner grants only. Each id must equal an active entry of
 # .github/rust-advisory-exceptions.json; tools/rust_advisory_exceptions.py fails
 # CI from the expiry date and when the crate is reachable outside build scripts.

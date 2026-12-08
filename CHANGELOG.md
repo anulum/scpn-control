@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — cargo-deny refuses yanked crates
+
+- `scpn-control-rs/deny.toml` sets `yanked = "deny"` instead of `"warn"`,
+  so a yanked crate in the lock fails the cargo-deny job, as it does in
+  SCPN Phase Orchestrator. Neither Rust lock has a yanked crate today.
+
 ### Fixed — 2026-12-08 — serde_json 1.0.157 and a working cargo-deny job
 
 - Both Rust locks move serde_json from 1.0.154 (main workspace) and
