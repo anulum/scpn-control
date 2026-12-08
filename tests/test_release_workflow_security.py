@@ -197,9 +197,68 @@ def test_release_attestation_is_pinned_and_job_scoped(name: str, attesting_job: 
     assert str(attest[0]["with"]["subject-path"]).strip()
 
 
+_WORKSPACE = re.compile(r"\$GITHUB_WORKSPACE|\$\{GITHUB_WORKSPACE\}|\$\{\{\s*github\.workspace\s*\}\}")
+_VOLUME = re.compile(r'(?:-v|--volume)(?:\s+|=)(?:"([^"]+)"|(\S+))')
+_MOUNT = re.compile(r'--mount(?:\s+|=)(?:"([^"]+)"|(\S+))')
+
+
+def _workspace_mounts(command: str) -> list[tuple[str, bool]]:
+    """Return each workspace mount of a ``docker run`` command with whether it is read-only.
+
+    ``-v``/``--volume`` mounts are ``source:target[:options]`` and are read-only
+    when the options name ``ro``; ``--mount`` specifications are read-only when
+    they carry ``readonly`` or ``ro``. Every spelling of the workspace path
+    counts: ``$GITHUB_WORKSPACE``, ``${GITHUB_WORKSPACE}`` and
+    ``${{ github.workspace }}``.
+    """
+    mounts: list[tuple[str, bool]] = []
+    command = re.sub(r"\$\{\{\s*github\.workspace\s*\}\}", "$GITHUB_WORKSPACE", command)
+    for quoted, bare in _VOLUME.findall(command):
+        spec = quoted or bare
+        if _WORKSPACE.match(spec):
+            source_and_rest = _WORKSPACE.sub("WORKSPACE", spec).split(":")
+            options = source_and_rest[2].split(",") if len(source_and_rest) > 2 else []
+            mounts.append((spec, "ro" in options))
+    for quoted, bare in _MOUNT.findall(command):
+        spec = quoted or bare
+        fields = [field.strip() for field in spec.split(",")]
+        sources = [field.split("=", 1)[1] for field in fields if field.split("=", 1)[0] in {"source", "src"}]
+        if any(_WORKSPACE.match(source) for source in sources):
+            mounts.append((spec, any(field in {"readonly", "ro", "readonly=true", "ro=true"} for field in fields)))
+    return mounts
+
+
+@pytest.mark.parametrize(
+    ("command", "expected"),
+    [
+        ('docker run -v "$GITHUB_WORKSPACE:/src:ro" img', [True]),
+        ("docker run -v $GITHUB_WORKSPACE:/src img", [False]),
+        ('docker run --volume="${GITHUB_WORKSPACE}:/src" img', [False]),
+        ('docker run --volume "${{ github.workspace }}:/src:ro,z" img', [True]),
+        ("docker run --mount type=bind,source=$GITHUB_WORKSPACE,target=/src img", [False]),
+        ("docker run --mount type=bind,src=${GITHUB_WORKSPACE},dst=/src,readonly img", [True]),
+        ("docker run -v /var/run/docker.sock:/var/run/docker.sock img", []),
+        ("docker run --mount type=bind,source=${{ github.workspace }},target=/src img", [False]),
+    ],
+    ids=[
+        "v-ro",
+        "v-rw",
+        "volume-braces",
+        "volume-expression-ro",
+        "mount-rw",
+        "mount-readonly",
+        "other-mount",
+        "mount-expression-unquoted",
+    ],
+)
+def test_workspace_mount_parser_reads_every_spelling(command: str, expected: list[bool]) -> None:
+    """The mount parser finds workspace mounts in every spelling and reads their mode."""
+    assert [read_only for _, read_only in _workspace_mounts(command)] == expected
+
+
 def test_workflow_containers_mount_the_workspace_read_only() -> None:
     """A ``docker run`` that mounts the checked-out workspace mounts it read-only."""
-    mounts: list[tuple[str, str]] = []
+    mounts: list[tuple[str, str, bool]] = []
     for name, workflow in _all_workflows():
         for job in _jobs(workflow).values():
             for step in job.get("steps", []):
@@ -208,9 +267,7 @@ def test_workflow_containers_mount_the_workspace_read_only() -> None:
                     continue
                 for command in script.replace("\\\n", " ").splitlines():
                     if "docker run" in command:
-                        mounts.extend(
-                            (name, mount) for mount in re.findall(r'-v\s+"?(\$GITHUB_WORKSPACE[^"\s]*)', command)
-                        )
+                        mounts.extend((name, spec, read_only) for spec, read_only in _workspace_mounts(command))
     assert mounts
-    for name, mount in mounts:
-        assert mount.endswith(":ro"), f"{name}: {mount}"
+    for name, spec, read_only in mounts:
+        assert read_only, f"{name}: {spec}"

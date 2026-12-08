@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Changed — 2026-12-08 — the read-only mount test reads every mount spelling
+
+- The workflow test that requires read-only workspace mounts now parses
+  `-v` and `--volume` (quoted or not, `=` or space) and `--mount` with
+  `source=`/`src=`. It recognises the workspace as `$GITHUB_WORKSPACE`,
+  `${GITHUB_WORKSPACE}` or `${{ github.workspace }}`, so another spelling
+  of a writable mount no longer passes it. A parametrised test pins the
+  parser on eight spellings.
+
 ### Security — 2026-12-08 — provider endpoint prefixes match by origin
 
 - A provider-policy prefix used to match any endpoint string that began
