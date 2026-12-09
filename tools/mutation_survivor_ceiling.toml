@@ -24,7 +24,7 @@ module = "src/scpn_control/control/volt_second_core.py"
 runner = "tools/mutation_runners/volt_second_core.sh"
 source_sha256 = "dd59652e79a8782418e3bc752b9f8675f71eb5331f72692e6097201acd67c8d7"
 mutants = 169
-survived = 82
+survived = 11
 timeout = 0
 
 [[targets]]

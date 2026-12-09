@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+### Tests — 2026-12-09 — volt-second core mutation survivors fall from 82 to 11
+
+- `tests/test_volt_second_core_contract.py` adds 42 tests of the volt-second core:
+  - exact values: the constants, unit conversions, the Ejima startup flux, the resistive ramp integral, the
+    flat-top duration with its 1 µA floor, and the linear ramp;
+  - the domain refusal of every input, with its exact message;
+  - overflow and underflow refusals;
+  - the profile and radial-grid refusals, reached through the bootstrap-current proxy.
+- The volt-second mutation runner includes the new file. `tools/mutation_survivor_ceiling.toml` lowers the
+  `volt-second-core` ceiling from 82 to 11 (`--lower`). `docs/validation/mutation_testing.md` classifies the 11
+  left as equivalent mutants.
+
 ### Tests — 2026-12-09 — PID mutation survivors fall from 15 to 1
 
 - `tests/test_pid_controller.py` anchors every PID error message. Six new tests pin the PID boundaries: equal

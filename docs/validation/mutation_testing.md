@@ -13,12 +13,12 @@ ceiling. The aim is to extend the target set over time, not to chase a perfect s
 | Target | Module | Tests (runner) | Mutants | Survived | Timed out |
 |---|---|---|---:|---:|---:|
 | `pid-controller` | `control/pid_controller.py` | `tests/test_pid_controller.py` (`pid_controller.sh`) | 74 | 1 | 0 |
-| `volt-second-core` | `control/volt_second_core.py` | `tests/test_volt_second_manager.py`, `test_volt_second_core_numeric.py`, `test_volt_second_profiles_numeric.py` (`volt_second_core.sh`) | 169 | 82 | 0 |
+| `volt-second-core` | `control/volt_second_core.py` | `tests/test_volt_second_manager.py`, `test_volt_second_core_numeric.py`, `test_volt_second_profiles_numeric.py`, `test_volt_second_core_contract.py` (`volt_second_core.sh`) | 169 | 11 | 0 |
 | `halo-current-model` | `control/_halo_current_model.py` | `tests/test_halo_re_physics.py`, `test_halo_nonfinite_guards.py`, `test_halo_re_numerical_guards.py` (`halo_current_model.sh`) | 146 | 72 | 0 |
 
 Measured on 2026-12-08 with mutmut 2.5.1 on Python 3.12 (`tools/mutation_survivor_ceiling.toml` records the counts with
 the SHA-256 of each module). The `pid-controller` ceiling was lowered from 15 to 1 on 2026-12-09, after the tests
-below killed 14 survivors.
+below killed 14 survivors. The `volt-second-core` ceiling was lowered from 82 to 11 the same day.
 
 Each target has a runner in `tools/mutation_runners/`. mutmut 2.5 splits its `--runner` option on whitespace and
 runs it without a shell, so the test command of each target lives in a script. The script runs only the tests of
@@ -93,3 +93,30 @@ The 15 first survivors fell into three groups.
   `kp*e + ki*Σe + kd*Δe` non-finite, through `inf` or through `0*inf = nan`. The second check therefore raises
   the same `ValueError` before any state changes. No input tells the two programs apart, so the ceiling keeps this
   one survivor.
+
+### `volt-second-core`
+
+The 82 first survivors had no test checking these kinds of behaviour:
+
+- **Exact values.** The constants, the µH and µΩ conversions, the Ejima flux, the resistive ramp integral, the
+  flat-top duration, its 1 µA floor and the ramp shape.
+- **The domain refusal of each input, with its exact message.** Many inputs were refused by a later check under a
+  different name, so the checks themselves were never exercised.
+- **The overflow and underflow refusals.**
+
+`tests/test_volt_second_core_contract.py` checks each of these. It reaches the profile validators through the public
+bootstrap-current proxy. These tests kill 71 survivors. The 11 left are equivalent:
+
+- **Unused defaults.** The default `minimum=1` of `_positive_int` and the default `nonnegative=False` of
+  `_finite_profile`. No caller relies on either: every call passes `minimum=2`, `positive=True` or
+  `nonnegative=True`, and a positive check fires before a nonnegative one.
+- **A dead half-condition.** `rho[0] < 0.0` in the radial-grid check runs after the nonnegative profile check, so
+  neither it nor its `rho[1]` mutant can be reached.
+- **Result guards that validated inputs make unreachable.** The `nonnegative` flags on the inductive flux, the
+  resistive ramp flux, the Ejima flux, the consumed flux and the flat-top duration fall in this group. Each is a
+  product, sum or quotient of inputs already checked to be nonnegative, or positive, so it is never negative.
+- **The driven-current guards.** Its name and its `positive` flag cannot be reached either. `max(…, 1e-6)` is
+  positive, and any overflow of `(I_p − I_bs) · 10⁶` is refused earlier by the inductive-flux check on the larger
+  `I_p · 10⁶`.
+- **The flat-top `ramp_flux` flag.** `remaining_flux` repeats the same check, with the same message, before any
+  result is formed.
