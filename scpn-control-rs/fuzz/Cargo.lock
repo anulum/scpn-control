@@ -141,7 +141,6 @@ dependencies = [
 name = "control-math"
 version = "0.1.0"
 dependencies = [
- "approx",
  "control-types",
  "lapack-sys 0.15.0",
  "ndarray",

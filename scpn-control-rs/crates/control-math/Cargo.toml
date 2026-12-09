@@ -24,7 +24,6 @@ ndarray-linalg = { workspace = true }
 rayon = { workspace = true }
 rustfft = { workspace = true }
 num-complex = { workspace = true }
-approx = { workspace = true }
 lapack-sys = "=0.15.0"
 openblas-src = { workspace = true }
 thiserror = { workspace = true }

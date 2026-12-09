@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Changed — 2026-12-09 — setup-node 7.2.0; an unused Rust dependency removed
+
+- Five workflows move `actions/setup-node` from 7.1.0 to 7.2.0, pinned by its release commit, as Dependabot
+  proposed.
+- `control-math` declared `approx` but no Rust source used the crate, so Dependabot proposed a major bump of a
+  dependency nothing needs. The declaration is removed from the crate and the workspace. `approx` 0.5 stays in
+  the locks only as the dependency ndarray uses. `cargo deny` reports advisories, bans, licences and sources ok,
+  and `cargo audit` is clean on the fuzz lock.
+
 ### Changed — 2026-12-09 — YAML files are linted at commit and in CI
 
 - A strict `yamllint` hook (1.38.0, from the hash-locked `requirements/ci-lint.txt`) checks every YAML file. The
