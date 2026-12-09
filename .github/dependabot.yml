@@ -28,7 +28,7 @@ updates:
     schedule:
       interval: "weekly"
     commit-message:
-      prefix: "deps"
+      prefix: "build(deps)"
     # The locks are hash-checked pip-compile outputs chained through
     # `-c ci-deps.txt` and similar constraints. Dependabot's relock cannot
     # resolve that chain: every release of a pinned constraint (click 8.5.1,
@@ -50,7 +50,7 @@ updates:
     schedule:
       interval: "weekly"
     commit-message:
-      prefix: "deps(rust)"
+      prefix: "build(deps/rust)"
     ignore:
       - dependency-name: "ndarray"
         versions:
@@ -77,7 +77,7 @@ updates:
       - dependency-name: "*"
     rebase-strategy: "disabled"
     commit-message:
-      prefix: "deps(studio-web)"
+      prefix: "build(deps/studio-web)"
     labels:
       - "dependencies"
       - "javascript"

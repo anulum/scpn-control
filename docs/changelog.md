@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+### Changed — 2026-12-09 — commit subjects follow Conventional Commits, checked at commit and in CI
+
+- A `conventional-subject` commit-msg hook, `tools/check_commit_subject.py`, refuses a subject outside the
+  uniform form `type(scope)!: summary`, where the type is build, chore, ci, docs, feat, fix, perf, refactor, revert,
+  security, style or test. The CI commit check applies the same pattern to every new non-bot commit in the pushed
+  range, beside the authorship check. The report never echoes the message text.
+- A plain `pre-commit install` now also installs the commit-msg hooks. Hooks without explicit stages run once per
+  commit, at the pre-commit stage.
+- The Dependabot commit prefixes move to `build(deps)`, `build(deps/rust)` and `build(deps/studio-web)`.
+  `CONTRIBUTING.md` states the rule.
+
 ### Tests — 2026-12-09 — halo current model mutation survivors fall from 72 to 1
 
 - `tests/test_halo_current_contract.py` compares the halo current model with an independent transcription of

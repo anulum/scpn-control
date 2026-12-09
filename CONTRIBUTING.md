@@ -123,8 +123,10 @@ COULOMB_LOG = 15.0  # dimensionless, Wesson Ch.14
 **No cargo-cult typing.** Type hints are mandatory on public API signatures.
 Internal helpers do not need annotations nobody checks.
 
-**Commit messages**: imperative mood, under 72 characters, no filler.
-`Fix Riccati sign error in H-inf observer` -- not a paragraph about what
+**Commit messages**: a Conventional Commits subject, `type(scope): summary`, where the type is one of build,
+chore, ci, docs, feat, fix, perf, refactor, revert, security, style or test; imperative mood, under 72
+characters, no filler. The `conventional-subject` commit-msg hook and the CI commit check refuse other forms.
+`fix(control): correct the Riccati sign in the H-inf observer` -- not a paragraph about what
 was comprehensively addressed.
 
 ## Submitting changes

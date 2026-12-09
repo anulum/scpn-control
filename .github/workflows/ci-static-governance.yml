@@ -240,11 +240,12 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
           python-version: "3.12"
-      - name: Verify commit authorship lines
+      - name: Verify commit authorship lines and subject form
         env:
           PUSH_BEFORE: ${{ github.event.before }}
           PR_BASE: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.sha }}
+          SUBJECT_PATTERN: '^(?:build|chore|ci|docs|feat|fix|perf|refactor|revert|security|style|test)(?:\([a-z0-9._/-]+\))?!?: \S'
         run: |
           set -euo pipefail
           start="${PR_BASE:-$PUSH_BEFORE}"
@@ -275,3 +276,6 @@ jobs:
             exit 0
           fi
           python tools/check_commit_authorship.py "${message_files[@]}"
+          for message_file in "${message_files[@]}"; do
+            python tools/check_commit_subject.py --pattern "$SUBJECT_PATTERN" "$message_file"
+          done

@@ -6,6 +6,11 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — .pre commit config.
 
+# A plain `pre-commit install` also installs the commit-msg hooks; hooks without
+# explicit stages run once per commit, at the pre-commit stage.
+default_install_hook_types: [pre-commit, commit-msg]
+default_stages: [pre-commit]
+
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
     rev: cef0300fd0fc4d2a87a85fa2093c6b283ea36f4b  # v5.0.0
@@ -169,3 +174,10 @@ repos:
         entry: python tools/check_commit_authorship.py
         language: system
         stages: [commit-msg]
+
+      - id: conventional-subject
+        name: Conventional commit subject
+        entry: python tools/check_commit_subject.py
+        language: system
+        stages: [commit-msg]
+        args: ['--pattern', '^(?:build|chore|ci|docs|feat|fix|perf|refactor|revert|security|style|test)(?:\([a-z0-9._/-]+\))?!?: \S']
