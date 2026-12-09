@@ -23,6 +23,8 @@
   absolute paths, drives, backslashes and parent segments are all refused. New tests cover each spelling.
 - The gate's messages name its pin file, `requirements/ci-mutation.txt`, with forward slashes on every platform;
   on Windows they printed backslashes.
+- The gate exports the committed tree with `core.autocrlf` off. A checkout that converts line endings, such as the
+  default on Windows, therefore gives the same bytes and the same source digests as every other platform.
 
 ### Added — 2026-12-08 — mutation testing against a survivor ceiling
 

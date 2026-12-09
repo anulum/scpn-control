@@ -345,7 +345,10 @@ def export_head(repo: Path, destination: Path) -> None:
     """
     if not destination.is_dir() or any(destination.iterdir()):
         raise ValueError(f"export directory must exist and be empty: {destination}")
-    archive = _git(repo, ["archive", "--format=tar", "HEAD"])
+    # Without this the archive applies the host's ``core.autocrlf``, so a
+    # Windows checkout would export CRLF bytes whose digest differs from the
+    # committed source and from every other platform's measurement.
+    archive = _git(repo, ["-c", "core.autocrlf=false", "archive", "--format=tar", "HEAD"])
     with tarfile.open(fileobj=io.BytesIO(archive)) as tar:
         tar.extractall(destination, filter="data")
 

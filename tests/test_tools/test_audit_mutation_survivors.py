@@ -316,6 +316,16 @@ def test_export_writes_the_committed_tree_into_an_empty_directory(tmp_path: Path
         gate.export_head(repo, destination)
 
 
+def test_export_keeps_the_committed_bytes_whatever_the_line_ending_setting(tmp_path: Path) -> None:
+    """With ``core.autocrlf`` on, the export still holds the committed LF bytes, so digests match everywhere."""
+    repo = _repository(tmp_path)
+    _git(repo, "config", "core.autocrlf", "true")
+    destination = tmp_path / "export"
+    destination.mkdir()
+    gate.export_head(repo, destination)
+    assert (destination / "src" / "pkg" / "step.py").read_bytes() == MODULE_SOURCE.encode()
+
+
 def test_measure_refuses_a_missing_module_or_runner(tmp_path: Path) -> None:
     """The measurement checks its inputs before it starts the tool."""
     target = gate.Target("step", "src/pkg/step.py", "tools/run_step.sh", "0" * 64, 0, 0, 0)
