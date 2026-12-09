@@ -12,12 +12,13 @@ ceiling. The aim is to extend the target set over time, not to chase a perfect s
 
 | Target | Module | Tests (runner) | Mutants | Survived | Timed out |
 |---|---|---|---:|---:|---:|
-| `pid-controller` | `control/pid_controller.py` | `tests/test_pid_controller.py` (`pid_controller.sh`) | 74 | 15 | 0 |
+| `pid-controller` | `control/pid_controller.py` | `tests/test_pid_controller.py` (`pid_controller.sh`) | 74 | 1 | 0 |
 | `volt-second-core` | `control/volt_second_core.py` | `tests/test_volt_second_manager.py`, `test_volt_second_core_numeric.py`, `test_volt_second_profiles_numeric.py` (`volt_second_core.sh`) | 169 | 82 | 0 |
 | `halo-current-model` | `control/_halo_current_model.py` | `tests/test_halo_re_physics.py`, `test_halo_nonfinite_guards.py`, `test_halo_re_numerical_guards.py` (`halo_current_model.sh`) | 146 | 72 | 0 |
 
 Measured on 2026-12-08 with mutmut 2.5.1 on Python 3.12 (`tools/mutation_survivor_ceiling.toml` records the counts with
-the SHA-256 of each module).
+the SHA-256 of each module). The `pid-controller` ceiling was lowered from 15 to 1 on 2026-12-09, after the tests
+below killed 14 survivors.
 
 Each target has a runner in `tools/mutation_runners/`. mutmut 2.5 splits its `--runner` option on whitespace and
 runs it without a shell, so the test command of each target lives in a script. The script runs only the tests of
@@ -70,3 +71,25 @@ python tools/audit_mutation_survivors.py --rebaseline    # after a target module
 
 A recorded survivor is not classified. It may be an equivalent mutant, one that cannot change behaviour, or a real
 gap in the tests. Each one needs a look before a test is written for it.
+
+## Classified survivors
+
+### `pid-controller`
+
+The 15 first survivors fell into three groups.
+
+- **Seven message mutants.** These wrapped an error text in `XX…XX`. The tests matched the text with a
+  substring search, so the mutants passed. The tests now anchor each message (`^…$`), which pins the public error
+  text.
+- **Seven boundary mutants.** No test exercised these boundaries. New tests cover each one:
+  - equal output limits pin the output;
+  - a fractional slew limit is valid;
+  - the slew limit measures the change from the last output;
+  - a change equal to the slew limit passes unmodified, bit for bit;
+  - a small same-direction clamp still freezes the integral;
+  - a reset clears both the integral and the derivative memory.
+- **One equivalent mutant.** It replaces `and` with `or` in the first finiteness check of `step`. The check can
+  only fail when the derivative difference or the candidate sum overflows. Either overflow makes
+  `kp*e + ki*Σe + kd*Δe` non-finite, through `inf` or through `0*inf = nan`. The second check therefore raises
+  the same `ValueError` before any state changes. No input tells the two programs apart, so the ceiling keeps this
+  one survivor.

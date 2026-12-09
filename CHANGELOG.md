@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Tests — 2026-12-09 — PID mutation survivors fall from 15 to 1
+
+- `tests/test_pid_controller.py` anchors every PID error message. Six new tests pin the PID boundaries: equal
+  output limits, a fractional slew limit, the change measured from the last output, a change equal to the slew
+  limit, a small same-direction anti-windup clamp, and the memory a reset clears. These tests kill 14 of the 15
+  recorded mutation survivors.
+- `tools/mutation_survivor_ceiling.toml` lowers the `pid-controller` ceiling from 15 to 1 (`--lower`).
+  `docs/validation/mutation_testing.md` classifies the survivors; the one left is an equivalent mutant.
+
 ### Security — 2026-12-09 — serde 1.0.229 was yanked; the Rust lock moves to 1.0.230
 
 - The `serde`, `serde_core` and `serde_derive` 1.0.229 releases were yanked on crates.io after they entered

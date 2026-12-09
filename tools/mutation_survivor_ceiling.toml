@@ -15,7 +15,7 @@ module = "src/scpn_control/control/pid_controller.py"
 runner = "tools/mutation_runners/pid_controller.sh"
 source_sha256 = "823ef81505b60c489e6a864f8b586ef7dc09b3b95e0878d4586aa56d80d464c5"
 mutants = 74
-survived = 15
+survived = 1
 timeout = 0
 
 [[targets]]
