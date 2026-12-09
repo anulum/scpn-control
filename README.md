@@ -219,7 +219,7 @@ blocked until the required external artefacts exist.
 ## Capability Inventory
 
 <!-- capability-snapshot:start -->
-**Capability Inventory**
+**Capability inventory:** each count is read from the repository tree.
 
 | Surface | Count |
 | --- | ---: |

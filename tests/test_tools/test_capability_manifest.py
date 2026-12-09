@@ -185,7 +185,7 @@ def test_fixture_repo_outputs_and_cli_are_generated(tmp_path: Path, monkeypatch:
     capability_tool.write_outputs(tmp_path)
     assert capability_tool.check_outputs(tmp_path) == []
     assert capability_tool.extract_readme_block((tmp_path / "README.md").read_text(encoding="utf-8")).startswith(
-        "**Capability Inventory**"
+        "**Capability inventory:** each count is read from the repository tree."
     )
 
     monkeypatch.chdir(tmp_path)
@@ -270,7 +270,7 @@ def test_markdown_snapshot_is_readme_safe(actual_manifest: dict[str, Any]) -> No
     manifest = actual_manifest
     markdown = capability_tool.render_markdown(manifest)
 
-    assert markdown.startswith("**Capability Inventory**\n")
+    assert markdown.startswith("**Capability inventory:** each count is read from the repository tree.\n")
     first_lines = "\n".join(markdown.splitlines()[:8])
     assert "SPDX-License-Identifier" not in first_lines
     assert "Commercial license available" not in first_lines

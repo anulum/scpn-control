@@ -1,4 +1,4 @@
-**Capability Inventory**
+**Capability inventory:** each count is read from the repository tree.
 
 | Surface | Count |
 | --- | ---: |

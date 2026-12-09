@@ -62,7 +62,7 @@ def render_markdown(manifest: dict[str, Any]) -> str:
         ("GitHub Actions workflows", counts["workflow_count"]),
     ]
     lines = [
-        "**Capability Inventory**",
+        "**Capability inventory:** each count is read from the repository tree.",
         "",
         "| Surface | Count |",
         "| --- | ---: |",

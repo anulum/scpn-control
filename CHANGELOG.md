@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-09 — two generated documents render as written
+
+- The physics traceability report showed the burn-control alpha power density without its reactivity factor. The
+  registry wrote it as `<sigma v>`, which Markdown renderers treat as an unknown HTML tag and drop. The registry now
+  writes `⟨σv⟩`, and the report is regenerated.
+- The capability snapshot (`docs/_generated/capability_snapshot.md`, also embedded in the README) opened with a bold
+  line that stood in for a heading. It now opens with a bold lead-in sentence; the fragment still carries no document
+  heading.
+
 ### Tests — 2026-12-09 — the TOML formatting policy is pinned by tests
 
 - `tests/test_toml_format_policy.py` pins the toml-sort hook:
