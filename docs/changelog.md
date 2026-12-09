@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Tests — 2026-12-09 — the TOML formatting policy is pinned by tests
+
+- `tests/test_toml_format_policy.py` pins the toml-sort hook:
+  - its check mode and settings;
+  - its exclusions, which must match exactly the two byte-frozen files and the two Cargo lock files among the
+    tracked TOML and lock files;
+  - the presence of the two guards that freeze those files;
+  - the hash-locked tool lock that the pre-commit workflow installs.
+
 ### Changed — 2026-12-09 — TOML files are formatted by toml-sort, checked at commit and in CI
 
 - A `toml-sort --check` hook (0.26.0, from the hash-locked `requirements/ci-lint.txt`) checks every TOML file:
