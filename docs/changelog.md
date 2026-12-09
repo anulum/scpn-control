@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security — 2026-12-09 — serde 1.0.229 was yanked; the Rust lock moves to 1.0.230
+
+- The `serde`, `serde_core` and `serde_derive` 1.0.229 releases were yanked on crates.io after they entered
+  `scpn-control-rs/Cargo.lock`. Since yanked crates are denied, the dependency gate failed. The lock now pins the
+  1.0.230 releases; no other crate changed. `cargo deny` reports advisories, bans, licences and sources ok.
+
 ### Security — 2026-12-08 — workflow hardening: checkout credentials, a dispatch input, two workflow linters
 
 - Every `actions/checkout` step now sets `persist-credentials: false` (40 steps in 17 workflows), so no job keeps
