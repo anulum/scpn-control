@@ -9,3 +9,5 @@
 PyYAML==6.0.3
 ruff==0.16.10
 zizmor==1.33.1
+# YAML structure and style hook (pre-commit and CI)
+yamllint==1.38.0

@@ -169,6 +169,12 @@ repos:
         pass_filenames: false
         files: ^(src/scpn_control/|docs/api\.md|tools/check_docs_coverage\.py)
 
+      - id: yamllint
+        name: YAML structure and style
+        entry: yamllint --strict
+        language: system
+        types: [yaml]
+
       - id: check-commit-authorship
         name: commit authorship line
         entry: python tools/check_commit_authorship.py

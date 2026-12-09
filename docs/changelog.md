@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed — 2026-12-09 — YAML files are linted at commit and in CI
+
+- A strict `yamllint` hook (1.38.0, from the hash-locked `requirements/ci-lint.txt`) checks every YAML file. The
+  style in `.yamllint.yml` extends the default rule set: it relaxes line length and the document-start marker and
+  requires consistent sequence indentation. `tests/test_yaml_lint_policy.py` keeps the hook strict and unfiltered
+  and the tool hash-locked.
+- `mkdocs.yml` indents its nested navigation sequences consistently. The parsed configuration is unchanged.
+
 ### Changed — 2026-12-09 — commit subjects follow Conventional Commits, checked at commit and in CI
 
 - A `conventional-subject` commit-msg hook, `tools/check_commit_subject.py`, refuses a subject outside the
