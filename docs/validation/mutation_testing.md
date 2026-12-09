@@ -14,11 +14,12 @@ ceiling. The aim is to extend the target set over time, not to chase a perfect s
 |---|---|---|---:|---:|---:|
 | `pid-controller` | `control/pid_controller.py` | `tests/test_pid_controller.py` (`pid_controller.sh`) | 74 | 1 | 0 |
 | `volt-second-core` | `control/volt_second_core.py` | `tests/test_volt_second_manager.py`, `test_volt_second_core_numeric.py`, `test_volt_second_profiles_numeric.py`, `test_volt_second_core_contract.py` (`volt_second_core.sh`) | 169 | 11 | 0 |
-| `halo-current-model` | `control/_halo_current_model.py` | `tests/test_halo_re_physics.py`, `test_halo_nonfinite_guards.py`, `test_halo_re_numerical_guards.py` (`halo_current_model.sh`) | 146 | 72 | 0 |
+| `halo-current-model` | `control/_halo_current_model.py` | `tests/test_halo_re_physics.py`, `test_halo_nonfinite_guards.py`, `test_halo_re_numerical_guards.py`, `test_halo_current_contract.py` (`halo_current_model.sh`) | 146 | 1 | 0 |
 
 Measured on 2026-12-08 with mutmut 2.5.1 on Python 3.12 (`tools/mutation_survivor_ceiling.toml` records the counts with
 the SHA-256 of each module). The `pid-controller` ceiling was lowered from 15 to 1 on 2026-12-09, after the tests
-below killed 14 survivors. The `volt-second-core` ceiling was lowered from 82 to 11 the same day.
+below killed 14 survivors. The `volt-second-core` ceiling was lowered from 82 to 11, and the
+`halo-current-model` ceiling from 72 to 1, the same day.
 
 Each target has a runner in `tools/mutation_runners/`. mutmut 2.5 splits its `--runner` option on whitespace and
 runs it without a shell, so the test command of each target lives in a script. The script runs only the tests of
@@ -120,3 +121,25 @@ bootstrap-current proxy. These tests kill 71 survivors. The 11 left are equivale
   `I_p · 10⁶`.
 - **The flat-top `ramp_flux` flag.** `remaining_flux` repeats the same check, with the same message, before any
   result is formed.
+
+### `halo-current-model`
+
+The 72 first survivors changed the circuit or its integration: the vacuum permeability, the default geometry and
+wall, the halo resistance, the halo and plasma inductances, the time-constant floor, the Euler update, the
+current floors, the unit scales, the TPF ratio and the wall force. Other survivors renamed an input in its
+refusal. No test compared the outputs with the documented circuit.
+
+`tests/test_halo_current_contract.py` now compares the model with an independent transcription of that circuit
+and its Euler step. The comparison covers six cases:
+
+- the ITER default case;
+- a stiff wall, whose halo current overshoots to the zero floor;
+- a quench faster than the step, whose plasma current reaches the zero floor;
+- a vanishing resistance, which reaches the time-constant floor;
+- a vanishing inductance, which reaches the inductance floor;
+- an uneven final step.
+
+The file also checks the defaults, the inclusive boundaries and every refusal message. These tests kill 71
+survivors. The one left is equivalent: `peak_tpf_product` falls back to a constant when the trace is empty. The trace
+is never empty, because the step count is the ceiling of a positive duration over a positive step, so it is at
+least one.

@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Tests — 2026-12-09 — halo current model mutation survivors fall from 72 to 1
+
+- `tests/test_halo_current_contract.py` compares the halo current model with an independent transcription of
+  its documented L/R circuit and Euler integration. It covers the ITER default and five cases that reach the
+  current, time-constant and inductance floors or an uneven final step. It also checks the defaults, the
+  inclusive boundaries and every refusal message.
+- The halo mutation runner includes the new file. `tools/mutation_survivor_ceiling.toml` lowers the
+  `halo-current-model` ceiling from 72 to 1 (`--lower`). The one survivor left, an unreachable fallback for an
+  empty trace, is classified as equivalent in `docs/validation/mutation_testing.md`.
+
 ### Tests — 2026-12-09 — volt-second core mutation survivors fall from 82 to 11
 
 - `tests/test_volt_second_core_contract.py` adds 42 tests of the volt-second core:

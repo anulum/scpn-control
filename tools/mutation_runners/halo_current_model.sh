@@ -14,4 +14,4 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 VENV_PY="${VENV_PY:-$(command -v python)}"
-exec "$VENV_PY" -m pytest -x -q -p no:cacheprovider tests/test_halo_re_physics.py tests/test_halo_nonfinite_guards.py tests/test_halo_re_numerical_guards.py
+exec "$VENV_PY" -m pytest -x -q -p no:cacheprovider tests/test_halo_re_physics.py tests/test_halo_nonfinite_guards.py tests/test_halo_re_numerical_guards.py tests/test_halo_current_contract.py

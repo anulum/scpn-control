@@ -33,5 +33,5 @@ module = "src/scpn_control/control/_halo_current_model.py"
 runner = "tools/mutation_runners/halo_current_model.sh"
 source_sha256 = "9b1697ce60a6cfddb28678f845bb30f04ee69e0741697ae3dc1b33a55fd136ff"
 mutants = 146
-survived = 72
+survived = 1
 timeout = 0
