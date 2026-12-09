@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+### Changed — 2026-12-09 — TOML files are formatted by toml-sort, checked at commit and in CI
+
+- A `toml-sort --check` hook (0.26.0, from the hash-locked `requirements/ci-lint.txt`) checks every TOML file:
+  tables keep their order, inline arrays use four spaces and a trailing comma.
+- Five files were reformatted with the parsed content unchanged: `benchmarks/producer_registry.toml`,
+  `scpn-control-rs/deny.toml`, `tools/api_contract_registry.toml`, `tools/capability_manifest.toml` and
+  `tools/document_link_policy.toml`.
+- Three kinds of file are excluded:
+  - the Cargo lock files, which cargo writes;
+  - `pyproject.toml`, which the changed-Python checks hold byte-identical to their recorded origin revision;
+  - `tools/source_header_policy.toml`, which the changed-source selector holds byte-identical.
+
+  Each guard admits a change only through a reviewed update.
+
 ### Changed — 2026-12-09 — setup-node 7.2.0; an unused Rust dependency removed
 
 - Five workflows move `actions/setup-node` from 7.1.0 to 7.2.0, pinned by its release commit, as Dependabot

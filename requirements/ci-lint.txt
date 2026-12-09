@@ -101,6 +101,14 @@ ruff==0.16.10 \
     --hash=sha256:eff4728c4eaae93f0955cd264d24b2ab348e74bf59986ccf282ba6dc16b3b017 \
     --hash=sha256:f33f43a864a8483eebd160e713336c8bab02c934feaff0a33cf5ccb41546d09a
     # via -r requirements/ci-lint.in
+toml-sort==0.26.0 \
+    --hash=sha256:03090d3d1a3e2c059059090e5be4a6d040ecb070ee44f02f3f44a1dc84a9cde0 \
+    --hash=sha256:817472aa1f1aff3d8897db694022e070879ca71cc95ae1216604d00f355c2e8d
+    # via -r requirements/ci-lint.in
+tomlrt==2.3.5 \
+    --hash=sha256:a1d37de4c031d802b3aa6dfb41045ba273ce86ff542de5d90c959f43c0809626 \
+    --hash=sha256:f39174142230f5a96db042c36e3d63aa07fae98acaf7715d4f76ee9007e32e52
+    # via toml-sort
 yamllint==1.38.0 \
     --hash=sha256:09e5f29531daab93366bb061e76019d5e91691ef0a40328f04c927387d1d364d \
     --hash=sha256:fc394a5b3be980a4062607b8fdddc0843f4fa394152b6da21722f5d59013c220

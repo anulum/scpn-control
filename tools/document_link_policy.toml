@@ -29,6 +29,5 @@ transient_statuses = [408, 425, 429, 500, 502, 503, 504]
 restricted_statuses = [401, 403]
 permanent_statuses = [404, 410]
 secret_query_keys = ["access_token", "api_key", "apikey", "auth", "authorization", "key", "password", "secret", "sig", "signature", "token"]
-
 # These schemes identify citations or local contact actions, not crawl targets.
 ignored_schemes = ["doi", "mailto", "tel"]

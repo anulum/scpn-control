@@ -175,6 +175,17 @@ repos:
         language: system
         types: [yaml]
 
+      - id: toml-sort
+        name: TOML formatting
+        entry: toml-sort --check --no-sort-tables --spaces-indent-inline-array 4 --trailing-comma-inline-array
+        language: system
+        types: [toml]
+        # Cargo writes its lock files. Two files are byte-frozen by reviewed-update
+        # guards: tools/changed_python_checks.py refuses a changed pyproject.toml
+        # against the recorded origin revision, and tools/source_quality_scope.py
+        # refuses any byte change to the source-header policy.
+        exclude: ^(pyproject\.toml|tools/source_header_policy\.toml|scpn-control-rs/(fuzz/)?Cargo\.lock)$
+
       - id: check-commit-authorship
         name: commit authorship line
         entry: python tools/check_commit_authorship.py
