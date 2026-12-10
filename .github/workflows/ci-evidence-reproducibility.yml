@@ -20,7 +20,7 @@ env:
 jobs:
   # ─── Job 4b: Data manifest provenance gate ───
   data-manifest-gate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -42,7 +42,7 @@ jobs:
 
   # ─── Job 4d: Release evidence gate ───
   release-evidence-gate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -75,7 +75,7 @@ jobs:
   # --fail-on-stale is enabled only after the stale inventory is rerun or an
   # explicit private waiver has been recorded.
   evidence-inventory:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0

@@ -20,7 +20,7 @@ env:
 jobs:
   # ─── Job 4c: Capability manifest gate ───
   capability-manifest-gate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -46,7 +46,7 @@ jobs:
 
   # ─── Job 11: Python lint (ruff) ───
   python-lint:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -246,7 +246,7 @@ jobs:
   # canonical authorship line and no legacy Co-Authored-By trailer, so a
   # commit made with --no-verify cannot bypass the policy silently.
   commit-authorship:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0

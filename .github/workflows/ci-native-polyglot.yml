@@ -20,7 +20,7 @@ env:
 jobs:
   # ─── Job 6: Rust tests ───
   rust-tests:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: scpn-control-rs
@@ -67,7 +67,7 @@ jobs:
   # ─── Job 7: Rust-Python interop ───
   rust-python-interop:
     needs: rust-tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -169,7 +169,7 @@ jobs:
 
   # ─── Job 18: Lean formal proofs ───
   lean-proofs:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0

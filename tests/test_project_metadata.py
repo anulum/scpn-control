@@ -66,7 +66,7 @@ def test_python_and_spo_dependency_contract_is_bounded_and_locked() -> None:
     # Each supported version runs in its own Ubuntu test lane (sharded in CI).
     assert "lane: [linux-3.11, linux-3.12, linux-3.13, windows-3.12, macos-3.12]" in workflow
     for version in ("3.11", "3.12", "3.13"):
-        assert f'{{lane: linux-{version}, os: ubuntu-latest, python-version: "{version}"}}' in workflow
+        assert f'{{lane: linux-{version}, os: ubuntu-24.04, python-version: "{version}"}}' in workflow
 
 
 def _write_release_metadata(root: Path, version: str) -> None:

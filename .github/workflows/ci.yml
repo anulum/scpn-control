@@ -76,7 +76,7 @@ jobs:
       - rust-benchmark
       - security-supply-chain
       - product-deployment
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     if: always()
     steps:
       - name: Harden the runner and record its egress

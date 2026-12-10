@@ -60,7 +60,7 @@ concurrency:
 
 jobs:
   mutation-survivors:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 120
     steps:
       - name: Harden the runner and record its egress

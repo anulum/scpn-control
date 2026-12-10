@@ -24,7 +24,7 @@ jobs:
   # ─── Job 1: Python tests, in duration-balanced shards ───
   python-test-timing:
     # One timing snapshot per run; a cache miss is a cold, complete run.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
       - name: Harden the runner and record its egress
@@ -65,9 +65,9 @@ jobs:
         lane: [linux-3.11, linux-3.12, linux-3.13, windows-3.12, macos-3.12]
         shard: [1, 2, 3, 4, 5, 6]
         include:
-          - {lane: linux-3.11, os: ubuntu-latest, python-version: "3.11"}
-          - {lane: linux-3.12, os: ubuntu-latest, python-version: "3.12"}
-          - {lane: linux-3.13, os: ubuntu-latest, python-version: "3.13"}
+          - {lane: linux-3.11, os: ubuntu-24.04, python-version: "3.11"}
+          - {lane: linux-3.12, os: ubuntu-24.04, python-version: "3.12"}
+          - {lane: linux-3.13, os: ubuntu-24.04, python-version: "3.13"}
           - {lane: windows-3.12, os: windows-2025, python-version: "3.12"}
           - {lane: macos-3.12, os: macos-latest, python-version: "3.12"}
     steps:
@@ -165,7 +165,7 @@ jobs:
   python-coverage-shard:
     # The ubuntu 3.12 coverage run with the extras, in eight shards.
     needs: [python-test-timing]
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     strategy:
       fail-fast: false
@@ -244,7 +244,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       matrix:
-        os: [ubuntu-latest]
+        os: [ubuntu-24.04]
         python-version: ["3.12"]
     steps:
       - name: Harden the runner and record its egress
@@ -326,7 +326,7 @@ jobs:
   # ─── Job 5: RMSE gate ───
   rmse-gate:
     # Independent diagnostics; still required by the python-quality/ci-gate aggregate.
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -382,7 +382,7 @@ jobs:
   # ─── Job 10: E2E mock DIII-D shot test ───
   e2e-diiid:
     needs: python-tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -411,7 +411,7 @@ jobs:
   # ─── Job 10b: Synthetic DIII-D reference fixture validation ───
   synthetic-diiid-reference:
     needs: python-tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0

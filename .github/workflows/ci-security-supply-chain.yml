@@ -20,7 +20,7 @@ env:
 jobs:
   # ─── Job 4: Python dependency audit ───
   python-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -47,7 +47,7 @@ jobs:
           python -m pip_audit --locked --strict "${audit_dir}"
 
   studio-web-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: studio-web
@@ -73,7 +73,7 @@ jobs:
 
   # ─── Job 12: Python security scan (Bandit) ───
   python-security:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -113,7 +113,7 @@ jobs:
 
   # ─── Private-path guard over the pushed range ───
   private-paths:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -148,7 +148,7 @@ jobs:
 
   # ─── Job 14: Rust audit ───
   rust-audit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: scpn-control-rs
@@ -183,7 +183,7 @@ jobs:
 
   # ─── Job 15: Rust supply-chain policy (cargo-deny) ───
   cargo-deny:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: scpn-control-rs

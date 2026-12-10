@@ -144,7 +144,7 @@ def _python_variant(job: dict[str, object]) -> bool:
     versions, systems = matrix.get("python-version"), matrix.get("os")
     if not isinstance(versions, list) or not isinstance(systems, list):
         return False
-    selected = {"python-version": "3.12", "os": "ubuntu-latest"}
+    selected = {"python-version": "3.12", "os": "ubuntu-24.04"}
     excluded = matrix.get("exclude", [])
     return (
         selected["python-version"] in versions

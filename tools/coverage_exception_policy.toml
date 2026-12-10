@@ -207,7 +207,7 @@ external_dependency = "operating-system filesystem capability"
 execution_lane = "python-shard: Ubuntu, Windows, and macOS"
 status = "variant-ci-lane"
 removal_condition = "Remove when the capability is guaranteed on every supported filesystem or the guarded feature is retired."
-workflow_evidence = "os: [ubuntu-latest]"
+workflow_evidence = "os: [ubuntu-24.04]"
 
 [[rules]]
 id = "optional-package"
@@ -256,7 +256,7 @@ external_dependency = "Linux x86_64 process-local seccomp filter and native sysi
 execution_lane = "python-shard and python-coverage-shard: Ubuntu 3.12; focused A05 Linux raw coverage"
 status = "variant-ci-lane"
 removal_condition = "Remove when this Linux-specific host-metadata diagnostic is retired or every supported platform supplies the same native kernel interface. Other platforms must report the case as inapplicable, not passed."
-workflow_evidence = "os: [ubuntu-latest]"
+workflow_evidence = "os: [ubuntu-24.04]"
 
 [[rules]]
 id = "intrinsic-control-flow"

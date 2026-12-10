@@ -20,7 +20,7 @@ env:
 jobs:
   # ─── Job 8: Rust benchmarks ───
   rust-benchmarks:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: scpn-control-rs

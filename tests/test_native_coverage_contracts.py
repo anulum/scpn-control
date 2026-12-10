@@ -384,7 +384,7 @@ def test_distributed_policy_is_bound_to_physical_owners(tmp_path: Path, change: 
         (
             "ci-python-quality.yml",
             "        os:",
-            "        exclude: [{os: ubuntu-latest, python-version: '3.12'}]\n        os:",
+            "        exclude: [{os: ubuntu-24.04, python-version: '3.12'}]\n        os:",
         ),
         (
             "ci-native-coverage.yml",

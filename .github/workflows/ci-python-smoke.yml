@@ -20,7 +20,7 @@ env:
 jobs:
   # ─── Job 2: Notebook smoke tests ───
   notebook-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -68,7 +68,7 @@ jobs:
 
   # ─── Job 2b: Tutorial script smoke tests ───
   tutorial-smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -97,7 +97,7 @@ jobs:
 
   # ─── Job 16: JAX backend parity ───
   jax-parity:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
@@ -133,7 +133,7 @@ jobs:
 
   # ─── Job 17: Nengo Loihi emulator ───
   nengo-loihi:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
