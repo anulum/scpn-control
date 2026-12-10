@@ -2,6 +2,28 @@
 
 ## Unreleased
 
+### Changed — 2026-12-09 — Markdown files are checked by pymarkdown, at commit and in CI
+
+- A `pymarkdown scan` hook (pymarkdownlnt 0.9.42, from the hash-locked lint lock) checks every Markdown file
+  against the rules in `.pymarkdown.yml`. Line length and the first-line heading rule are off; inline HTML is
+  limited to a short list of elements.
+- Not checked: the reports that validation runs write under `validation/reports/`, which are kept unchanged as
+  evidence, and journal manuscripts, which use the venue's format.
+- The existing pages were brought into line. Most changes are blank lines around headings, lists and code blocks,
+  plus a `text` language on diagram and tree blocks. A render comparison with CommonMark and with the
+  documentation site's Markdown extensions checked every change. Several pages now render as intended:
+  - on the documentation site, a sentence followed by a list had run into one paragraph; these lists now render
+    as lists;
+  - three display equations in `docs/theory.md` and the control-theory primer had a line starting with `+`, read
+    as a list item, which broke the equation on GitHub; the `+` now ends the line before;
+  - the quasineutrality equation in the plasma physics primer now sits inside its numbered item, so the next item
+    keeps its number;
+  - the bootstrap pressure formula in the validation deficiencies register is set as code, so its `*` signs stay
+    multiplication;
+  - bare links are now links.
+- Two releases in the changelog, 0.24.0 and 0.20.4, listed one category twice. Each category now appears once,
+  with every entry kept in its original order.
+
 ### Fixed — 2026-12-09 — two generated documents render as written
 
 - The physics traceability report showed the burn-control alpha power density without its reactivity factor. The
@@ -1509,153 +1531,6 @@
   - Its text no longer claims a fixed ">13 kHz" throughput or "verified
     benchmarks"; the last section measures the machine that runs it.
 
-### Security
-
-- The Rust workspace and fuzz locks move to patched releases:
-  - `ctutils` 0.4.7 (RUSTSEC-2026-0385), main lock;
-  - `rustls-webpki` 0.103.16 (RUSTSEC-2026-0382), both locks;
-  - `webpki-roots` 1.0.11 (RUSTSEC-2026-0381), both locks.
-- `cargo audit` reports no vulnerabilities on either lock.
-- The CI Rust job passes locally with these locks: `cargo fmt --all --check`,
-  workspace Clippy over all targets and features with `-D warnings`, strict
-  API docs, and 377 workspace tests. The fuzz crate checks on nightly.
-- The changed-Rust commit hook now caps native commands at 4 GiB of address
-  space instead of 2 GiB. With 2 GiB, rust-lld could not map the
-  `intel-mkl-src` build script, so the hook failed on the first real
-  Cargo.lock change. 4 GiB completes the workspace Clippy command. Jobs stay
-  serial and niced.
-- The Lean toolchain is pinned to `leanprover/lean4:v4.35.0`, the current
-  stable release, instead of the moving `stable` channel. The proofs build with
-  it, without `sorry` or new axioms.
-- The changed-Rust hook's default bound per native command rises from 120 s
-  to 600 s. A cold workspace Clippy run with one build job takes 129 s, so the
-  hook refused every commit made from an empty build directory.
-
-### Added
-
-- `tests/test_docs_image_alt_text.py` requires non-empty alt text on every
-  image in `README.md` and the public `docs/` pages, in Markdown and HTML,
-  skipping code fences.
-
-- The Studio panel is checked for accessibility.
-  - ESLint applies the strict rules of `eslint-plugin-jsx-a11y-x` 0.2.0, a
-    fork of `eslint-plugin-jsx-a11y` that supports ESLint 10, with warnings
-    as errors.
-  - Vitest runs axe-core 4.14.0 over five rendered panel states: the sample,
-    a fetched feed, caller-provided data, an authenticated session and an
-    anonymous session. Each state must have zero violations.
-  - A negative case proves that the check can fail.
-
-- The package-quality CI job installs the built wheel into a clean virtual
-  environment. The environment holds only the hashed runtime lock
-  `requirements/ci-wheel-smoke.txt`, and the wheel goes in with `--no-deps`.
-  `pip check` must pass. From outside the checkout, the job checks that
-  `scpn_control.__version__` equals the project version, that the module
-  loads from `site-packages`, and that `scpn-control --help` runs.
-
-- `scpn_control._atomic` publishes files atomically through
-  `write_bytes_atomic` and `write_text_atomic`. Each call writes a temporary
-  file in the destination directory, syncs it to disk and moves it with
-  `os.replace`, so a failed write leaves the previous bytes and no temporary
-  file. Tests cover the real failures: unencodable text, a destination that
-  is a directory, and a directory without write permission.
-
-- Added `tools/check_docstring_debt.py`, a counting ratchet that holds the
-  `tests/`, `tools/` and `validation/` docstring backlog at the measured
-  ceiling recorded in `tools/docstring_debt_ceiling.json`.
-  It counts findings rather than exempting named files, so a new undocumented
-  module raises the total and fails the gate, and it refuses to report a
-  clean result when its scope is missing, empty or unlintable.
-- Added a public-decoder-only admission boundary for the exact SPO 1.4.3
-  Tokamak device-diagnostic review. CONTROL binds the published package,
-  decoder source, sealed review, producer artefact, source documents,
-  configurations and all clock fields before emitting its own canonical
-  decision with evidence, observation, measurement, facility binding,
-  classification, semantic ingress, intent, actionability, execution and
-  actuation fixed false.
-- Added an opt-in, digest- and commit-bound SC-NeuroCore exact-current LIF
-  runtime for compiled transitions. It preserves complete membrane state across
-  calls, resets only at an explicit shot boundary, commits multi-transition
-  execution and checkpoint restore atomically, rejects checkpoints that splice
-  transitions from different shot timelines, and retains full canonical SC
-  state/event packets while leaving the existing stateless `lif_fire` contract
-  unchanged.
-
-### Changed
-
-- Failed benchmark campaigns retain fresh outputs outside live destinations
-  and restore every predecessor together. Empty results cannot advance latest;
-  reservation publication is atomic and refused reservations remain retryable.
-  New directory digests bind types, empty directories and portable name ordering.
-  The recorded runner verifies latest manifests and their actual stored payloads.
-- Repository-relative paths in diagnostics and in report fields are written
-  with forward slashes on every platform. Twelve modules rendered them with
-  the running platform's separator, so the same report or message differed
-  between Windows and the other systems.
-- Ten reference validators judged a declared artifact path with the running
-  platform's path rules, so a rooted POSIX spelling such as `/absolute/data`
-  was refused on Linux and macOS and accepted on Windows. A declaration is a
-  document, not a path on the validating machine: the lexical check now uses
-  POSIX rules on every platform. Results on Linux and macOS do not change.
-- The benchmark regression gate writes its JSON verdict with line feeds on
-  every platform. Text mode had turned them into CR LF on Windows, so the
-  verdict's bytes, and any digest of them, depended on where it was written.
-- A path whose symbolic links never resolve is refused the same way on every
-  supported Python. Path resolution raised for a link loop before Python 3.13
-  and returns the path unresolved since, so seven refusals had turned into a
-  later, different failure there: the manifest artifact resolver, the JAX
-  parity report writer, the training evidence check of the weights path, the
-  repository argument of three governance commands, and the API inventory's
-  source enumeration. Each now asks for the loop explicitly.
-- The `mast-data`, `all` and `dev` extras allowed xarray 2026.9 together with
-  Zarr-Python 2. That xarray release passes a Zarr-Python 3 argument when it
-  opens a store, so the pair cannot write or open one. The extras now require
-  `xarray<2026.9` beside `zarr<3`; `mast-acquisition` keeps xarray 2026.9 with
-  Zarr-Python 3. The project lock and the MAST test lock follow (xarray
-  2026.7.0).
-- The benchmark regression gate names a destination whose symbolic links
-  never resolve as a custody refusal on every supported Python. Python 3.13
-  no longer raises for such a path during resolution, and the refusal had
-  turned into a write failure there.
-- The replay-channel and MAST dataset builders no longer enable pickling when
-  they save their archives. The payloads hold numeric and string arrays only,
-  and the archives are read back with pickling disabled.
-- The validate-command tests state the documented exit code 1 for a prohibited
-  loaded module and no longer depend on which optional modules earlier tests
-  imported.
-- Four safety-case tests lost when the test module was split are restored:
-  unqualified HDL, CODAC and WebSocket artifacts and an HDL export bound to
-  another controller are refused. Artifacts are checked in the caller's order,
-  and the tests order them so that the kind under test is reached.
-- Moved the standalone TGLF provider launcher `TGLFFluxSolver` out of the
-  installed package into the validation command `validation/tglf_launcher.py`.
-  It needs an installed GACODE provider, which the hosted test environments do
-  not have, so its code could not be exercised there. The package keeps the
-  reader: `read_tglf_fluxes`, and the two functions the launcher shares with
-  it, `capture_tglf_outputs` and `parse_captured_tglf_fluxes`. Callers that
-  imported `TGLFFluxSolver` from `scpn_control.core.tglf_flux` now import it
-  from `validation.tglf_launcher` in a repository checkout. Two unreachable
-  nonfinite checks in the reader are removed: every decoded token is already
-  required to be finite and the summation raises on overflow.
-- Forward actual PPO training seeds through the shell recipe, validate candidate
-  metrics before best selection, and refuse existing weights/reports. Add explicit
-  configuration-only plans and separate tutorial learning from default inference.
-  Retained seed-labelled artifacts do not establish independent training runs.
-- Bound H-infinity tuning to normalised DGKF plant synthesis. `tune_hinf`
-  returns only feasible plant-derived `gamma`; its former `n_trials` argument
-  and synthetic `bandwidth` output are removed. PID tuning now refuses when
-  Optuna is unavailable, uses the real two-channel `TokamakEnv` heating
-  contract and pairs noisy episode seeds across candidates.
-- Widened the Python lint gate from `src/scpn_control/` to also cover
-  `tests/`, `tools/` and `validation/` across all four gate surfaces and the
-  scope contract. Non-docstring rules are enforced there immediately; the
-  docstring backlog is held by the new ratchet.
-- Migrated semantic admission to public SPO 1.4.3. Historical handoffs retain
-  their declared registry digest; new assessments use current registry custody
-  and the actual released producer identity. Historical 1.3.1 assessment bytes
-  remain preserved and explicitly refused by the current upstream decoder.
-
-### Fixed
 - The neural equilibrium dataset builder refused the converter's own
   report on Windows: the converter records the absolute path of each
   reference file, and the builder treated any drive letter as foreign. A
@@ -1813,7 +1688,278 @@
   `>=5.0.12 <6.0.0` within minimatch's `^5.0.8`, and the lockfile resolves
   5.0.12. Two `minimumReleaseAgeExclude` entries that no longer resolve
   (`undici@8.9.0`, `brace-expansion@5.0.9`) are removed.
+
+- Require FUSION IDA same-case latency evidence to identify synchronised,
+  same-input solves from a converged equilibrium, bind cold/warm iteration
+  counts below their declared caps, and project P50/P95 from the exact warm
+  samples. Legacy v2 reports that relabelled JIT-warm cold continuation as
+  steady-state latency can no longer cross the CONTROL evidence boundary.
+- Authenticate the default-off Rust UDP transport heartbeat with an exact
+  `SCPNHB01` frame, HMAC-SHA256, strict source-IP allowlist, private key-file
+  policy, loopback-default bind host, and monotonically increasing counter.
+  Invalid, spoofed, oversized, or repeated/reordered datagrams within a receiver
+  lifetime no longer refresh liveness; public wording now treats the heartbeat
+  as a transport-liveness hint rather than an independent safety function.
+- Harden the CODAC/EPICS actuation boundary: reject non-finite controller
+  outputs, clamp every finite command to its declared channel envelope, export
+  analog `DRVH`/`DRVL` drive limits, and make `run_cycle` return a zero-output
+  packet without invoking the controller whenever a required plant signal or
+  external interlock PV is missing, invalid, tripped, or outside its hard
+  limit. Version runtime evidence to v2 so legacy reports cannot support the
+  corrected fail-closed boundary claim.
+- Reject non-unit transition-weight envelopes for existential Z3 firing
+  obligations so fractional token flow cannot satisfy a discrete firing claim.
+  Version the formal report schema to v2 and distinguish `sat`, `unsat`,
+  `mixed`, `unknown`, and `not-run` temporal solver outcomes instead of
+  labelling every successful temporal bundle `unsat`; v1 evidence must be
+  regenerated before admission.
+- Restored the elongation- and triangularity-shear (`s_kappa`, `s_delta`) terms in
+  the Miller local-equilibrium radial derivatives (`core.gk_geometry.miller_geometry`,
+  Miller et al. 1998 Eqs. 36-37). The parameters were accepted and validated but
+  silently dropped from `dR/dr` and `dZ/dr`, leaving the metric coefficients
+  (`g_rr`, `g_rt`, `g_tt`) and Jacobian incorrect for finite shaping-shear while the
+  circular / fixed-shaping (`s=0`) domain stayed exact. Confirmed and fixed against
+  an independent finite-difference reference that differentiates the flux-surface
+  definition directly.
+
+### Security
+
+- The Rust workspace and fuzz locks move to patched releases:
+  - `ctutils` 0.4.7 (RUSTSEC-2026-0385), main lock;
+  - `rustls-webpki` 0.103.16 (RUSTSEC-2026-0382), both locks;
+  - `webpki-roots` 1.0.11 (RUSTSEC-2026-0381), both locks.
+- `cargo audit` reports no vulnerabilities on either lock.
+- The CI Rust job passes locally with these locks: `cargo fmt --all --check`,
+  workspace Clippy over all targets and features with `-D warnings`, strict
+  API docs, and 377 workspace tests. The fuzz crate checks on nightly.
+- The changed-Rust commit hook now caps native commands at 4 GiB of address
+  space instead of 2 GiB. With 2 GiB, rust-lld could not map the
+  `intel-mkl-src` build script, so the hook failed on the first real
+  Cargo.lock change. 4 GiB completes the workspace Clippy command. Jobs stay
+  serial and niced.
+- The Lean toolchain is pinned to `leanprover/lean4:v4.35.0`, the current
+  stable release, instead of the moving `stable` channel. The proofs build with
+  it, without `sorry` or new axioms.
+- The changed-Rust hook's default bound per native command rises from 120 s
+  to 600 s. A cold workspace Clippy run with one build job takes 129 s, so the
+  hook refused every commit made from an empty build directory.
+
+### Added
+
+- `tests/test_docs_image_alt_text.py` requires non-empty alt text on every
+  image in `README.md` and the public `docs/` pages, in Markdown and HTML,
+  skipping code fences.
+
+- The Studio panel is checked for accessibility.
+  - ESLint applies the strict rules of `eslint-plugin-jsx-a11y-x` 0.2.0, a
+    fork of `eslint-plugin-jsx-a11y` that supports ESLint 10, with warnings
+    as errors.
+  - Vitest runs axe-core 4.14.0 over five rendered panel states: the sample,
+    a fetched feed, caller-provided data, an authenticated session and an
+    anonymous session. Each state must have zero violations.
+  - A negative case proves that the check can fail.
+
+- The package-quality CI job installs the built wheel into a clean virtual
+  environment. The environment holds only the hashed runtime lock
+  `requirements/ci-wheel-smoke.txt`, and the wheel goes in with `--no-deps`.
+  `pip check` must pass. From outside the checkout, the job checks that
+  `scpn_control.__version__` equals the project version, that the module
+  loads from `site-packages`, and that `scpn-control --help` runs.
+
+- `scpn_control._atomic` publishes files atomically through
+  `write_bytes_atomic` and `write_text_atomic`. Each call writes a temporary
+  file in the destination directory, syncs it to disk and moves it with
+  `os.replace`, so a failed write leaves the previous bytes and no temporary
+  file. Tests cover the real failures: unencodable text, a destination that
+  is a directory, and a directory without write permission.
+
+- Added `tools/check_docstring_debt.py`, a counting ratchet that holds the
+  `tests/`, `tools/` and `validation/` docstring backlog at the measured
+  ceiling recorded in `tools/docstring_debt_ceiling.json`.
+  It counts findings rather than exempting named files, so a new undocumented
+  module raises the total and fails the gate, and it refuses to report a
+  clean result when its scope is missing, empty or unlintable.
+- Added a public-decoder-only admission boundary for the exact SPO 1.4.3
+  Tokamak device-diagnostic review. CONTROL binds the published package,
+  decoder source, sealed review, producer artefact, source documents,
+  configurations and all clock fields before emitting its own canonical
+  decision with evidence, observation, measurement, facility binding,
+  classification, semantic ingress, intent, actionability, execution and
+  actuation fixed false.
+- Added an opt-in, digest- and commit-bound SC-NeuroCore exact-current LIF
+  runtime for compiled transitions. It preserves complete membrane state across
+  calls, resets only at an explicit shot boundary, commits multi-transition
+  execution and checkpoint restore atomically, rejects checkpoints that splice
+  transitions from different shot timelines, and retains full canonical SC
+  state/event packets while leaving the existing stateless `lif_fire` contract
+  unchanged.
+
+- Add a public `validate-ida-same-case` command and strict CONTROL admission
+  model for FUSION-owned IDA evidence. The validator rejects duplicate keys,
+  digest/schema/threshold projection drift, forged claims, malformed gradient
+  audits, and optionally verifies every upstream source byte from the exact
+  bound Git commit. A valid integration-observed report remains explicitly
+  blocked rather than becoming control, facility, PCS, safety, or scientific
+  admission.
+- Add a bounded DIII-D IDA equilibrium adapter that keeps free-boundary
+  Grad-Shafranov mathematics in SCPN-FUSION-CORE while exposing validated SI
+  grids, PF-coil currents, compact p-prime/FF-prime coefficients, the FUSION
+  4.x implicit solve, and a three-input vector-Jacobian product at the CONTROL
+  boundary. Require JAX FP64, bind exact upstream solver/profile source hashes,
+  enforce finite shape and resource limits, and keep scientific, facility,
+  control, PCS, and safety claims false.
+- Add a self-digested MAST dB/dt source-authority gate that measures the live
+  five-row centre-column Mirnov source without transforming it, records the
+  official `T` versus live `Tesla/sec` ambiguity, and admits exactly one of two
+  source-attested branches: one derivative for magnetic field or no derivative
+  for an existing field derivative. Require matching source units, content
+  digest, row/geometry join, mapping-scale semantics, component/orientation/sign,
+  reduction/missing/bad-channel/filter/edge policies, calibration uncertainty,
+  and released geometry. Bind its blocker and digest into signal-binding and
+  replay reports so the historical zero-fill/gradient/peak recipe remains a
+  compatibility candidate only.
+- Add a self-digested MAST locked-mode authority gate that binds the official
+  outer-midplane saddle observation to the existing saddle row/geometry gate,
+  measures the legacy 201-sample boxcar in physical time without executing it,
+  and keeps canonical `locked_mode_amp` blocked until the radial component,
+  probe location, stationary frame, n=1 estimator, physical-frequency
+  filter/edge policy, pickup/background/vessel corrections, calibration
+  uncertainty, and estimator
+  evidence are source-attested. Bind its digest into signal-binding and replay
+  reports while retaining historical values as compatibility candidates only.
+- Add a self-digested MAST saddle-modal authority gate that pins the complete
+  FAIR-MAST mapping and geometry identity, verifies per-row finite coverage and
+  toroidal polygon centres without reducing them, and keeps canonical `n1_amp`
+  and `n2_amp` blocked until the field/geometry row join, vertical saddle set,
+  released geometry revision, calibration uncertainty, baseline, and
+  bad-channel policies are source-attested. Bind the gate digest and blocker
+  into signal-binding and replay reports.
+- Add a self-digested MAST normalised-beta authority gate that pins the
+  FAIR-MAST and current IMAS definitions, treats the live `EFM_BETAN` T-to-1
+  conflict as a metadata-repair candidate without changing values, retains
+  `minor_radius` without resampling, inventories the independent formula
+  inputs, and keeps canonical `beta_N` blocked until sign, scale, negative-value
+  validity, reconstruction quality, complete input lineage, and
+  one-standard-deviation uncertainty are authoritative.
+- Add a self-digested MAST toroidal-field authority gate that distinguishes
+  total `bphi_rmag` from vacuum `bvac_rmag`, binds the time-varying
+  magnetic-axis radius and source generation, declares the complete TF-current
+  alternative, and keeps canonical `BT_T` blocked until primary-source sign and
+  one-standard-deviation uncertainty authority are content-digested. Extend
+  acquisition to retain total field and reference radius without resampling.
+- Add a two-run FAIR-MAST regeneration verifier that reopens the exact
+  SourceObjectManifest-v2 artifacts, producer-bound replay report/archive, and
+  every lineage-bound dataset output; rejects tree or binding drift; requires
+  native source-generation pins; seals complete per-file inventories; proves
+  fixed-input/fixed-time byte identity; and preserves all proxy-label,
+  training, scientific, reuse, facility, cohort, and control blockers.
+- Add a fresh-output FAIR-MAST dataset producer-lineage contract that verifies
+  source-object manifest v2, replay report/archive v2, and a self-digested
+  transform specification before labelling. It binds every dataset NPZ to its
+  selected-array parent, acquisition transform, optional source generation,
+  replay member, label record, transform, and output checksum; records exact
+  replay exclusions; validates the sealed output against tampering; refuses
+  overwrite or input-directory mutation; rolls back handled failures; and keeps
+  proxy-label, training, scientific, reuse, facility, cohort, and control claims
+  false.
+- Upgrade new disruption replay production to report schema v2 with an
+  archive-first producer binding: the reopened `channels.npz` byte length and
+  SHA-256, canonical per-shot digests over all eleven finite channel vectors,
+  exact shot/member inventory, immutable source/output confinement, and
+  exclusive archive/report publication with handled-failure rollback.
+  Historical v1 campaign bytes remain untouched and retain their post-hoc-only
+  claim boundary.
+- Admit replay report v2 into campaign reconciliation only when its exact
+  embedded archive binding matches the already pinned archive byte snapshot,
+  including whole-file and canonical per-shot digests. The legacy v1 path and
+  its deterministic reconciliation report remain byte-surface compatible; v2
+  removes only the replay-producer-binding blocker and cannot promote any
+  dataset, training, scientific, reuse, facility, or control claim.
+- Add an immutable post-hoc FAIR-MAST dataset-lineage manifest that binds each
+  retained shot to verified source-parent, replay-member, transform-spec, and
+  dataset-artifact digests, records the exact exclusion partition, and keeps
+  producer-time, independent-label, training, scientific, facility, reuse, and
+  control claims fail-closed.
+- `validation/gk_geometry_independent_reference.py`: a structurally independent
+  finite-difference Miller-geometry reference, and `validation/validate_gk_geometry_independent.py`:
+  a schema-versioned cross-check (`scpn-control.gk-geometry-independent-crosscheck.v1`)
+  that validates the production metric against it across circular, shaped, high-shear,
+  and both signs of finite shaping-shear local equilibria — closing the Miller
+  geometry metric fidelity gap for external-validation tracker #47.
+
 ### Changed
+
+- Failed benchmark campaigns retain fresh outputs outside live destinations
+  and restore every predecessor together. Empty results cannot advance latest;
+  reservation publication is atomic and refused reservations remain retryable.
+  New directory digests bind types, empty directories and portable name ordering.
+  The recorded runner verifies latest manifests and their actual stored payloads.
+- Repository-relative paths in diagnostics and in report fields are written
+  with forward slashes on every platform. Twelve modules rendered them with
+  the running platform's separator, so the same report or message differed
+  between Windows and the other systems.
+- Ten reference validators judged a declared artifact path with the running
+  platform's path rules, so a rooted POSIX spelling such as `/absolute/data`
+  was refused on Linux and macOS and accepted on Windows. A declaration is a
+  document, not a path on the validating machine: the lexical check now uses
+  POSIX rules on every platform. Results on Linux and macOS do not change.
+- The benchmark regression gate writes its JSON verdict with line feeds on
+  every platform. Text mode had turned them into CR LF on Windows, so the
+  verdict's bytes, and any digest of them, depended on where it was written.
+- A path whose symbolic links never resolve is refused the same way on every
+  supported Python. Path resolution raised for a link loop before Python 3.13
+  and returns the path unresolved since, so seven refusals had turned into a
+  later, different failure there: the manifest artifact resolver, the JAX
+  parity report writer, the training evidence check of the weights path, the
+  repository argument of three governance commands, and the API inventory's
+  source enumeration. Each now asks for the loop explicitly.
+- The `mast-data`, `all` and `dev` extras allowed xarray 2026.9 together with
+  Zarr-Python 2. That xarray release passes a Zarr-Python 3 argument when it
+  opens a store, so the pair cannot write or open one. The extras now require
+  `xarray<2026.9` beside `zarr<3`; `mast-acquisition` keeps xarray 2026.9 with
+  Zarr-Python 3. The project lock and the MAST test lock follow (xarray
+  2026.7.0).
+- The benchmark regression gate names a destination whose symbolic links
+  never resolve as a custody refusal on every supported Python. Python 3.13
+  no longer raises for such a path during resolution, and the refusal had
+  turned into a write failure there.
+- The replay-channel and MAST dataset builders no longer enable pickling when
+  they save their archives. The payloads hold numeric and string arrays only,
+  and the archives are read back with pickling disabled.
+- The validate-command tests state the documented exit code 1 for a prohibited
+  loaded module and no longer depend on which optional modules earlier tests
+  imported.
+- Four safety-case tests lost when the test module was split are restored:
+  unqualified HDL, CODAC and WebSocket artifacts and an HDL export bound to
+  another controller are refused. Artifacts are checked in the caller's order,
+  and the tests order them so that the kind under test is reached.
+- Moved the standalone TGLF provider launcher `TGLFFluxSolver` out of the
+  installed package into the validation command `validation/tglf_launcher.py`.
+  It needs an installed GACODE provider, which the hosted test environments do
+  not have, so its code could not be exercised there. The package keeps the
+  reader: `read_tglf_fluxes`, and the two functions the launcher shares with
+  it, `capture_tglf_outputs` and `parse_captured_tglf_fluxes`. Callers that
+  imported `TGLFFluxSolver` from `scpn_control.core.tglf_flux` now import it
+  from `validation.tglf_launcher` in a repository checkout. Two unreachable
+  nonfinite checks in the reader are removed: every decoded token is already
+  required to be finite and the summation raises on overflow.
+- Forward actual PPO training seeds through the shell recipe, validate candidate
+  metrics before best selection, and refuse existing weights/reports. Add explicit
+  configuration-only plans and separate tutorial learning from default inference.
+  Retained seed-labelled artifacts do not establish independent training runs.
+- Bound H-infinity tuning to normalised DGKF plant synthesis. `tune_hinf`
+  returns only feasible plant-derived `gamma`; its former `n_trials` argument
+  and synthetic `bandwidth` output are removed. PID tuning now refuses when
+  Optuna is unavailable, uses the real two-channel `TokamakEnv` heating
+  contract and pairs noisy episode seeds across candidates.
+- Widened the Python lint gate from `src/scpn_control/` to also cover
+  `tests/`, `tools/` and `validation/` across all four gate surfaces and the
+  scope contract. Non-docstring rules are enforced there immediately; the
+  docstring backlog is held by the new ratchet.
+- Migrated semantic admission to public SPO 1.4.3. Historical handoffs retain
+  their declared registry digest; new assessments use current registry custody
+  and the actual released producer identity. Historical 1.3.1 assessment bytes
+  remain preserved and explicitly refused by the current upstream decoder.
 
 - Added a deterministic review-only admission boundary for portable reactor
   semantics from SCPN-PHASE-ORCHESTRATOR. CONTROL now verifies the exact
@@ -2107,143 +2253,15 @@
   re-exports the public symbols; benchmarks lazy-import AD asserts so the
   measured path remains the production admission contract.
 
-### Changed
 - Extract neural and reduced gyrokinetic transport-closure adapters into
   `core/differentiable_transport_closures.py`. The numerical
   facade re-exports the same public symbols so controller tuning imports stay
   stable while the facade owns only step/rollout/AD orchestration.
 
-### Fixed
-- Require FUSION IDA same-case latency evidence to identify synchronised,
-  same-input solves from a converged equilibrium, bind cold/warm iteration
-  counts below their declared caps, and project P50/P95 from the exact warm
-  samples. Legacy v2 reports that relabelled JIT-warm cold continuation as
-  steady-state latency can no longer cross the CONTROL evidence boundary.
-- Authenticate the default-off Rust UDP transport heartbeat with an exact
-  `SCPNHB01` frame, HMAC-SHA256, strict source-IP allowlist, private key-file
-  policy, loopback-default bind host, and monotonically increasing counter.
-  Invalid, spoofed, oversized, or repeated/reordered datagrams within a receiver
-  lifetime no longer refresh liveness; public wording now treats the heartbeat
-  as a transport-liveness hint rather than an independent safety function.
-- Harden the CODAC/EPICS actuation boundary: reject non-finite controller
-  outputs, clamp every finite command to its declared channel envelope, export
-  analog `DRVH`/`DRVL` drive limits, and make `run_cycle` return a zero-output
-  packet without invoking the controller whenever a required plant signal or
-  external interlock PV is missing, invalid, tripped, or outside its hard
-  limit. Version runtime evidence to v2 so legacy reports cannot support the
-  corrected fail-closed boundary claim.
-- Reject non-unit transition-weight envelopes for existential Z3 firing
-  obligations so fractional token flow cannot satisfy a discrete firing claim.
-  Version the formal report schema to v2 and distinguish `sat`, `unsat`,
-  `mixed`, `unknown`, and `not-run` temporal solver outcomes instead of
-  labelling every successful temporal bundle `unsat`; v1 evidence must be
-  regenerated before admission.
-- Restored the elongation- and triangularity-shear (`s_kappa`, `s_delta`) terms in
-  the Miller local-equilibrium radial derivatives (`core.gk_geometry.miller_geometry`,
-  Miller et al. 1998 Eqs. 36-37). The parameters were accepted and validated but
-  silently dropped from `dR/dr` and `dZ/dr`, leaving the metric coefficients
-  (`g_rr`, `g_rt`, `g_tt`) and Jacobian incorrect for finite shaping-shear while the
-  circular / fixed-shaping (`s=0`) domain stayed exact. Confirmed and fixed against
-  an independent finite-difference reference that differentiates the flux-surface
-  definition directly.
-
-### Added
-- Add a public `validate-ida-same-case` command and strict CONTROL admission
-  model for FUSION-owned IDA evidence. The validator rejects duplicate keys,
-  digest/schema/threshold projection drift, forged claims, malformed gradient
-  audits, and optionally verifies every upstream source byte from the exact
-  bound Git commit. A valid integration-observed report remains explicitly
-  blocked rather than becoming control, facility, PCS, safety, or scientific
-  admission.
-- Add a bounded DIII-D IDA equilibrium adapter that keeps free-boundary
-  Grad-Shafranov mathematics in SCPN-FUSION-CORE while exposing validated SI
-  grids, PF-coil currents, compact p-prime/FF-prime coefficients, the FUSION
-  4.x implicit solve, and a three-input vector-Jacobian product at the CONTROL
-  boundary. Require JAX FP64, bind exact upstream solver/profile source hashes,
-  enforce finite shape and resource limits, and keep scientific, facility,
-  control, PCS, and safety claims false.
-- Add a self-digested MAST dB/dt source-authority gate that measures the live
-  five-row centre-column Mirnov source without transforming it, records the
-  official `T` versus live `Tesla/sec` ambiguity, and admits exactly one of two
-  source-attested branches: one derivative for magnetic field or no derivative
-  for an existing field derivative. Require matching source units, content
-  digest, row/geometry join, mapping-scale semantics, component/orientation/sign,
-  reduction/missing/bad-channel/filter/edge policies, calibration uncertainty,
-  and released geometry. Bind its blocker and digest into signal-binding and
-  replay reports so the historical zero-fill/gradient/peak recipe remains a
-  compatibility candidate only.
-- Add a self-digested MAST locked-mode authority gate that binds the official
-  outer-midplane saddle observation to the existing saddle row/geometry gate,
-  measures the legacy 201-sample boxcar in physical time without executing it,
-  and keeps canonical `locked_mode_amp` blocked until the radial component,
-  probe location, stationary frame, n=1 estimator, physical-frequency
-  filter/edge policy, pickup/background/vessel corrections, calibration
-  uncertainty, and estimator
-  evidence are source-attested. Bind its digest into signal-binding and replay
-  reports while retaining historical values as compatibility candidates only.
-- Add a self-digested MAST saddle-modal authority gate that pins the complete
-  FAIR-MAST mapping and geometry identity, verifies per-row finite coverage and
-  toroidal polygon centres without reducing them, and keeps canonical `n1_amp`
-  and `n2_amp` blocked until the field/geometry row join, vertical saddle set,
-  released geometry revision, calibration uncertainty, baseline, and
-  bad-channel policies are source-attested. Bind the gate digest and blocker
-  into signal-binding and replay reports.
-- Add a self-digested MAST normalised-beta authority gate that pins the
-  FAIR-MAST and current IMAS definitions, treats the live `EFM_BETAN` T-to-1
-  conflict as a metadata-repair candidate without changing values, retains
-  `minor_radius` without resampling, inventories the independent formula
-  inputs, and keeps canonical `beta_N` blocked until sign, scale, negative-value
-  validity, reconstruction quality, complete input lineage, and
-  one-standard-deviation uncertainty are authoritative.
-- Add a self-digested MAST toroidal-field authority gate that distinguishes
-  total `bphi_rmag` from vacuum `bvac_rmag`, binds the time-varying
-  magnetic-axis radius and source generation, declares the complete TF-current
-  alternative, and keeps canonical `BT_T` blocked until primary-source sign and
-  one-standard-deviation uncertainty authority are content-digested. Extend
-  acquisition to retain total field and reference radius without resampling.
-- Add a two-run FAIR-MAST regeneration verifier that reopens the exact
-  SourceObjectManifest-v2 artifacts, producer-bound replay report/archive, and
-  every lineage-bound dataset output; rejects tree or binding drift; requires
-  native source-generation pins; seals complete per-file inventories; proves
-  fixed-input/fixed-time byte identity; and preserves all proxy-label,
-  training, scientific, reuse, facility, cohort, and control blockers.
-- Add a fresh-output FAIR-MAST dataset producer-lineage contract that verifies
-  source-object manifest v2, replay report/archive v2, and a self-digested
-  transform specification before labelling. It binds every dataset NPZ to its
-  selected-array parent, acquisition transform, optional source generation,
-  replay member, label record, transform, and output checksum; records exact
-  replay exclusions; validates the sealed output against tampering; refuses
-  overwrite or input-directory mutation; rolls back handled failures; and keeps
-  proxy-label, training, scientific, reuse, facility, cohort, and control claims
-  false.
-- Upgrade new disruption replay production to report schema v2 with an
-  archive-first producer binding: the reopened `channels.npz` byte length and
-  SHA-256, canonical per-shot digests over all eleven finite channel vectors,
-  exact shot/member inventory, immutable source/output confinement, and
-  exclusive archive/report publication with handled-failure rollback.
-  Historical v1 campaign bytes remain untouched and retain their post-hoc-only
-  claim boundary.
-- Admit replay report v2 into campaign reconciliation only when its exact
-  embedded archive binding matches the already pinned archive byte snapshot,
-  including whole-file and canonical per-shot digests. The legacy v1 path and
-  its deterministic reconciliation report remain byte-surface compatible; v2
-  removes only the replay-producer-binding blocker and cannot promote any
-  dataset, training, scientific, reuse, facility, or control claim.
-- Add an immutable post-hoc FAIR-MAST dataset-lineage manifest that binds each
-  retained shot to verified source-parent, replay-member, transform-spec, and
-  dataset-artifact digests, records the exact exclusion partition, and keeps
-  producer-time, independent-label, training, scientific, facility, reuse, and
-  control claims fail-closed.
-- `validation/gk_geometry_independent_reference.py`: a structurally independent
-  finite-difference Miller-geometry reference, and `validation/validate_gk_geometry_independent.py`:
-  a schema-versioned cross-check (`scpn-control.gk-geometry-independent-crosscheck.v1`)
-  that validates the production metric against it across circular, shaped, high-shear,
-  and both signs of finite shaping-shear local equilibria — closing the Miller
-  geometry metric fidelity gap for external-validation tracker #47.
-
 ## [0.23.0] - 2026-07-17
 
 ### Added
+
 - Exposed the GK->UPDE coupling modulation gains as a configurable
   `GKCouplingGains` dataclass on `phase.gk_upde_bridge.adaptive_knm`, replacing
   the hard-coded turbulence/transport/pedestal gains and the diffusivity floor
@@ -2252,6 +2270,7 @@
   phase-stream broadcast tick loop.
 
 ### Changed
+
 - Split the CLI monolith further: the six evidence and data-manifest validation
   commands (`validate`, `validate-release-evidence`, `validate-manifest`,
   `validate-data-manifests`, `validate-physics-traceability`, `validate-rmse`) moved
@@ -2469,6 +2488,7 @@
   evidence. The `auto` and `explicit-state` backends are unchanged.
 
 ### Fixed
+
 - Un-rigged the SCPN/PID/MPC benchmark: removed the MPC's future-disturbance
   foresight so the comparison uses an honest offset-free persistence disturbance
   model, and removed the pass-by-construction gate. The published RMSE figures now
@@ -2495,6 +2515,7 @@
 ## [0.22.1] - 2026-07-03
 
 ### Fixed
+
 - Replaced NumPy scalar-percentile calls in the disruption mitigation replay
   path with deterministic linear interpolation, preventing local NumPy reload
   failures in SPI diagnostics and halo/runaway post-disruption summaries.
@@ -2504,6 +2525,7 @@
   fallback paths.
 
 ### Changed
+
 - Refreshed generated capability inventory metadata for the NTM coverage and
   statistics-helper additions, keeping README and generated documentation
   snapshots aligned with the tracked source and test inventory.
@@ -2512,6 +2534,7 @@
   and lockfile transitive updates.
 
 ### Security
+
 - Merged or superseded all open Dependabot pull requests, confirmed open
   Dependabot, code-scanning, and secret-scanning alerts remained clear, and
   purged failed or cancelled Actions history only after replacement CI and
@@ -2520,6 +2543,7 @@
 ## [0.22.0] - 2026-06-26
 
 ### Added
+
 - libFuzzer harness for the Rust parser, numeric-adapter, and FFI surfaces:
   reactor-configuration JSON, VMEC-like and BOUT++ text parsers, the
   capacitor-bank discharge ledger, and the Kuramoto phase kernel. Includes a
@@ -2539,18 +2563,21 @@
   timing envelope, and re-proved obligations match on the declared stack.
 
 ### Fixed
+
 - Bounded the scaling-and-squaring exponent in the Rust matrix exponential so an
   overflowing matrix norm can no longer stall the capacitor-bank discharge; the
   routine now fails closed on a non-finite norm and the discharge rejects the
   input instead of looping.
 
 ### Changed
+
 - Bumped package, citation, Zenodo, API, README, release-note, MkDocs, generated
   capability, and SCPN Studio manifest metadata to `0.22.0`.
 - Aligned the SCPN Studio manifest's advertised platform SDK range with the
   package extra and CI-pinned `scpn-studio-platform` dependency policy.
 
 ### Security
+
 - Bumped GitHub Actions pins, Rust crates, Python dependencies, and studio-web
   dependencies through the green Dependabot maintenance lane, while preserving
   release-age safety for newly published package versions.
@@ -2558,6 +2585,7 @@
 ## [0.21.0] - 2026-06-15
 
 ### Added
+
 - Validated the Kuramoto phase-synchronisation runtime against published
   synchronisation results.
 - Validated the Grad-Shafranov equilibrium solver against the Solov'ev exact
@@ -2584,6 +2612,7 @@
 - Validated DT burn-control alpha-heating algebra against exact closed forms.
 
 ### Changed
+
 - Raised differentiable-transport facade test coverage to 99.5% with
   module-specific validation, evidence-guard, and JAX-path tests.
 - Enforced strict mypy typing for the admission, configuration, current-drive,
@@ -2595,16 +2624,19 @@
   the physics-traceability report.
 
 ### Fixed
+
 - Restored ruff lint and format compliance on the control core.
 - Scoped per-module mypy strict flags and fixed the admission consumer.
 
 ### Security
+
 - Bumped Rust pyo3 and numpy bindings from 0.25 to 0.29 to clear an advisory.
 - Bumped Rust sha2 0.10 to 0.11 and socket2 0.5 to 0.6.
 - Bumped numpy to 2.2.6, osqp to 1.1.2, tornado to 6.5.6, hypothesis to
   6.155.2, pip-audit to 2.10.1, and ruff to 0.15.16.
 
 ### Repository hygiene
+
 - Bumped codecov-action from 6 to 7 and stopped failing CI on transient
   Codecov upload errors.
 - Expanded user-oriented scope and orientation sections across the guides and
@@ -2613,12 +2645,14 @@
 ## [0.20.7] - 2026-06-05
 
 ### Added
+
 - Added a Lean-backed pulsed-scheduler liveness proof import path for
   MIF-compatible cyclic pulsed scenarios.
 - Added a capacitor-bank compatibility import surface for MIF pulsed-control
   lanes.
 
 ### Changed
+
 - Hardened geometry-neutral replay v1.1 acceptance coverage with eight v1
   back-compatibility fixtures and byte-stable v1.1 serialisation evidence.
 - Hardened pulsed-shot MPC adapter coverage with a ten-tick scheduler/action
@@ -2630,6 +2664,7 @@
 ## [0.20.6] - 2026-06-05
 
 ### Fixed
+
 - Restored the remote Ubuntu 3.12 coverage gate with focused module-specific
   `rust_engine` and quantum disruption bridge tests covering native handoff,
   fail-closed runtime behaviour, coefficient loading, contract tamper
@@ -2645,6 +2680,7 @@
 ## [0.20.5] - 2026-06-05
 
 ### Fixed
+
 - Bumped package, citation, archive, API, README capability, and release-note metadata to `0.20.5`.
 - Added API documentation coverage for the native Rust engine wrapper.
 - Preserved the AER domain acronym in typo checks so Address-Event Representation surfaces are not rewritten.
@@ -2654,6 +2690,7 @@
 ## [0.20.4] - 2026-06-05
 
 ### Added
+
 - Hardened AER control-observation admission with monotonic timestamp evidence,
   strict fail-closed decoding mode, Rust/PyO3 parity, and Python/Rust benchmark
   coverage.
@@ -2708,6 +2745,7 @@
   admission benchmark tooling.
 
 ### Changed
+
 - Runtime telemetry now preserves the latest runtime-admission report in
   `extract_slab_telemetry()` so emergency dumps retain scheduler, affinity,
   governor, heartbeat, and PREEMPT_RT assumptions.
@@ -2752,7 +2790,6 @@
   `z3-solver`, preventing foreign SMT labels from being admitted as
   Z3 proof evidence.
 
-### Changed
 - Bumped package, citation, API, README capability, and release-note metadata to `0.20.4`.
 - Added v0.20.4 release notes and exposed them in the MkDocs navigation.
 - Updated documentation, benchmark, validation, deployment, onboarding, notebook, and pricing surfaces for the native runtime evidence lane and local-regression benchmark boundary.
@@ -2760,12 +2797,14 @@
 ## [0.20.3] - 2026-06-02
 
 ### Changed
+
 - Bumped package, citation, archive, API, README capability, and release-note
   metadata to `0.20.3`.
 - Added v0.20.3 release notes so the public release tag includes the
   Lean formal-evidence security remediation.
 
 ### Security
+
 - Replaced regex-based Lean theorem, module, and safety-case identifier
   admission with linear-time validators to remove the CodeQL ReDoS finding
   while preserving the formal-evidence identifier contract.
@@ -2773,6 +2812,7 @@
 ## [0.20.2] - 2026-06-02
 
 ### Changed
+
 - Bumped package, citation, archive, API, README capability, and release-note
   metadata to `0.20.2`.
 - Reworked the README into clearer product, reading-path, feature, evidence,
@@ -2788,6 +2828,7 @@
 ## [0.20.1] - 2026-06-02
 
 ### Changed
+
 - Bumped package, citation, and archive metadata to `0.20.1` for the documentation and evidence-polish release candidate.
 - Expanded the README, documentation landing page, onboarding guide, tutorials, notebook gallery, use-case page, production-readiness boundary, and compute-validation financing page so new users can understand the software purpose, applications, market value, collaboration needs, and strict evidence boundaries.
 - Added v0.20.1 release notes and exposed additional public documentation pages in the MkDocs navigation.
@@ -2796,6 +2837,7 @@
 ## [0.20.0] - 2026-06-01
 
 ### Changed
+
 - Bumped the package and citation metadata to `0.20.0` for the release-preparation candidate.
 - Reworked the README, documentation landing page, onboarding guide, use-case page, tutorial index, notebook gallery, API version snippet, MkDocs navigation, and release notes so new users can understand the controller-facing evidence layer, application value, collaboration needs, and strict production-readiness boundary.
 - Regenerated the capability manifest and README capability snapshot from the current tree.
@@ -2814,6 +2856,7 @@
 ## [0.19.3] - 2026-06-01
 
 ### Fixed
+
 - Added `validation/convert_mast_efm_neural_equilibrium_reference.py`
   to convert public MAST Level 1 EFM measured-shot Zarr campaigns into
   checksum-bound neural-equilibrium reference-candidate arrays while
@@ -3365,6 +3408,7 @@
   release-candidate CI starts from the same formatting state as local checks.
 
 ### Changed
+
 - Package version bumped to `0.19.3`.
 - Documented the hardening release-candidate scope, residual validation gaps,
   and tag gate before creating a release tag.
@@ -3377,6 +3421,7 @@
   traceability, formatter, and JAX stiffness fixes.
 
 ### Validation
+
 - `pre-commit run --all-files`
 - `python tools/check_test_quality_policy.py`
 - `python validation/validate_physics_traceability.py --registry validation/physics_traceability.json --json-out`
@@ -3403,6 +3448,7 @@
 ## [0.19.1] — 2026-05-21
 
 ### Fixed
+
 - Hardened fail-closed contracts across external GK solver surfaces:
   QuaLiKiz, GENE, GS2, and CGYRO now require explicit dual-gate opt-in
   for degraded fallback behaviour.
@@ -3415,6 +3461,7 @@
   config/profile validation, and verification-report telemetry guards.
 
 ### Changed
+
 - Package version bumped to `0.19.1`.
 - Regenerated capability manifest and README capability snapshot to match
   current repository state.
@@ -3422,6 +3469,7 @@
 ## [0.19.0] — 2026-03-18
 
 ### Fixed — Physics Audit (33 equation corrections)
+
 - **Integration wiring**: sawtooth crash→psi writeback, NTM seeding from crash
   energy, ELM/stability/L-H modules connected to scenario loop, beta_N and li
   computed from profiles (were hardcoded placeholders)
@@ -3442,6 +3490,7 @@
 ## [0.18.0] — 2026-03-17
 
 ### Added
+
 - **Nonlinear δf gyrokinetic solver** (`gk_nonlinear.py`):
   5D Vlasov in flux-tube geometry with dealiased E×B bracket (Orszag 2/3 rule),
   4th-order parallel streaming, curvature/grad-B drift, Krook collision operator,
@@ -3487,11 +3536,13 @@
 - Python 3.14 added to CI matrix and classifiers
 
 ### Changed
+
 - **Nengo replaced** with pure LIF+NEF engine (numpy 2.x compatible, no external dependency)
 - All mypy errors fixed across 10 source files
 - 3,300+ tests (235 files), 100% coverage, 20 CI jobs
 
 ### Fixed
+
 - CFL fix for hyperdiffusion stability in nonlinear GK solver
 - Subprocess PYTHONPATH in test_controller_oracle_serve for Python 3.14
 - Martin L-H scaling 10x density unit bug (n_e19 → n_e20 conversion)
@@ -3499,6 +3550,7 @@
 ## [0.17.0] — 2026-03-14
 
 ### Added
+
 - **Gyrokinetic Three-Path Transport System** (16 new modules):
   - **Path A — External GK coupling** (5 codes):
     `gk_interface.py` (universal ABC + GKLocalParams/GKOutput),
@@ -3528,6 +3580,7 @@
   - 163 new tests across 15 test files
 
 ### Changed
+
 - License: MIT OR Apache-2.0 → **GNU AGPL v3 | Commercial licensing available**
 - Removed Michal Reiprich from all authorship records
 - 3,015 tests (220+ files), 100% coverage, 20 CI jobs
@@ -3535,6 +3588,7 @@
 ## [0.16.0] — 2026-03-13
 
 ### Added
+
 - **Phase 3 — Frontier physics** (10 modules in `core/`):
   - `gyrokinetic_transport.py` — quasilinear TGLF-10 instability spectrum (ITG/TEM/ETG
     growth rates and mode identification from local plasma parameters)
@@ -3581,18 +3635,21 @@
     disturbance rejection, noise resilience) with JSON+Markdown report generation
 
 ### Fixed
+
 - `np.trapz` → `scipy.integrate.trapezoid` across all files (numpy 2.x compat)
 - Ballooning test hardened (alpha 0.9→1.5) for cross-platform robustness
 - 46 mypy errors fixed across 17 files (no-any-return, attr-defined, assignment)
 - scipy event function pattern refactored to class-based callable
 
 ### Changed
+
 - 2,786 tests (178 files), 100% coverage, 26 CI jobs
 - Version bump: v0.15.0 → v0.16.0
 
 ## [0.15.0] — 2026-03-11
 
 ### Fixed
+
 - **GS\* stencil sign bug**: east/west coefficients in Jacobi, SOR, multigrid,
   and JAX solvers had the 1/(2R·dR) sign swapped — implementing the cylindrical
   Laplacian (∂²ψ/∂R² + (1/R)∂ψ/∂R) instead of the correct GS\* operator
@@ -3610,18 +3667,21 @@
 - **IPB98(y,2) RMSE gate**: tightened from 200% to 80%
 
 ### Added
+
 - Solov'ev analytic equilibrium test (GS solver vs exact ψ)
 - Crank-Nicolson CN-vs-Euler convergence test and pure diffusion decay test
 - `validate-rmse` CLI command (full RMSE dashboard)
 - 16 analytic regression tests in `test_p0_regression.py`
 
 ### Changed
+
 - 2,420 tests, 0 failures, 105 skipped
 - Version bump: v0.14.1 → v0.15.0
 
 ## [0.14.1] — 2026-03-11
 
 ### Fixed
+
 - **Jacobi step**: add 1/R toroidal stencil (was Cartesian Laplacian, affecting
   fallback solver path)
 - **Vacuum field**: multiply coil current by `turns` (was ignoring multi-turn coils)
@@ -3634,6 +3694,7 @@
 - **Neural transport docstring**: honest about MLP architecture (not full QLKNN-10D)
 
 ### Added
+
 - 13 analytic regression tests (`test_p0_regression.py`): Jacobi toroidal stencil,
   vacuum field turns scaling, UPDE key parity, GS boundary conditions, 2-oscillator
   Kuramoto exponential convergence, sub/supercritical phase transition thresholds
@@ -3641,12 +3702,14 @@
 - `[all]` optional-dependency group in pyproject.toml
 
 ### Changed
+
 - MG parity tolerance widened (Rust multigrid uses Cartesian smoother)
 - Historical v0.14 snapshot: 2,417 tests, 99.99% coverage, 26 CI jobs
 
 ## [0.14.0] — 2026-03-10
 
 ### Added
+
 - Retained PPO 500K artifacts with three seed-labelled outputs; the legacy
   recipe used seed 42 for every label, so independent seeds are unverified
 - PPO reward=121.1 beats MPC (59.4) and PID (-911.2), 0% disruption rate over
@@ -3662,6 +3725,7 @@
 ## [0.13.0] — 2026-03-10
 
 ### Added
+
 - **JAX-differentiable Grad-Shafranov solver** (`jax_gs_solver.py`): full Picard
   iteration via `jax.lax.fori_loop` with damped Jacobi inner sweeps
 - `jax.grad` through the complete equilibrium solve — closes autodiff depth gap
@@ -3675,6 +3739,7 @@
 - README "Python in 30 Seconds" quickstart block
 
 ### Changed
+
 - TokamakEnv reward: added survival bonus, progress shaping (Ng et al. 1999),
   increased disruption penalty — improves PPO learning speed
 - JOSS paper updated: 57 modules, ~22,900 LOC, 2,201 tests, JAX GS mention
@@ -3683,6 +3748,7 @@
 ## [0.12.0] — 2026-03-10
 
 ### Added
+
 - **QLKNN-10D trained neural transport model**: 3-layer MLP (10→128→64→3) trained
   on synthetic critical-gradient data (5000 samples, van de Plassche et al. 2020 paradigm)
 - Training script `tools/train_neural_transport_qlknn.py` with `--synthetic` CI mode
@@ -3696,12 +3762,14 @@
 - 20 QLKNN tests + 14 RL tests (weight loading, inference, training E2E, benchmark)
 
 ### Fixed
+
 - NumPy 2.x deprecation: `int(data["version"])` → `int(data["version"].item())`
 - TokamakEnv q95 formula: added elongation factor (q95 ≈ 3.0 at 15 MA, was 1.77)
 
 ## [0.11.0] — 2026-03-10
 
 ### Added
+
 - **JAX-accelerated neural equilibrium** (`scpn_control.core.jax_neural_equilibrium`):
   JIT-compiled PCA + MLP surrogate for Grad-Shafranov equilibrium with GPU dispatch,
   `jax.grad` for adjoint-based shape optimization, and `jax.vmap` batch inference
@@ -3711,6 +3779,7 @@
 ## [0.10.0] — 2026-03-10
 
 ### Added
+
 - **JAX-accelerated transport primitives** (`scpn_control.core.jax_solvers`):
   Thomas tridiagonal solver, Crank-Nicolson diffusion operator, and batched
   transport via `jax.vmap` — all JIT-compiled, GPU-compatible, and
@@ -3731,6 +3800,7 @@
 ## [0.9.0] — 2026-03-10
 
 ### Added
+
 - `py.typed` PEP 561 marker for downstream IDE type inference
 - `[jax]` optional dependency group (`jax>=0.4.20`, `jaxlib>=0.4.20`)
 - `[loihi]` optional dependency group (`nengo>=4.0`, `nengo-loihi>=1.0`)
@@ -3745,6 +3815,7 @@
 - VALIDATION.md: RMSE regression threshold table with sources
 
 ### Changed
+
 - mypy: `disallow_untyped_defs = true`, `warn_return_any = true` across all 54 modules (134 annotations added)
 - mypy: `files` simplified to `["src/scpn_control/"]` (full package)
 - Codecov: `fail_ci_if_error: true` (was false with TODO)
@@ -3757,12 +3828,14 @@
 ## [0.8.1] — 2026-03-10
 
 ### Added
+
 - Rust H-inf: Padé(6,6) scaling-and-squaring `matrix_exp` replacing Euler discretization
 - Rust H-inf: `zoh_discretize` matching Python `_zoh_discretize` (exact ZOH via matrix exponential)
 - 6 new Rust tests for matrix_exp + ZOH (diagonal, nilpotent, large-norm, Euler agreement)
 - `benchmarks/e2e_control_latency.py` — honest E2E pipeline benchmark (sensor→equilibrium→transport→control→actuator)
 
 ### Changed
+
 - README, pitch.md, use_cases.md, VALIDATION.md, competitive_analysis.md: honesty sweep
   - "formal verification" → "contract-based checking"
   - "DIII-D shot replay" → stated as synthetic mock data
@@ -3775,6 +3848,7 @@
 ## [0.8.0] — 2026-03-09
 
 ### Added
+
 - Python fallback for `rust_svd_optimal_correction()`: truncated SVD pseudoinverse
   with singular-value cutoff (`_python_svd_optimal_correction`)
 - Python fallback for `RustSPIMitigation`: 3-phase disruption sim matching Rust
@@ -3787,6 +3861,7 @@
 - Input validation on `RustSPIMitigation.__init__()` for both Rust and Python paths
 
 ### Changed
+
 - `h_infinity_controller.py`: inline `np.isfinite` checks replaced with shared validators
 - `disruption_predictor.py`: 7 inline checks replaced with shared validators
 - `advanced_soc_fusion_learning.py`: 8 inline checks replaced with shared validators
@@ -3797,6 +3872,7 @@
 ## [0.7.1] — 2026-03-09
 
 ### Added
+
 - Enterprise root files: SUPPORT.md, GOVERNANCE.md, CONTRIBUTORS.md, NOTICE.md,
   ARCHITECTURE.md, VALIDATION.md, REUSE.toml, .gitattributes, .dockerignore,
   Makefile, requirements-dev.txt
@@ -3806,6 +3882,7 @@
 - 17 GitHub labels (dependencies, ci, security, performance, plasma-control, etc.)
 
 ### Changed
+
 - ci.yml, docs-pages.yml, publish-pypi.yml: SHA-pinned all actions, `permissions: {}`,
   concurrency groups, SPDX headers
 - pyproject.toml: ruff UP/SIM rules, coverage exclude_lines, dev deps added
@@ -3817,6 +3894,7 @@
 - black bumped 25.1.0 → 25.11.0
 
 ### Repository
+
 - Squash-only merge, delete-branch-on-merge, discussions enabled
 - 10 topic tags, homepage set to GH Pages docs URL
 - Dependabot PR triage: 1 merged (#21 black), 4 closed (incompatible Cargo bumps)
@@ -3824,6 +3902,7 @@
 ## [0.7.0] — 2026-03-02
 
 ### Added
+
 - `tests/test_nengo_snn_wrapper.py` — 14 mocked tests for the only untested module (389 LOC)
 - `tests/test_e2e_compile_to_control.py` — 5 E2E integration tests (compile → artifact → controller → step)
 - `require_range` validator in `core/_validators.py`
@@ -3832,6 +3911,7 @@
 - Paper 27 Reviewer Integration page in mkdocs nav
 
 ### Fixed
+
 - Public API typo: `TokamakTopoloy` → `TokamakTopology` (deprecated alias retained)
 - `print()` → `logging` in 13 control modules (58 call sites total)
 - Remaining `Union[str, Path]` → `str | Path` in 3 files (`eqdsk.py`, `realtime_monitor.py`, `artifact.py`)
@@ -3841,6 +3921,7 @@
 - Dead `grid_index()` function removed from Rust `gmres.rs`
 
 ### Changed
+
 - Coverage gate ratcheted: `fail_under = 62` → `85`
 - `from __future__ import annotations` added to `core/__init__.py` and `scpn/__init__.py`
 - 4 duplicate validators in `halo_re_physics.py` replaced with `core._validators` imports
@@ -3850,6 +3931,7 @@
 ## [0.6.0] — 2026-03-02
 
 ### Added
+
 - `.editorconfig` and `.github/CODEOWNERS`
 - Copyright headers on all 3 CI workflow files
 - `repository` field in all 5 Rust Cargo.toml files
@@ -3858,6 +3940,7 @@
 - Paper 27 citations on `OMEGA_N_16` and `build_knm_paper27` constants
 
 ### Fixed
+
 - `.zenodo.json` license `"MIT"` → `"AGPL-3.0-or-later"` (matches pyproject.toml)
 - `docs/api.md` version stuck at `"0.5.0"` → `"0.6.0"`
 - `print()` → `logger.info()` in `spi_mitigation.py` (3 sites)
@@ -3866,6 +3949,7 @@
 - Dead `DEFAULT_GAIN` constant removed from Rust `optimal.rs`
 
 ### Changed
+
 - Typing modernization: `from __future__ import annotations` + `Optional[X]` → `X | None` in 21 files
 - Shared test fixtures extracted to `conftest.py` (3 controller test files deduplicated)
 - `pyproject.toml` keywords + author email added
@@ -3873,6 +3957,7 @@
 ## [0.5.2] — 2026-03-02
 
 ### Fixed
+
 - Codecov `fail_ci_if_error: false` → `true` (matches v0.5.0 CHANGELOG claim)
 - Stale doc counts: architecture.md (17→21 modules, 1243→~1900 tests), pitch.md, use_cases.md
 - Bug report template version placeholder 0.3.0 → 0.5.x
@@ -3881,6 +3966,7 @@
 - Anti-slop: "leveraging" → "using" (nengo), narration → TMR median voter (hil), dead pass block (eqdsk)
 
 ### Changed
+
 - `docs/changelog.md` synced with root CHANGELOG (was frozen at v0.3.3)
 - ROADMAP.md rewritten for v0.5.x shipped state
 - `require_non_negative_float` added to `core/_validators.py`; scaling_laws and spi_mitigation use shared validators
@@ -3890,6 +3976,7 @@
 ## [0.5.1] — 2026-03-02
 
 ### Fixed
+
 - CITATION.cff DOI description said v0.4.0 (now v0.5.0)
 - `docs/api.md` version string stuck at 0.3.3 (now 0.5.0)
 - CONTRIBUTING.md stale test count (1243→~1900), coverage (50→62%), CI jobs (17→16)
@@ -3897,12 +3984,14 @@
 - Two "Approximate" comments cleaned per anti-slop rule #4
 
 ### Changed
+
 - `require_int` deduplicated: canonical `core/_validators.py` replaces 3 copies
 - `deny.toml` wildcards: "allow" → "deny"
 - Pre-commit: added `check-merge-conflict`, `detect-private-key` hooks
 - Paper 27 phase dynamics page added to mkdocs nav
 
 ### Added
+
 - `SECURITY.md` responsible disclosure policy
 - `CODE_OF_CONDUCT.md` (Contributor Covenant v2.1)
 - Repeated `np.isfinite` validation boilerplate recorded as a known limitation
@@ -3911,11 +4000,13 @@
 ## [0.5.0] — 2026-03-02
 
 ### Fixed
+
 - `__version__` now derived from package metadata (PEP 621), was stuck at 0.3.3
 - Rust H-inf `update_discretization` TODO tracked as gh-10, param renamed `_dt` → `dt`
 - README test/CI job counts updated to actual values
 
 ### Added
+
 - 27 new tests: 9 Rust (h_infinity, xpoint, bfield, chebyshev) + 18 Python (rust_compat_wrapper)
 - `cargo-deny` supply-chain policy (`deny.toml`) + CI Job 15
 - `ruff format --check` CI gate + pre-commit hook
@@ -3923,6 +4014,7 @@
 - Python 3.13 in CI matrix
 
 ### Changed
+
 - Coverage gate: 55% → 62% (actual: 93%)
 - Codecov `fail_ci_if_error: true`
 - Pre-commit: Rust hooks no longer gated to `stages: [manual]`
@@ -3931,6 +4023,7 @@
 ## [0.4.0] — 2026-03-01
 
 ### Added
+
 - Real-time adaptive Knm engine driven by tokamak diagnostics
   (`AdaptiveKnmEngine`, `DiagnosticSnapshot`, `AdaptiveKnmConfig`)
 - Five adaptation channels: beta scaling, MHD risk amplification,
@@ -3941,12 +4034,14 @@
 - 46 new tests (1888 total)
 
 ### Changed
+
 - `.zenodo.json`: complete Zenodo metadata (related identifiers, communities, notes)
 - `CITATION.cff`: version bump, date update
 
 ## [0.3.3] — 2026-02-27
 
 ### Changed
+
 - License: AGPL-3.0 → AGPL-3.0-or-later dual (137 files, zero AGPL remaining)
 - README: `pip install -e "."` → `pip install scpn-control` (PyPI install path)
 - CONTRIBUTING: CI job count 14 → 17
@@ -3954,17 +4049,20 @@
 ## [0.3.2] — 2026-02-27
 
 ### Added
+
 - VectorizedSCLayer + Rust backend path in SNN compiler (512× real-time)
 - Two-tier import: v3.8.0+ preferred → legacy bit-ops → numpy float fallback
 - Test for v3.8 detection and VectorizedSCLayer forward-path benchmark
 - sc-neurocore listed first in optional deps table as the preferred SNN backend
 
 ### Changed
+
 - README: engine callout and dep table updated for sc-neurocore
 
 ## [0.3.0] — 2026-02-27
 
 ### Added
+
 - Ruff linter (E/F/W/I/B rules) — CI job + pyproject.toml config
 - Property-based tests for phase/ module (Hypothesis, 11 properties)
 - Gymnasium-compatible TokamakEnv (control/gym_tokamak_env.py, 10 tests)
@@ -3974,6 +4072,7 @@
 - Paper 27 + H-infinity notebooks in CI smoke tests
 
 ### Fixed
+
 - API docs: wrong snapshot keys (R→R_global, V→V_global, lambda→lambda_exp)
 - API docs: wrong UPDESystem constructor and LyapunovGuard API examples
 - README/CHANGELOG: "14 CI jobs" → actual count, test counts updated
@@ -3984,6 +4083,7 @@
 - TeX build artifacts (.aux/.log/.out/.toc) excluded from repo
 
 ### Changed
+
 - Coverage threshold raised from 50% → 55% (actual: 61%)
 - CI: 12 → 13 jobs (added python-lint)
 - Test suite: 680 → 701 tests (50 test files)
@@ -3991,6 +4091,7 @@
 ## [0.2.0] — 2026-02-26
 
 ### Added
+
 - Paper 27 phase dynamics engine (`src/scpn_control/phase/`, 7 modules)
 - Kuramoto-Sakaguchi step with global field driver (kuramoto.py)
 - 16x16 Knm coupling matrix builder with calibration anchors (knm.py)
@@ -4008,6 +4109,7 @@
 - Rust `upde_tick()` in control-math + PyRealtimeMonitor PyO3 binding
 
 ### Changed
+
 - CI expanded from 6 to 12 jobs
 - Test suite expanded from 482 to 680 tests (680 passing, 94 skipped)
 - README updated with `<video>` MP4 embed, Streamlit Cloud badge
@@ -4016,6 +4118,7 @@
 ## [0.1.0] — 2026-02-19
 
 ### Added
+
 - Initial extraction from scpn-fusion-core v3.4.0
 - 41 Python source files (minimal control transitive closure)
 - 5 Rust crates (control-types, control-math, control-core, control-control, control-python)
@@ -4032,6 +4135,7 @@
 - Stochastic Petri Net logic map header (`docs/scpn_control_header.png`)
 
 ### Changed (vs scpn-fusion-core)
+
 - Required deps: numpy, scipy, click ONLY (was: numpy, scipy, matplotlib, streamlit)
 - matplotlib, streamlit, torch, nengo moved to optional extras
 - All imports renamed: `scpn_fusion` -> `scpn_control`, `scpn_fusion_rs` -> `scpn_control_rs`

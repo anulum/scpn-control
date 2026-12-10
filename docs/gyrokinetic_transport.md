@@ -7,7 +7,7 @@ a market-wide novelty or fidelity claim.
 
 ## Architecture Overview
 
-```
+```text
                     ┌─────────────────────────────┐
                     │   integrated_transport_solver │
                     │   transport_model = ?         │
@@ -78,7 +78,7 @@ Self-contained flux-tube linear GK solver — no external binaries needed.
 Solves the linearised electrostatic gyrokinetic equation in ballooning
 representation:
 
-```
+```text
 (ω - ω_*T) g_k = (ω - ω_D) J_0 φ_k + i v_∥ ∇_∥(g_k) + C[g_k]
 ```
 
@@ -120,6 +120,7 @@ print(f"chi_i = {fluxes.chi_i:.4f} m²/s, dominant: {fluxes.dominant_mode}")
 ### Validation
 
 Cyclone Base Case (Dimits et al., Phys. Plasmas 7, 969, 2000):
+
 - Circular geometry, R/a=2.78, q=1.4, s_hat=0.78, R/L_Ti=6.9
 - Produces positive γ_max with ITG classification
 - Reference data in `validation/reference_data/cyclone_base/`
@@ -129,7 +130,7 @@ Cyclone Base Case (Dimits et al., Phys. Plasmas 7, 969, 2000):
 
 Real-time QLKNN surrogate with automatic GK spot-check verification.
 
-```
+```text
 QLKNN surrogate (µs)
     │
     ├── OOD detector → Mahalanobis + range + ensemble

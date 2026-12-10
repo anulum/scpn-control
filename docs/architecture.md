@@ -397,7 +397,7 @@ This directory layout is a navigational subset. Use the generated capability
 manifest for current module, test, Rust, validation, workflow, and public-doc
 counts.
 
-```
+```text
 scpn-control/
 ├── src/scpn_control/     # Python package; live counts in capability manifest
 │   ├── scpn/             # SPN → SNN compiler

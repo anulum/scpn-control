@@ -4372,7 +4372,6 @@ Use this page as the public contract boundary for `scpn_control` exports and imp
 - Use the API map to decide whether integration changes are safe for third-party callers.
 - Pair API updates with corresponding validation and release notes for any public call-flow changes.
 
-
 ## Signed external flux and conservative transport
 
 These APIs preserve raw signed provider moments, explicit SI reference scales
@@ -4529,7 +4528,6 @@ diagnostics. Argparse retains help exit 0 and invalid-argument exit 2. Native
 docstrings inspect the actual maintained development guide and render with
 pydoc; this is separate from the ordinary all-definition enforcement gate.
 
-
 ## API declaration contract
 
 `tools.api_contract_inventory.build_inventory(repo=ROOT)` reads an actual local
@@ -4595,7 +4593,6 @@ inspection refusal. Diagnostics use stdout; argparse retains help 0 and usage 2.
 `--print-inventory` does not read the registry or renderer inputs. This command
 never rewrites a baseline. A current working graph can differ from the declared
 registry; aligning a copied candidate is not a canonical classification review.
-
 
 ## Release-evidence declarations
 
@@ -4903,7 +4900,6 @@ they are consumed through the public persisted reader. Real source inspection,
 refusal and persistence tests use declaration carriers and actual API/CLI paths;
 passing those carriers is no external orbit-code or facility validation.
 
-
 ## Uncertainty reference declaration API
 
 `validation.validate_uncertainty_reference.validate_uncertainty_reference` reads
@@ -4925,7 +4921,6 @@ Declaration predicates are maintained in
 `validation.uncertainty_reference_contracts`; they compare declared bounds
 without running a physical uncertainty model.
 
-
 ## VMEC reference declaration API
 
 `validation.validate_vmec_reference.validate_vmec_reference` reports persisted
@@ -4944,7 +4939,6 @@ do not guarantee a transaction against concurrent pathname changes.
 
 Declaration predicates live in `validation.vmec_reference_contracts`; Fourier
 integer domains and declared error limits do not prove numerical convergence.
-
 
 ### EPED reference declarations
 
@@ -4965,7 +4959,6 @@ of [validation](validation.md) for exact numeric domains and examples.
 
 ::: validation.validate_eped_reference
 
-
 ### MARFE reference declarations
 
 `validation.validate_marfe_reference.validate_marfe_reference` checks persisted
@@ -4984,7 +4977,6 @@ See [validation](validation.md) for precise domains, operational refusals and
 executable examples. No radiation model or density-limit metric is recomputed.
 
 ::: validation.validate_marfe_reference
-
 
 ### NTM reference declarations
 
@@ -5030,7 +5022,6 @@ describes original units, domains, selection, exits and executable persistence.
 
 ::: validation.burn_reference_contracts
 
-
 ### RZIP reference declarations
 
 The reader checks original schema `1.0` identity, distinct source URI policies
@@ -5043,7 +5034,6 @@ domains, selection, exits and executable persistence.
 ::: validation.validate_rzip_reference
 
 ::: validation.rzip_reference_contracts
-
 
 ### Disruption reference declarations
 
@@ -5059,7 +5049,6 @@ persistence.
 
 ::: validation.disruption_reference_contracts
 
-
 ### Digital twin reference declarations
 
 The reader checks original identity/source presence, grid and actuator domains,
@@ -5074,7 +5063,6 @@ input aliases and both CLI surfaces return authored operational refusal. The
 
 ::: validation.digital_twin_reference_domains
 
-
 ### Free-boundary reference declarations
 
 The persisted reader checks original identity and source presence, uncapped
@@ -5087,7 +5075,6 @@ provides domains and executable persistence.
 ::: validation.validate_free_boundary_reference
 
 ::: validation.free_boundary_reference_contracts
-
 
 ### SOL blob reference declarations
 
@@ -5102,7 +5089,6 @@ refusal; the [validation guide](validation.md) includes executable persistence.
 ::: validation.blob_transport_reference_contracts
 
 ::: validation.blob_transport_reference_domains
-
 
 ### Neural transport reference declarations
 
@@ -5177,7 +5163,6 @@ and the boundary to independently validated claim admission.
 
 ::: validation.static_mu_reference_domains
 
-
 ### Stored Miller geometry reference comparisons
 
 The reader binds exact reference bytes and retains the original four-angle
@@ -5213,7 +5198,6 @@ limits, report digests and executable persistence.
 
 ::: validation.gk_species_reference_numeric
 
-
 ### Stored linear GK cross-code declarations
 
 The public reader checks author-declared identities, digests, units and scalar
@@ -5244,7 +5228,6 @@ selection, fixed refusals, duplicate campaigns and the executable inspection.
 
 ::: validation.gk_ood_reference_domains
 
-
 ## Declared GK interface artifacts
 
 The reader inspects declared interface metadata, the public canonical hash
@@ -5256,7 +5239,6 @@ selection, numeric/URI limits, actual-byte binding and timestamped reports.
 ::: validation.validate_gk_interface_artifacts
 
 ::: validation.gk_interface_reference_contracts
-
 
 ## Persisted JAX GK parity reader and protected reports
 
@@ -5271,7 +5253,6 @@ aggregates are documented separately from numerical solver execution. The
 ::: validation.jax_gk_parity_domains
 
 ::: validation.jax_gk_parity_summary
-
 
 ## Density declaration domains and protected report API
 
@@ -5289,7 +5270,6 @@ an executable absence example; no reference or model result is fabricated.
 
 ::: validation.density_reference_domains
 
-
 ## Current-drive declaration domains and protected report API
 
 The declaration reader retains its original schema, identities, inclusive metrics,
@@ -5306,7 +5286,6 @@ output is Click usage2. Checks are sequential without locks or snapshots.
 ::: validation.current_drive_reference_contracts
 
 ::: validation.current_drive_reference_domains
-
 
 ## Vacuum software diagnostic reports
 
@@ -5461,7 +5440,6 @@ closed-loop acceptance. See the [validation guide](validation.md#manual-native-c
 
 ::: tools.benchmark_full_stack
 
-
 ## Metadata report destinations and selected inputs
 
 The source-tree JSON commands 'validate-data-manifests' and
@@ -5565,7 +5543,6 @@ blocked result returns zero without proving the model. Output errors can leave
 the earlier file. Bounded holds is separate from hardware, PCS and unbounded
 proof admission.
 
-
 ## Local E2E latency declaration reader
 
 `validation.validate_e2e_latency_evidence` retains the public builder,
@@ -5599,7 +5576,6 @@ The standalone command takes a report, `--allow-local-unqualified`,
 fields or text diagnostics, writes no report, and exits 0/pass, 1/field refusal,
 2/argparse syntax. Uncaught API exceptions produce script failure. The temporary
 real-producer example is maintained in the E2E section of docs/benchmarks.md.
-
 
 ## Manufactured mesh and differentiable latency readers
 
@@ -5659,7 +5635,6 @@ The command prints JSON or status/counts/error lines and exits0/pass,1/fail,
 examples are maintained in docs/benchmarks.md; authored derivatives are clearly
 reader inputs and never new timing/reference/proof measurements.
 
-
 ### Synthetic risk campaigns and phase runtime producer
 
 ::: validation.benchmark_kuramoto_runtime_evidence.main
@@ -5698,7 +5673,6 @@ past windows every20 steps and only accepts alarms strictly before the
 declared event; no validated physical warning time follows. Missing-class
 denominators yield zero rates. Literal threshold comparisons accept NaN as
 no detections, so callers must provide a meaningful finite threshold.
-
 
 ### Declared transport profile comparisons
 
@@ -5869,7 +5843,6 @@ need no campaign; persistent evidence uses the
 [validation guide](validation.md) describes its arguments, exit codes and
 scientific limits.
 
-
 ## Local source/data ZIP export
 
 The Python tool `tools/export_zenodo_dataset.py` exposes `collect_files(root=ROOT)`,
@@ -5931,7 +5904,6 @@ binaries, weights, recovered ML350 arrays, videos, or a complete release/build
 configuration. No scientific report admission, training or upload occurs.
 The ZIP file-selection surface has no Rust/TypeScript counterpart; the included
 numerical implementations are unchanged, and export adds no performance claim.
-
 
 ## Phase-model video
 
@@ -6010,7 +5982,6 @@ with TemporaryDirectory() as directory:
 The CLI [validation recipe](validation.md#phase-model-video) states exit codes
 and encoder requirements. No numerical comparison benchmark is changed by
 this renderer, and its displayed tick latency is not an export benchmark.
-
 
 ## Manual JAX CBC grid study
 
@@ -6091,7 +6062,6 @@ unhandled provider/I/O/JSON errors give a Python failure. The short example
 exercises the configurable API and does not execute or qualify this long campaign.
 No matching grid-study wrapper exists in Rust/TypeScript; provider mathematics
 remain unchanged. See the [benchmark scope](benchmarks.md#manual-jax-cbc-grid-study).
-
 
 ## Fixed CBC model comparison
 
@@ -6177,7 +6147,6 @@ propagate, without rollback or timeout. This may modify the environment and use
 the network. The standalone import/install block precedes main's campaign guard;
 calling main itself does not install. No matching fixed CBC comparison wrapper
 exists in Rust/TypeScript. See the [benchmark scope](benchmarks.md#fixed-cbc-model-comparison).
-
 
 ## JarvisLabs training workflow and native transport
 
@@ -6277,7 +6246,6 @@ assert result.stderr == ""
 
 ::: tools.jarvislabs_transport
 
-
 ## Seeded PPO recipe, evaluation and candidate results
 
 `tools/train_rl_tokamak.py` retains the `GymTokamakEnv`, `PIDController` and
@@ -6353,13 +6321,11 @@ Both commands return 1 with fixed text on execution/input delivery failure.
 
 ::: examples.tutorial_03_ppo_rl_agent
 
-
 The trainer, benchmark and tutorial also guard CLI dependency loading. With a
 missing scientific dependency they return 1 and fixed dependency-unavailable
 text before model work or output writes. Importing them as library modules still
 propagates the import failure. Help/syntax exits 0/2 apply when the required import
 profile is available; dependency failure can occur before argument parsing.
-
 
 ## Native oscillator capacity sweep
 
@@ -7395,7 +7361,6 @@ report/artifact aliases through direct/resolved/symbolic/existing hardlink
 identity before writing. The dataset Python writer does not enforce those CLI
 path checks. These are sequential checks, not a race-proof filesystem
 transaction or protection of every dependency.
-
 
 ## FAIR-MAST source policy
 

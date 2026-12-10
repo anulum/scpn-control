@@ -5,6 +5,7 @@ This document catalogs the primary physics models, equations, and scaling laws i
 ## 1. Equilibrium (Grad-Shafranov)
 
 ### Grad-Shafranov Equation
+
 $$\Delta^* \psi = R \frac{\partial}{\partial R}\left(\frac{1}{R}\frac{\partial \psi}{\partial R}\right) + \frac{\partial^2 \psi}{\partial Z^2} = -\mu_0 R^2 p'(\psi) - F(\psi) F'(\psi)$$
 
 - **Source**: Grad & Rubin (1958), Shafranov (1966).
@@ -40,6 +41,7 @@ admission as separate layers: model code can exist before all claims are fully
 validated.
 
 ### Green's Function for Coil Flux
+
 $$\psi_{coil}(R,Z) = \frac{\mu_0 I}{\pi k} \sqrt{R R_c} [(1-k^2/2) K(k^2) - E(k^2)]$$
 where $k^2 = \frac{4 R R_c}{(R+R_c)^2 + (Z-Z_c)^2}$.
 
@@ -52,6 +54,7 @@ where $k^2 = \frac{4 R R_c}{(R+R_c)^2 + (Z-Z_c)^2}$.
 ## 2. Transport (1.5D)
 
 ### Cylindrical Heat Diffusion
+
 $$\frac{3}{2} n \frac{\partial T}{\partial t} = \frac{1}{r} \frac{\partial}{\partial r} \left( r n \chi \frac{\partial T}{\partial r} \right) + P_{heat} - P_{rad}$$
 
 - **Source**: Wesson, *Tokamaks* (2011) Ch. 3.
@@ -76,6 +79,7 @@ $$\frac{3}{2} n \frac{\partial T}{\partial t} = \frac{1}{r} \frac{\partial}{\par
   measured discharge or published benchmark.
 
 ### Chang-Hinton Neoclassical Transport
+
 $$\chi_i = 0.66 (1 + 1.54 \epsilon) q^2 \rho_i^2 \nu_{ii} / (\epsilon^{3/2} (1 + 0.74 \nu_*^{2/3}))$$
 
 - **Source**: Chang & Hinton, *Phys. Fluids* 25, 1493 (1982) Eq. 10.
@@ -83,11 +87,13 @@ $$\chi_i = 0.66 (1 + 1.54 \epsilon) q^2 \rho_i^2 \nu_{ii} / (\epsilon^{3/2} (1 +
 - **Simplifications**: Simplified aspect ratio and collisionality dependence.
 
 ### Sauter Bootstrap Current
+
 - **Source**: Sauter et al., *Phys. Plasmas* 6, 2834 (1999).
 - **Implementation**: `src/scpn_control/core/integrated_transport_solver.py:125`.
 - **Simplifications**: Uses analytic fit for trapped particle fraction $f_t$.
 
 ### Toroidal Momentum Transport and Rotation
+
 Neutral-beam torque, the neoclassical radial electric field, and the E×B
 shearing rate that set the rotation profile and turbulence suppression.
 
@@ -114,6 +120,7 @@ $$E_r = \frac{1}{Z_i e n_i}\frac{dp_i}{dr} + v_\phi B_\theta, \qquad
 ## 3. Radiation and Sinks
 
 ### Bremsstrahlung Radiation
+
 $$P_{br} = 5.35 \times 10^{-37} n_e^2 Z_{eff} T_e^{1/2} \quad [W/m^3]$$
 
 - **Source**: Wesson, *Tokamaks* (2011) Ch. 14.5.1.
@@ -121,6 +128,7 @@ $$P_{br} = 5.35 \times 10^{-37} n_e^2 Z_{eff} T_e^{1/2} \quad [W/m^3]$$
 - **Simplifications**: Pure Bremsstrahlung; assumes Maxwellian distribution.
 
 ### Tungsten Line Radiation
+
 Piecewise power-law fit to ADAS data for tungsten in coronal equilibrium.
 
 - **Source**: Pütterich et al., *Nucl. Fusion* 50, 025012 (2010).
@@ -128,6 +136,7 @@ Piecewise power-law fit to ADAS data for tungsten in coronal equilibrium.
 - **Simplifications**: Coronal equilibrium (no transport effects on charge states).
 
 ### Two-Point Scrape-Off-Layer Model
+
 Upstream and target conditions from the Stangeby two-point model with the
 Spitzer-Härm parallel conduction integral, the Eich heat-flux-width regression,
 and the sheath-limited target temperature.
@@ -162,6 +171,7 @@ $$q_\parallel = \frac{\kappa_0 T_u^{7/2}}{(7/2) L_\parallel}, \qquad
 ## 4. Scaling Laws
 
 ### IPB98(y,2) Confinement Scaling
+
 $$\tau_E = 0.0562 \cdot I_p^{0.93} \cdot B_T^{0.15} \cdot \bar{n}_e^{0.41} \cdot M^{0.19} \cdot R^{1.97} \cdot \varepsilon^{0.58} \cdot \kappa^{0.78} \cdot P^{-0.69}$$
 
 - **Source**: ITER Physics Basis, *Nucl. Fusion* 39, 2175 (1999).
@@ -169,6 +179,7 @@ $$\tau_E = 0.0562 \cdot I_p^{0.93} \cdot B_T^{0.15} \cdot \bar{n}_e^{0.41} \cdot
 - **Simplifications**: Global fit; does not capture local profile effects.
 
 ### Greenwald Density Limit
+
 $$n_G = \frac{I_p}{\pi a^2} \quad [10^{20} m^{-3}]$$
 
 - **Source**: Greenwald, *Plasma Phys. Control. Fusion* 44, R27 (2002).
@@ -211,6 +222,7 @@ $A_K=A+\gamma^{-2}B_1B_1^TX+B_2F+ZLC_2$, $B_K=-ZL$, and $C_K=F$.
   identification and a released FUSION plant/diagnostic/actuator contract.
 
 ### RZIP Rigid Vertical Stability
+
 Linearised rigid-plasma vertical response with the destabilising curvature
 spring $K = n\,\mu_0 I_p^2 / (4\pi R_0)$ (field decay index $n$) coupled to the
 vessel/coil circuit currents; the growth rate is the largest real eigenvalue of
@@ -235,6 +247,7 @@ the state-space matrix for $x = [Z, \dot Z, I_1, \ldots]$.
   emits zero gain when both designs fail closed.
 
 ### Ideal-MHD Stability Metrics
+
 Troyon normalised-beta limit, Mercier interchange index, ballooning
 first-stability boundary, and the Kruskal-Shafranov external-kink criterion.
 
@@ -258,6 +271,7 @@ $$\beta_N = \frac{100\,\beta_t\, a B_0}{I_p}, \qquad
   profiles.
 
 ### EPED Pedestal Model
+
 Self-consistent pedestal pressure and width from the peeling-ballooning and
 kinetic-ballooning-mode constraints, with a collisionality width-narrowing
 correction.
@@ -282,6 +296,7 @@ $$\Delta_{\rm KBM} = C_{\rm KBM}\sqrt{\beta_{p,\rm ped}}, \qquad
   claims still require measured pedestal data or published benchmark points.
 
 ### ELM Peeling-Ballooning Crash
+
 Edge-localised-mode onset from the coupled peeling-ballooning boundary and a
 Type-I crash that sheds a fixed fraction of the pedestal stored energy.
 
@@ -305,6 +320,7 @@ $$\left(\frac{j_{\rm edge}}{j_{\rm crit}}\right)^2 +
   still require measured H-mode campaign data or published ELM cases.
 
 ### Disruption Sequence Phase Ordering
+
 Bounded disruption replay through thermal quench, current quench, runaway-beam
 evolution, and halo-current loading with explicit mitigation-branch separation.
 
@@ -327,6 +343,7 @@ $$t_{\rm total} = \tau_{\rm TQ} + \tau_{\rm CQ}, \qquad
   branch timing evidence.
 
 ### Halo-Current L/R Circuit
+
 Post-disruption halo current driven through the wall by the decaying plasma
 current during a current quench, modelled as a Fitzpatrick-style L/R circuit
 with closed-form circuit parameters and an electromagnetic wall-force estimate.
@@ -355,6 +372,7 @@ $$M = f_{\rm contact} \sqrt{L_p L_h}, \qquad \tau_h = \frac{L_h}{R_h}, \qquad
   require measured disruption-campaign data.
 
 ### Runaway-Electron Avalanche
+
 Post-disruption runaway-electron generation from the Connor-Hastie critical and
 Dreicer fields and the Rosenbluth-Putvinski avalanche multiplication.
 
@@ -376,6 +394,7 @@ $$E_c = \frac{n_e e^3 \ln\Lambda}{4\pi\varepsilon_0^2 m_e c^2}, \qquad
   require measured disruption-campaign data.
 
 ### Resistive-Wall-Mode Feedback
+
 Wall-limited growth rate with rotation stabilisation and active PD feedback for
 the $n=1$ resistive wall mode between the no-wall and ideal-wall $\beta$ limits.
 
@@ -401,6 +420,7 @@ $$\gamma_{\mathrm{wall}} = \frac{1}{\tau_{\mathrm{eff}}}
   stability reference.
 
 ### Kadomtsev Sawtooth Crash
+
 Full-reconnection sawtooth crash: inside the mixing radius the temperature and
 density are replaced by their volume averages and $q$ is reset to one, with the
 mixing radius fixed by the helical-flux proxy
@@ -422,6 +442,7 @@ $q=1$ surface.
   or measured-shot claims still require a measured or published reference.
 
 ### Auxiliary Current Drive
+
 Electron-cyclotron, lower-hybrid, and neutral-beam sources with grid-normalised
 radial deposition, the Prater ECCD figure of merit, and the Stix beam
 slowing-down time and critical energy.
@@ -448,6 +469,7 @@ $$\eta_{\rm ECCD} = \eta_0 \frac{T_e}{5 + Z_{\rm eff}}
   require ray-tracing, Fokker-Planck, or measured-deposition artefacts.
 
 ### Volt-Second Flux Budget
+
 Central-solenoid flux budgeting against the inductive and resistive plasma
 consumption that drives a tokamak pulse, with the Ejima startup flux and the
 flat-top duration set by the remaining flux.
@@ -487,6 +509,7 @@ $$\int V_{\rm loop}\,\mathrm{d}t = L_p\,\mathrm{d}I_p + R_p I_p\,\mathrm{d}t,
   recomputed comparison metrics and the affected formulation owner's contract.
 
 ### DT Burn Control and Alpha Heating
+
 Deuterium-tritium alpha-heating power, fusion energy gain, the Lawson ignition
 criterion, the burn fraction, and the thermal-stability reactivity exponent,
 assembled from the Bosch-Hale DT reactivity.
@@ -516,6 +539,7 @@ $$p_\alpha = \left(\frac{n_e}{2}\right)^2 \langle \sigma v \rangle(T_i) E_\alpha
   still require integrated-transport or measured burn references.
 
 ### Density Control and Particle Balance
+
 Line-averaged density control against the Greenwald limit, with a cylindrical
 finite-volume particle-transport equation fed by normalised gas-puff,
 neutral-beam, and recycling sources and drained by a cryopump sink. The bounded
@@ -561,7 +585,6 @@ $$n_{\rm GW} = \frac{I_p}{\pi a^2}, \qquad
   calibrated fuelling or exhaust claims still require measured particle-balance
   references.
 
-
 The density-control analytic report consumer uses the complete v3 data
 contract: finite configuration/metrics, exact scaling identities and literal
 verdict consistency are checked separately from its SHA-256 content hash.
@@ -571,6 +594,7 @@ original formulas and default parameters; the upgraded report and guarded
 publication do not establish independent physical calibration.
 
 ### Kuramoto-Sakaguchi Phase Dynamics
+
 $$\frac{d\theta_i}{dt} = \omega_i + K R \sin(\psi - \theta_i - \alpha) + \zeta \sin(\Psi - \theta_i)$$
 
 - **Source**: Kuramoto (1975), Sakaguchi & Kuramoto (1986).

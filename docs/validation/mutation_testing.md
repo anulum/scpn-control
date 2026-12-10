@@ -30,6 +30,7 @@ that module, which keeps every mutant to a few seconds.
 `tools/audit_mutation_survivors.py` runs the targets and compares the outcome with the ceiling.
 
 **It fails when:**
+
 - the tool cannot run;
 - a mutant is left untested or skipped;
 - the number of mutants differs from the record;
@@ -49,6 +50,7 @@ guarded by a test that checks its result, the other by a test that only imports 
 and fails unless every mutant of the first is killed and every mutant of the second survives.
 
 The workflow `.github/workflows/mutation-testing.yml` runs:
+
 - every Monday;
 - on manual dispatch;
 - on every change to the gate, its ceiling, its lock, the targets or their tests.

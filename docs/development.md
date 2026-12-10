@@ -1153,7 +1153,6 @@ Use this guide for change workflow in `scpn-control` itself.
 - Use the workflow before opening implementation tasks that affect CI or packaging.
 - Keep claim-boundary and admission checks in lockstep with this guide when production-relevant files change.
 
-
 ## API declaration inventory
 
 ```bash
@@ -1174,7 +1173,6 @@ is relative to the caller's working directory. `--print-inventory` omits registr
 and renderer checks. The canonical baseline is never automatically rewritten;
 a mismatch requires coherent source ownership and review. The ordinary docstring
 gate includes both owning modules and their dedicated public API/CLI tests.
-
 
 ## Dependency advisory audits
 
@@ -1240,7 +1238,6 @@ rows to a sibling file, flushes and fsyncs, then replaces the destination.
 Handled replacement failure preserves existing bytes and removes staging when
 possible. Cooperating writers own directory custody; this is single-file
 publication, without a crash recovery or hostile concurrent-writer guarantee.
-
 
 ## Local release metadata and publication
 

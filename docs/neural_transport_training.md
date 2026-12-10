@@ -65,7 +65,9 @@ This planning step does not fetch tensors or launch the transport training loop.
 ## 3. Data Preparation
 
 ### Feature Selection
+
 The 10 input features required by the `TransportInputs` class are:
+
 1. `R/L_Ti`: Ion temperature gradient.
 2. `R/L_Te`: Electron temperature gradient.
 3. `R/L_ne`: Electron density gradient.
@@ -78,6 +80,7 @@ The 10 input features required by the `TransportInputs` class are:
 10. `beta_e`: Electron beta.
 
 ### Processing Pipeline
+
 1. **Filtering**: Remove non-physical samples (e.g., negative temperatures).
 2. **Normalisation**: Use `StandardScaler` to reach zero mean and unit variance.
    **Note:** Store the mean and scale values; they must be provided to
@@ -98,6 +101,7 @@ We use a three-layer MLP: **10 → 128 → 64 → 3**.
 ## 5. Training Loop
 
 ### Hyperparameters
+
 - **Batch Size**: 512
 - **Optimizer**: Adam
 - **Initial Learning Rate**: 1e-3
@@ -105,6 +109,7 @@ We use a three-layer MLP: **10 → 128 → 64 → 3**.
 - **Early Stopping**: Patience 20 on validation loss.
 
 ### Code Snippet (PyTorch)
+
 ```python
 model = nn.Sequential(
     nn.Linear(10, 128),
@@ -154,6 +159,7 @@ After exporting, verify the new weights using the provided test suite:
 ## 8. Retraining from Custom Data
 
 To adapt the surrogate for different regimes:
+
 - **ETG-dominant**: Include higher resolution in $R/L_{Te}$ and focus
   training on electron flux columns.
 - **Stellarators**: You may need to add additional geometry features

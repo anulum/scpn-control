@@ -58,7 +58,7 @@ print(f"ITER aspect ratio: {iter_cfg.aspect_ratio:.2f}")
 
 Output:
 
-```
+```text
 ITER:  R0=6.2 m, B0=5.3 T, Ip=15.0 MA
 SPARC: R0=1.85 m, B0=12.2 T, Ip=8.7 MA
 ITER aspect ratio: 3.10

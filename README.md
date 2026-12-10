@@ -233,7 +233,7 @@ blocked until the required external artefacts exist.
 | Rust PyO3 exports | 39 |
 | Validation scripts | 275 |
 | Optional extras | 25 |
-| Python test files | 892 |
+| Python test files | 893 |
 | Public documentation pages | 81 |
 | GitHub Actions workflows | 24 |
 
@@ -287,7 +287,7 @@ Full walkthrough: `python examples/quickstart.py`
 
 ## Documentation and Tutorials
 
-- Documentation site: https://anulum.github.io/scpn-control/
+- Documentation site: <https://anulum.github.io/scpn-control/>
 - Local docs index: `docs/index.md`
 - Benchmark guide: `docs/benchmarks.md`
 - Notebook tutorials:
@@ -377,7 +377,7 @@ jupyter nbconvert --to notebook --execute --output-dir artifacts/notebook-exec e
 
 ## Architecture
 
-```
+```text
 src/scpn_control/
 +-- scpn/              # Petri net -> SNN compiler
 |   +-- structure.py   #   StochasticPetriNet graph builder
@@ -434,7 +434,7 @@ scpn-control-rs/       # Rust workspace (5 crates)
 +-- control-control/   # PID, MPC, H-inf, SNN controller
 +-- control-python/    # PyO3 bindings (PyRealtimeMonitor, PySnnPool, ...)
 
-tests/                 # 892 Python test files (generated inventory)
+tests/                 # 893 Python test files (generated inventory)
 +-- mock_diiid.py      # Synthetic DIII-D shot generator (NOT real MDSplus data)
 +-- test_e2e_phase_diiid.py  # E2E: shot-driven monitor + HDF5/NPZ export
 +-- test_phase_kuramoto.py   # 50 Kuramoto/UPDE/Guard/Monitor tests
@@ -574,6 +574,7 @@ The phase sync dashboard runs on Streamlit Cloud with embedded server mode
 to the same `examples/streamlit_ws_client.py` dashboard used locally.
 
 To deploy your own instance:
+
 1. Fork to your GitHub
 2. [share.streamlit.io](https://share.streamlit.io) > New app > select `streamlit_app.py`
 3. Deploy (auto-starts embedded PhaseStreamServer)
@@ -597,6 +598,7 @@ python -c "import importlib.util; from scpn_control.core._rust_compat import _ru
 ```
 
 The Rust backend provides PyO3 bindings for:
+
 - `PyFusionKernel` -- Grad-Shafranov solver
 - `PySnnPool` / `PySnnController` -- Spiking neural network pools
 - `PyMpcController` -- Model Predictive Control

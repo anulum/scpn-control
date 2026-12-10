@@ -33,7 +33,7 @@ control codebase.  Specifically:
 
 ## 2. Master Equation
 
-```
+```text
 dθ_{m,i}/dt = ω_{m,i}
             + K_{mm} · R_m · sin(ψ_m − θ_{m,i} − α_{mm})      [intra-layer]
             + Σ_{n≠m} K_{nm} · R_n · sin(ψ_n − θ_{m,i} − α_{nm})  [inter-layer]
@@ -105,7 +105,7 @@ Reference: arXiv:2004.06344 (generalized Kuramoto–Sakaguchi finite-size)
 
 ### 4.2 Module Architecture
 
-```
+```text
 ┌───────────────────────────────────────────────────────┐
 │                    FusionKernel                        │
 │                                                       │
@@ -134,7 +134,7 @@ code paths are completely untouched.  `phase_sync_step()` is a new method on
 
 ### 4.3 Ψ Global Driver Flowchart
 
-```
+```text
                     ┌──────────────────────┐
                     │  Caller / Controller  │
                     └──────────┬───────────┘
@@ -206,6 +206,7 @@ K[4,6]  = K[6,4]  ≥ 0.15   # L5 ↔ L7
 ## 6. Rust Kernel — Performance Path
 
 The Python solver auto-dispatches to Rust when:
+
 - `scpn_control_rs` is importable (maturin build)
 - `wrap=True` and `alpha=0.0` (common fast-path)
 
@@ -288,7 +289,7 @@ The example couples spiking neural networks with an abstract Kuramoto
 oscillator population through a PAC gating mechanism. It closes a numerical
 model loop only; no reactor observation or actuator interface is present.
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────┐
 │                 SNN–PAC–Kuramoto Model Feedback                    │
 ├─────────────────────────────────────────────────────────────────────┤
@@ -352,7 +353,7 @@ model loop only; no reactor observation or actuator interface is present.
 
 ### 8.3 Cross-Layer PAC Routing (Multi-Layer SNN)
 
-```
+```text
 Layer L1 (Quantum)    Layer L7 (Symbolic)    Layer L16 (Director)
 ┌──────────────┐      ┌──────────────┐       ┌──────────────┐
 │ LIF₁ (64 neu)│      │ LIF₇ (64 neu)│       │ LIF₁₆(64 neu)│
@@ -481,7 +482,7 @@ not a machine-protection or reactor-safety verdict.
 
 ### 10.3 Data Flow
 
-```
+```text
 Kuramoto oscillators → θ(t) per timestep
          │
          ▼
@@ -539,6 +540,7 @@ chart with 3 vertically concatenated panels:
 CI job `python-benchmark` runs Kuramoto steps at a population size labelled for
 the former DIII-D mock. This is a numerical workload label, not PCS timing,
 diagnostic fidelity, or device validation:
+
 - N=1000, N=4096 single-step P50 < 5 ms gate
 - RealtimeMonitor tick (16 × 50 oscillators) P50 < 50 ms gate
 
@@ -613,6 +615,7 @@ n_ticks.
 `tests/mock_diiid.py` generates synthetic shots matching real DIII-D npz format
 (14 fields: time_s, Ip_MA, BT_T, beta_N, q95, ne_1e19, MHD modes, etc.).
 CI job `e2e-diiid` runs end-to-end tests:
+
 - Mock shot generation and round-trip load
 - Synthetic-field-driven RealtimeMonitor (Ψ = f(beta_N))
 - NPZ and HDF5 trajectory export verification
@@ -707,13 +710,14 @@ Live: [scpn-control.streamlit.app](https://scpn-control.streamlit.app)
 Version bumped from 0.1.0 to 0.2.0 to mark the `live` CLI feature and full
 Paper 27 phase dynamics integration:
 
-```
+```text
 pyproject.toml:  version = "0.2.0"
 __init__.py:     __version__ = "0.2.0"
 CHANGELOG.md:    [0.2.0] — 2026-02-26
 ```
 
 Build artifacts (dry-run verified):
+
 - `scpn_control-0.2.0-py3-none-any.whl` (226 KB)
 - `scpn_control-0.2.0.tar.gz` (272 KB)
 - twine check: PASSED
@@ -808,7 +812,7 @@ Markdown export: `docs/paper27_phase_dynamics.md`
 
 ## 15. Commit History
 
-```
+```text
 4af1c5f fix: silence clippy too_many_arguments / type_complexity on Kuramoto bindings
 7453019 style: cargo fmt on kuramoto bindings
 ad09c0e feat: Rust Kuramoto kernel, PAC cross-layer SNN, docs export

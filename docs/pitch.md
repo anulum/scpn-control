@@ -131,12 +131,12 @@ The architecture *could* support future integration, but:
 
 ## Architecture
 
-```
+```text
 287 Python control/physics modules | 5 Rust crates / 67 Rust source files
-892 Python test files | 24 GitHub Actions workflows
+893 Python test files | 24 GitHub Actions workflows
 ```
 
-```
+```text
 src/scpn_control/
 +-- scpn/       Petri Net -> SNN compiler (formal contracts)
 +-- core/       GS solver, transport, scaling laws, gyrokinetic (16 GK modules)

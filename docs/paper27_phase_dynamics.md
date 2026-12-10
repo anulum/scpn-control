@@ -17,13 +17,13 @@ and none of the examples reads plant state or issues a physical actuator command
 5. **Convergence analysis** — R(t) trajectories and per-layer coherence
 
 References:
+
 - [Paper 27 (Academia)](https://www.academia.edu/143833534/27_SCPN_The_Knm_Matrix)
 - [arXiv:2004.06344](https://arxiv.org/abs/2004.06344) — Generalized Kuramoto–Sakaguchi
 
 ---
 
 Copyright 1996–2026 Miroslav Šotek · AGPL-3.0-or-later
-
 
 ```python
 import numpy as np
@@ -47,7 +47,6 @@ print(f"Frequencies (rad/s): {OMEGA_N_16}")
 The 16×16 Knm matrix encodes inter-layer coupling with exponential distance
 decay, calibration anchors from Paper 27 Table 2, and cross-hierarchy boosts
 (L1↔L16, L5↔L7).
-
 
 ```python
 spec = build_knm_paper27(L=16)
@@ -77,13 +76,13 @@ print(f"K[L5,L7] = {spec.K[4,6]:.3f}  (cross-hierarchy ≥ 0.15)")
 ## 2. Single-Layer Kuramoto–Sakaguchi: Effect of ζ sin(Ψ−θ)
 
 Compare three regimes on a population of 200 oscillators:
+
 - **K only** — standard Kuramoto mean-field coupling
 - **K + ζ** — coupling plus exogenous global driver at Ψ = 0
 - **ζ only** — pure intention/carrier pull (no inter-oscillator coupling)
 
 The ζ sin(Ψ−θ) term acts as a Lagrangian pull toward the carrier phase Ψ
 without its own dynamics (no ˙Ψ equation).
-
 
 ```python
 N = 200
@@ -131,7 +130,6 @@ With α > 0, the coupling term becomes sin(ψ_r − θ_i − α), introducing
 a phase-lag frustration that prevents full synchronisation (R < 1 at equilibrium).
 This models finite-size effects per arXiv:2004.06344.
 
-
 ```python
 alphas = [0.0, 0.3, 0.6, 0.9, 1.2]
 theta0_alpha = rng.uniform(-np.pi, np.pi, N)
@@ -165,7 +163,6 @@ coupled through Knm (intra-layer diagonal + inter-layer off-diagonal).
 We add a uniform ζ = 1.0 global driver at Ψ = 0 and track per-layer
 coherence R_m(t) and global R(t) over 2000 steps.
 
-
 ```python
 L = 16
 N_per = 50
@@ -191,7 +188,6 @@ print(f"R_global: {R_global[0]:.3f} → {R_global[-1]:.3f}")
 for m in range(L):
     print(f"  L{m+1:2d}: R = {R_layer[-1, m]:.3f}")
 ```
-
 
 ```python
 fig, axes = plt.subplots(2, 1, figsize=(12, 7), gridspec_kw={"height_ratios": [2, 3]})
@@ -227,7 +223,6 @@ The `pac_gamma` parameter modulates inter-layer coupling by
 (1 + γ·(1 − R_source)), boosting coupling when the source layer is
 less coherent (low R → stronger drive).
 
-
 ```python
 gammas = [0.0, 0.5, 1.0, 2.0]
 spec_pac = build_knm_paper27(L=8, zeta_uniform=0.5)
@@ -261,7 +256,6 @@ phase-reduction equation converging under the global driver.
 
 This uses `FusionKernel.phase_sync_step()` directly. The wrapper does not use
 the kernel equilibrium, reactor diagnostics, or a physical actuator.
-
 
 ```python
 import json, tempfile
@@ -312,7 +306,6 @@ for t in range(n_fk_steps):
 print(f"FusionKernel phase_sync: R = {R_fk[0]:.3f} → {R_fk[-1]:.3f}")
 ```
 
-
 ```python
 fig, axes = plt.subplots(1, 2, figsize=(13, 5))
 
@@ -356,7 +349,6 @@ The cross-repository parameter named `actuation_gain` scales both K and ζ. In
 this example it is only a dimensionless model sensitivity parameter; no mapping
 to a reactor actuator or controller output has been identified.
 
-
 ```python
 gains = [0.2, 0.5, 1.0, 2.0, 5.0]
 
@@ -390,7 +382,6 @@ $$V(t) = \frac{1}{N}\sum_{i=1}^{N} \bigl(1 - \cos(\theta_i - \Psi)\bigr)$$
 
 V → 0 as all oscillators lock to the carrier Ψ.
 Monotonic decrease of V confirms stability of the phase-locked state.
-
 
 ```python
 def lyapunov_V(theta, psi):
@@ -450,7 +441,6 @@ Below, a synthetic scalar signal modulates `actuation_gain` inside the
 oscillator equation. It is a model-internal sensitivity experiment, not a
 reactor observation-to-controller-to-actuator loop.
 
-
 ```python
 n_cl = 1000
 dt_cl = 0.01
@@ -498,7 +488,6 @@ A dual-pool SNN feeds back on two abstract oscillator ensembles. The error
 signal comes from the per-layer R deficit, and PAC gating cross-couples the
 example layers. This demonstrates an internally closed numerical model only;
 it does not establish a reactor signal mapping or plant response.
-
 
 ```python
 # Two-layer UPDE with PAC cross-coupling + dual SNN gains

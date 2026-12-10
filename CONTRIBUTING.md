@@ -114,6 +114,7 @@ A 2-layer MLP is `DynamicsMLP`, not `NeuralODEDynamics`.
 Gradient descent on an action sequence is `trajectory_optimizer`, not `NMPC`.
 
 **Magic numbers** require a source citation or a named constant with units:
+
 ```python
 COULOMB_LOG = 15.0  # dimensionless, Wesson Ch.14
 ```
@@ -147,6 +148,7 @@ If your change touches Python public API, add or update tests.
 File issues at <https://github.com/anulum/scpn-control/issues>.
 
 Include:
+
 - Python version, OS, Rust toolchain version (if relevant)
 - Minimal reproduction steps
 - Full traceback or error output

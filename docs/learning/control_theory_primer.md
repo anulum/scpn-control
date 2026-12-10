@@ -567,8 +567,8 @@ The correction is the bounded, weighted Tikhonov least-squares problem
 
 $$
 \underset{\Delta I}{\operatorname{argmin}}\;
-\left\|W\left(J\Delta I-e_{\text{shape}}\right)\right\|_2^2
-+ \lambda\left\|P\Delta I\right\|_2^2,
+\left\|W\left(J\Delta I-e_{\text{shape}}\right)\right\|_2^2 +
+\lambda\left\|P\Delta I\right\|_2^2,
 $$
 
 where $W$ applies objective tolerances and deadbands and $P$ increases the
@@ -594,7 +594,7 @@ it is not a facility-validated controller or a universal reactor law.
 
 Tokamak control is organised in nested loops with decreasing bandwidth:
 
-```
+```text
 ┌─────────────────────────────────────────────────────────┐
 │  Supervisory Layer  (1 Hz)                              │
 │  ScenarioScheduler, DisruptionMitigationController      │
@@ -654,7 +654,7 @@ a transformer-based predictor. When $p_{\text{disrupt}} > 0.8$:
 
 ### Architecture Diagram (scpn-control)
 
-```
+```text
                      ┌─────────────────┐
                      │  Scenario Plan   │
                      │  (waveforms,     │
@@ -720,23 +720,23 @@ a transformer-based predictor. When $p_{\text{disrupt}} > 0.8$:
 
 ## Further Reading
 
-1. **Skogestad, S. & Postlethwaite, I.** *Multivariable Feedback Control: Analysis and Design*, 2nd ed., Wiley, 2005.
+1. **Skogestad, S. & Postlethwaite, I.** _Multivariable Feedback Control: Analysis and Design_, 2nd ed., Wiley, 2005.
    Chapters 3-4 (MIMO stability), Chapter 8 (H-infinity), Chapter 9 (mu-synthesis).
 
-2. **Khalil, H. K.** *Nonlinear Systems*, 3rd ed., Prentice Hall, 2002.
+2. **Khalil, H. K.** _Nonlinear Systems_, 3rd ed., Prentice Hall, 2002.
    Chapter 14 (sliding mode), Chapter 4 (Lyapunov stability).
 
-3. **Sutton, R. S. & Barto, A. G.** *Reinforcement Learning: An Introduction*, 2nd ed., MIT Press, 2018.
-   Chapter 13 (policy gradient methods). Free at http://incompleteideas.net/book/the-book.html.
+3. **Sutton, R. S. & Barto, A. G.** _Reinforcement Learning: An Introduction_, 2nd ed., MIT Press, 2018.
+   Chapter 13 (policy gradient methods). Free at <http://incompleteideas.net/book/the-book.html>.
 
 4. **Schulman, J. et al.** "Proximal Policy Optimization Algorithms", arXiv:1707.06347, 2017.
    Clipped policy-gradient surrogate that informs the dependency-light `LagrangianPPO` controller.
 
-5. **Stacey, W. M.** *Fusion Plasma Physics*, 2nd ed., Wiley-VCH, 2012.
+5. **Stacey, W. M.** _Fusion Plasma Physics_, 2nd ed., Wiley-VCH, 2012.
    Chapter 13 (plasma control), Chapter 11 (MHD stability and vertical stability).
 
 6. **Humphreys, D. A. et al.** "Novel aspects of plasma control in ITER",
-   *Physics of Plasmas* 22, 021806, 2015.
+   _Physics of Plasmas_ 22, 021806, 2015.
    ITER control architecture: the nested-loop hierarchy that scpn-control implements.
 
 ## Practical use and scope

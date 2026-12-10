@@ -4166,6 +4166,7 @@ PCS.
 - `rust-benchmarks` (Criterion, uploads `bench-results` artifact)
 - `rust-audit` (cargo-audit vulnerability scan)
 - `cargo-deny` (license + advisory supply-chain policy)
+
 ## Federated disruption synthetic multi-facility benchmark
 
 Run:
@@ -4196,7 +4197,6 @@ Use this as the admission boundary for all measurable scientific and software cl
 - Use this page as the source of truth before updating external-facing claims.
 - Keep this section synchronized with any new validator, benchmark, or experiment workflow.
 
-
 ### Density declaration report persistence
 
 The public density reader checks original schema `1.0`, geometry/actuator/units,
@@ -4224,7 +4224,6 @@ assert report["status"] == "fail"
 assert report["reference_artifacts"] == 0
 ```
 
-
 ### Current-drive declaration report persistence
 
 The public reader retains original metadata-only schema1.0 and five inclusive
@@ -4248,7 +4247,6 @@ report = validate_current_drive_reference(ROOT / "validation/reports/current_dri
 assert report["status"] == "fail"
 assert report["reference_artifacts"] == 0
 ```
-
 
 ### Manual native component timing
 
@@ -4275,7 +4273,6 @@ speedup or comparable full-stack baseline is inferred from the repair. Real publ
 script/API tests use an existing extension explicitly without installing it or
 substituting a backend; the loaded binary is hash pinned, not assumed built from
 current source. Original core equations, native binding calls and workload unchanged.
-
 
 ### Metadata report input custody
 
@@ -4322,7 +4319,6 @@ Non-pattern artifacts such as the original FreeGS coilset JSON are protected;
 unrelated existing destinations receive actual UTF-8 JSON or Markdown. No
 mocked producer, new physical reference or acquisition authenticity is inferred.
 
-
 ### E2E latency report boundary tests
 
 The E2E reader's public tests execute the installed Python producer with three
@@ -4341,7 +4337,6 @@ and their fixtures/tests, including private helpers; genuine removed-doc cases
 exercise the ordinary command. No mocks, skipped cases, private production
 calls or hardware claims are used. The tiny observation establishes software
 behaviour, not a statistically useful p95 or a comparative speedup.
-
 
 ### Manufactured mesh and differentiable reader checks
 
@@ -4390,7 +4385,6 @@ These are software diagnostics, not physical validation or controlled native
 performance measurements. Optional unavailable-provider branches remain
 explicit qualification limits rather than substituted execution evidence.
 
-
 ## Local source/data archive candidate
 
 Create a new candidate outside the checkout, with an existing parent directory:
@@ -4411,7 +4405,6 @@ Exit 0 means creation completed. Exit 2 means an input, Git selection or output
 refusal; argparse usage errors also return 2. Existing outputs are preserved and
 missing output parents are not created. Creation is sequential, and failed writes
 can leave a partial candidate. See the [native API and executable example](api.md#local-sourcedata-zip-export).
-
 
 ## Phase-model video
 
@@ -4448,7 +4441,6 @@ reactor protection claim. Current default R≈0.154,V≈0.846 at tick 500 does n
 reproduce the old R=0.92,V→0 caption in the retained historical media.
 See the [API contract](api.md#phase-model-video) for validation ranges, memory,
 mutable input, output sequencing and concurrent-rendering limits.
-
 
 The [MAST native source acquisition contract](api.md#mast-native-source-acquisition)
 now rejects empty/descending/duplicate selections and invalid reproducibility

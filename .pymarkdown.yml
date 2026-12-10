@@ -1,0 +1,19 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Control — Markdown structure rules (pymarkdown)
+plugins:
+  # Prose is not wrapped to a fixed width.
+  md013:
+    enabled: false
+  # Some pages are fragments or start with a comment block.
+  md041:
+    enabled: false
+  md033:
+    allowed_elements: "!--,a,br,em,img,p,strong,sub,sup"
+  # Changelog releases repeat their category headings.
+  md024:
+    siblings_only: true

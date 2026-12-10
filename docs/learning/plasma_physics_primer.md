@@ -20,12 +20,12 @@ Plasma is not merely "hot gas." Two properties distinguish it:
 1. **Quasineutrality.** On length scales larger than the Debye length, the
    electron and ion charge densities nearly cancel:
 
-$$
-n_e \approx Z_i \, n_i
-$$
+    $$
+    n_e \approx Z_i \, n_i
+    $$
 
-   where $Z_i$ is the ion charge state. Microscopically there are charge
-   fluctuations, but macroscopically the plasma is electrically neutral.
+    where $Z_i$ is the ion charge state. Microscopically there are charge
+    fluctuations, but macroscopically the plasma is electrically neutral.
 
 2. **Collective behaviour.** Each particle interacts simultaneously with many
    distant particles through their shared electromagnetic fields, not just
@@ -92,7 +92,7 @@ A tokamak confines plasma inside a torus. Two lengths define its shape:
 The **inverse aspect ratio** $\varepsilon = a/R_0$ characterises how tightly
 wound the torus is. Typical values: $\varepsilon \approx 0.3$.
 
-```
+```text
         ┌─────────────────────────┐
         │         TF coil         │
         │   ┌─────────────────┐   │
@@ -633,7 +633,7 @@ The last closed flux surface (LCFS) separates the confined plasma from the
 intersect material surfaces (the divertor targets). Particles and heat stream
 along these open field lines to the targets.
 
-```
+```text
      Confined Region          SOL          Wall
     ┌──────────────────┐  ┌───────┐  ┌──────┐
     │  nested flux     │  │ open  │  │      │
@@ -713,24 +713,24 @@ drops below $\sim$5 eV, sharply reducing the ion flux to the target.
 
 ## Further Reading
 
-1. **Wesson, J.** *Tokamaks*, 4th ed. Oxford University Press, 2011.
+1. **Wesson, J.** _Tokamaks_, 4th ed. Oxford University Press, 2011.
    The standard reference. Covers equilibrium, stability, transport,
    heating, and SOL physics. Start here.
 
-2. **Freidberg, J. P.** *Plasma Physics and Fusion Energy*. Cambridge
+2. **Freidberg, J. P.** _Plasma Physics and Fusion Energy_. Cambridge
    University Press, 2007. Excellent on MHD theory and confinement
    physics, with derivations accessible to a graduate student.
 
-3. **Chen, F. F.** *Introduction to Plasma Physics and Controlled Fusion*,
+3. **Chen, F. F.** _Introduction to Plasma Physics and Controlled Fusion_,
    3rd ed. Springer, 2016. The best introductory text. Volume 1 covers
    single-particle motion, fluid theory, and waves. Good for building
    intuition.
 
-4. **Stacey, W. M.** *Fusion Plasma Physics*, 2nd ed. Wiley-VCH, 2012.
+4. **Stacey, W. M.** _Fusion Plasma Physics_, 2nd ed. Wiley-VCH, 2012.
    Comprehensive treatment of fusion-specific plasma physics including
    transport, heating, and reactor design.
 
-5. **Hazeltine, R. D. and Meiss, J. D.** *Plasma Confinement*. Dover,
+5. **Hazeltine, R. D. and Meiss, J. D.** _Plasma Confinement_. Dover,
    2003. Rigorous treatment of drift orbits, neoclassical transport, and
    MHD stability. More mathematical than Wesson.
 

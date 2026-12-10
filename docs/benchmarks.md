@@ -1023,7 +1023,6 @@ also pass `transport_full_fidelity_readiness_evidence()` with bound one-step and
 rollout reports, controller proof digest, equilibrium-coupled campaign
 metadata, and an admitted external reference artefact.
 
-
 ### Temporary manufactured mesh and differentiable reader examples
 
 Run these source-checkout examples from the repository root. The first calls
@@ -1226,7 +1225,6 @@ python validation/validate_e2e_latency_evidence.py validation/reports/e2e_contro
 The validator rejects unqualified local-host metadata, missing RT-kernel
 evidence, non-finite percentile data, missing claim-boundary text, and optional
 P95 latency threshold regressions.
-
 
 ### Temporary E2E reader example
 
@@ -1667,6 +1665,7 @@ Runs `kuramoto_sakaguchi_step` at N=1000 and N=4096 (DIII-D PCS scale),
 plus a `RealtimeMonitor.tick()` (16 layers × 50 oscillators).
 
 Gates:
+
 - Single-step P50 < 5 ms (N=4096)
 - RealtimeMonitor tick P50 < 50 ms
 
@@ -2033,7 +2032,6 @@ with TemporaryDirectory() as temporary:
     assert result["status"] == "pass" and result["max_depth"] == 2
 ```
 
-
 ### Temporary synthetic resilience, ROC and Kuramoto examples
 
 Run this source-checkout example from the repository root with its Python
@@ -2097,6 +2095,7 @@ q_weight, r_weight and iterations arguments remain available. Results do not
 admit physical accuracy, facility control or a cross-language speedup.
 
 The following source-checkout example checks a real initial/terminal trace:
+
 ```python
 from validation.benchmark_disturbance_rejection import PIDController, SCENARIOS, run_scenario
 
@@ -2125,7 +2124,6 @@ and reset, metric reduction, report writes and plotting. These local times
 remain uncontrolled diagnostics, and reports are sequential writes.
 Each plot figure is released after rendering or writing, including failures;
 plots already written remain when a later plot fails.
-
 
 ## Manual JAX CBC grid study
 
@@ -2156,7 +2154,6 @@ classified temporary scratch, with legacy nonstandard-float handling and no
 campaign/source digest or reference admission. It must not replace the separate
 nonlinear CBC saturation evidence above. See the API contract for exact grids,
 step selection, time/flux units and write/error/concurrency limits.
-
 
 ## Fixed CBC model comparison
 
@@ -2194,7 +2191,6 @@ backend digest or physical admission. The standalone script may invoke its
 unpinned CUDA-JAX installer before main checks campaign custody; main's API does
 not install. Provisioning and the original large CPU/GPU campaign require an
 explicitly prepared environment and are separate from the short documented API.
-
 
 ## JarvisLabs remote PPO recipe
 
@@ -2244,7 +2240,6 @@ outcomes and renders retained artifact values dynamically. Default execution doe
 not train. `--train-demo` explicitly selects the separate 5000-step learning demo;
 no hardcoded zero-disruption outcome replaces the observed rollout.
 
-
 The current stored-policy comparison on 2026-10-02 used the retained policy ZIP
 SHA-256 `53e7481a440845db01378018a21ec15fe0fde5bbff5f7413be8ea577d1dce736`
 and the current `TokamakEnv` source SHA-256
@@ -2277,7 +2272,6 @@ python tools/run_recorded_benchmark.py --family rl-stored-model --artifact compa
 
 The destination must not already exist. `benchmarks/rl_vs_classical.json` remains
 the historical artifact; it is not overwritten or presented as this new result.
-
 
 ## Native oscillator capacity sweep
 

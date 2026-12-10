@@ -3,6 +3,7 @@
 ## Technical & Physics
 
 ### 1. The Grad-Shafranov (GS) solver is not converging. What should I do?
+
 First, check the `relaxation_factor` (omega) in your configuration. Values between 1.0
 and 1.95 are typical for SOR; if it diverges, reduce it towards 1.0 (Gauss-Seidel).
 Also, ensure your boundary conditions (coil currents) are physically consistent
@@ -10,6 +11,7 @@ with the target plasma current. For complex shapes, increase `max_iterations`
 to 5000 or more.
 
 ### 2. How accurate is the neural transport surrogate?
+
 The surrogate is trained on the QLKNN-10D dataset and achieves millisecond-scale
 predictions comparable to the original QuaLiKiz simulation within a 2-sigma
 uncertainty band. It is validated for core transport in standard tokamak
@@ -17,12 +19,14 @@ configurations but has not been validated for stellarators or unconventional
 magnetic geometries.
 
 ### 3. Can I use `scpn-control` for ITER scenarios?
+
 Yes, the framework includes an ITER baseline configuration (`iter_config.json`)
 and is suitable for core transport and equilibrium control studies. However,
 it does not currently model 3D effects, edge/SOL physics, or complex
 pedestal-top stability (ELMs) beyond simple heuristic models.
 
 ### 4. What is the real-time latency of the control loop?
+
 The native (Rust) integrated control cycle has a median latency of **~5 µs**
 (P50) on the CI runner (AMD EPYC 7763) and **2.85 µs** on the local workstation
 (Intel i5-11600K); the Python-orchestrated path is ~9 µs (CI) / ~4 µs (local).
@@ -34,6 +38,7 @@ for the full per-controller and per-backend tables.
 ## Architecture & Development
 
 ### 5. How do I add a new controller?
+
 Implement the standard controller interface (a `step(error, dt)` or similar method)
 in a dedicated `scpn_control.control` module. To include the controller in the
 repository comparison workflow, add an episode runner and `CONTROLLERS` entry in
@@ -43,6 +48,7 @@ the same registry as tables. `tokamak_flight_sim.py` provides the
 See `scpn_control.control.h_infinity_controller` for a reference implementation.
 
 ### 6. Why use Stochastic Petri Nets (SPN) instead of direct neural networks?
+
 SPNs provide a formal, graph-based representation of control logic that
 allows for rigorous verification of safety properties (e.g., boundedness,
 deadlock detection) via the contract system. The SPN-to-SNN compiler
@@ -50,6 +56,7 @@ then enables execution on neuromorphic or real-time hardware while
 maintaining these formal guarantees.
 
 ### 7. Is GPU acceleration worth it for this framework?
+
 GPU acceleration via JAX is highly effective for large-scale ensemble runs
 (`jax.vmap`) or gradient-based optimization (`jax.grad`). However, for
 single-shot real-time control, the overhead of CPU-to-GPU memory transfer

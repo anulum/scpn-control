@@ -186,6 +186,17 @@ repos:
         # refuses any byte change to the source-header policy.
         exclude: ^(pyproject\.toml|tools/source_header_policy\.toml|scpn-control-rs/(fuzz/)?Cargo\.lock)$
 
+      - id: pymarkdown
+        name: Markdown structure
+        entry: pymarkdown scan
+        language: system
+        types: [markdown]
+        # The settings are in .pymarkdown.yml. Validation runs write the reports
+        # under validation/reports/, which are kept unchanged as evidence. Journal
+        # manuscripts use the venue's format (YAML front matter, level-one
+        # sections), which the rules reject.
+        exclude: ^(validation/reports/|papers/submissions/[^/]+/manuscript\.md$)
+
       - id: check-commit-authorship
         name: commit authorship line
         entry: python tools/check_commit_authorship.py

@@ -19,6 +19,7 @@ target-hardware, and deployment evidence that still needs admission.
 ## Key Benchmarks
 
 ### 1. Equilibrium Accuracy
+
 The Grad-Shafranov solver was benchmarked against the Solov'ev analytic solution.
 The separate mesh study uses its own row-vector SOR implementation on a
 manufactured polynomial with exact Dirichlet boundaries. Its grid-error ratios
@@ -26,17 +27,20 @@ check approximately second-order spatial convergence for that stencil and
 fixture; it does not directly exercise the canonical FusionKernel solver.
 
 ### 2. Transport Fidelity
+
 The 1.5D transport solver includes regression checks against confinement-scaling
 contracts and internal diagnostics. Treat these as bounded repository evidence,
 not as a replacement for measured-shot or external integrated-modelling
 validation.
 
 ### 3. Control Performance
+
 The control stack includes deterministic controller comparisons, stress tests,
 and safety-bound checks. Treat learning-controller comparisons as research
 baselines unless matched HIL, target-hardware, and measured-shot evidence exists.
 
 ### 4. Real-Time Latency
+
 The published ~5 us figure (CI) is the integrated native control cycle on a
 loopback-UDP campaign. It is not an end-to-end PCS-cycle claim. Deployment timing
 needs target hardware, IO, diagnostics, actuator, queue/backpressure, and HIL

@@ -24,7 +24,7 @@ by CFS, designed to achieve Q > 2 in D-T plasmas.
 | `device_description.json` | IMAS-format device description (coils, wall) | — | — | — |
 | `prd_popcon.csv` | Primary Reference Discharge POPCON data | — | — | — |
 
-**License:** See https://github.com/cfs-energy/SPARCPublic for terms.
+**License:** See <https://github.com/cfs-energy/SPARCPublic> for terms.
 
 ### ITPA H-Mode Confinement Database
 

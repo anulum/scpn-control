@@ -25,9 +25,9 @@ transition → synaptic connection with weight from $W^{\pm}$, producing a
 The phase of oscillator $n$ in layer $l$ evolves as (Paper 27, Eq. 3):
 
 $$
-\dot{\theta}^{(l)}_n = \omega^{(l)}_n
-  + \frac{1}{N_l} \sum_{m=1}^{N_l} K_{ll} \sin\!\bigl(\theta^{(l)}_m - \theta^{(l)}_n - \alpha\bigr)
-  + \zeta_l \sin\!\bigl(\Psi - \theta^{(l)}_n\bigr)
+\dot{\theta}^{(l)}_n = \omega^{(l)}_n +
+  \frac{1}{N_l} \sum_{m=1}^{N_l} K_{ll} \sin\!\bigl(\theta^{(l)}_m - \theta^{(l)}_n - \alpha\bigr) +
+  \zeta_l \sin\!\bigl(\Psi - \theta^{(l)}_n\bigr)
 $$
 
 where $\omega^{(l)}_n$ are natural frequencies, $K_{ll}$ is the intra-layer
@@ -48,10 +48,10 @@ The UPDE extends the Kuramoto model to $L$ coupled layers with inter-layer
 coupling matrix $\mathbf{K} \in \mathbb{R}^{L \times L}_{\ge 0}$:
 
 $$
-\dot{\theta}^{(l)}_n = \omega^{(l)}_n
-  + \frac{1}{N_l} \sum_m K_{ll} \sin(\theta^{(l)}_m - \theta^{(l)}_n)
-  + \sum_{l' \neq l} K_{ll'} R_{l'} \sin(\Psi_{l'} - \theta^{(l)}_n)
-  + \zeta_l \sin(\Psi - \theta^{(l)}_n)
+\dot{\theta}^{(l)}_n = \omega^{(l)}_n +
+  \frac{1}{N_l} \sum_m K_{ll} \sin(\theta^{(l)}_m - \theta^{(l)}_n) +
+  \sum_{l' \neq l} K_{ll'} R_{l'} \sin(\Psi_{l'} - \theta^{(l)}_n) +
+  \zeta_l \sin(\Psi - \theta^{(l)}_n)
 $$
 
 The cross-layer term uses the mean-field approximation: layer $l'$ acts on
@@ -116,7 +116,7 @@ $$
 where $\xi = (\frac{B_G^2}{4\theta})^{1/3}$ and $\theta$ is the modified
 temperature. This provides accurate cross-sections from 0.1 keV to 100 keV.
 
-Ref: Bosch, H.-S. and Hale, G. M. (1992). *Nuclear Fusion*, 32, 611.
+Ref: Bosch, H.-S. and Hale, G. M. (1992). _Nuclear Fusion_, 32, 611.
 Implementation: `scpn_control.core.uncertainty.bosch_hale_reactivity`.
 
 ## Bremsstrahlung Radiation
@@ -129,7 +129,7 @@ $$
 
 where $n_e$ is in $m^{-3}$ and $T_e$ is in keV.
 
-Ref: Wesson, J. (2011). *Tokamaks*. 4th Edition, Chapter 14.
+Ref: Wesson, J. (2011). _Tokamaks_. 4th Edition, Chapter 14.
 Implementation: `scpn_control.control.tokamak_digital_twin.TokamakDigitalTwin`.
 
 ## Energy Conservation Diagnostic
@@ -146,12 +146,12 @@ Implementation: `scpn_control.core.integrated_transport_solver.TransportSolver.e
 
 ## Disruption Mechanisms
 
-1.  **NTM (Neoclassical Tearing Mode):** Evolved via the Modified Rutherford Equation
+1. **NTM (Neoclassical Tearing Mode):** Evolved via the Modified Rutherford Equation
     for island width $w$:
     $$\frac{\tau_R}{r} \frac{dw}{dt} = r \Delta' + r \beta_p \frac{L_q}{L_p} \frac{w}{w^2 + w_c^2}$$
-2.  **Greenwald Limit:** Disruption risk increases as density approaches
+2. **Greenwald Limit:** Disruption risk increases as density approaches
     $n_G = I_p / (\pi a^2)$.
-3.  **VDE (Vertical Displacement Event):** Exponential growth of vertical
+3. **VDE (Vertical Displacement Event):** Exponential growth of vertical
     position $z$ driven by plasma elongation $\kappa$.
 
 Implementation: `scpn_control.control.disruption_predictor.simulate_tearing_mode`.
@@ -167,7 +167,7 @@ $$
 The implementation includes a $\pm 2\sigma$ uncertainty band based on the
 ITPA database variance.
 
-Ref: ITER Physics Basis (1999). *Nuclear Fusion*, 39, 2175.
+Ref: ITER Physics Basis (1999). _Nuclear Fusion_, 39, 2175.
 Implementation: `scpn_control.core.scaling_laws.ipb98y2_with_uncertainty`.
 
 ## Free-Boundary Grad-Shafranov
@@ -183,7 +183,7 @@ $$
 $G$ is the toroidal Green's function involving complete elliptic integrals
 $K(k)$ and $E(k)$.
 
-Ref: Lao, L. L. et al. (1985). *Nuclear Fusion*, 25, 1611.
+Ref: Lao, L. L. et al. (1985). _Nuclear Fusion_, 25, 1611.
 Implementation: `scpn_control.core.fusion_kernel.FusionKernel`.
 
 ## How the mathematical components connect to production code

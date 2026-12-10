@@ -200,7 +200,6 @@ Use this guide as the entry lane for new operators and campaign owners.
 - Move to `docs/tutorials.md` after environment checks, then to `docs/physics_traceability.md` for claim boundaries.
 - For production discussions, follow this with `docs/production_readiness.md` before running facility-admissibility conversations.
 
-
 ## Interpreting benchmark gate verdicts
 
 `tools/benchmark_regression_gate.py` compares existing reports; it does not

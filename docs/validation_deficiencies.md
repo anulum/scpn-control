@@ -71,7 +71,6 @@ The [validation guide](validation.md) explains the wider evidence taxonomy and
 the generated [physics traceability report](physics_traceability.md) identifies
 component-level claim status.
 
-
 ## Multi-machine validation
 
 The compatibility facade remains `validation.multi_machine_validation`.
@@ -94,7 +93,6 @@ The current refusal occurs before generating results or opening output files.
 Real machine-bound model execution and reference evidence are required before
 this API can publish validation results. Machine presets and the separately
 available synthetic diagnostic examples do not satisfy that requirement.
-
 
 ### Capturing machine inputs
 
@@ -119,7 +117,6 @@ reference integrations. Executable examples live in the native docstrings of
 run them against the actual public APIs and shipped reference files. Computing
 a digest of these local files binds the example inputs but supplies no
 independent provenance or trust anchor.
-
 
 ### Confinement reference comparison
 
@@ -149,7 +146,6 @@ predicts about 0.520 s against 0.41 s and fails. These are regression observatio
 on the supplied illustrative reference data. They do not validate arbitrary
 profiles under the same machine name or complete the seven-domain campaign.
 
-
 ### Shipped equilibrium configuration names
 
 A filename or reactor label containing `Validated` does not establish a successful
@@ -167,7 +163,6 @@ Integrating that same distribution back to the target checks that normalisation;
 it does not independently establish physical current conservation. A campaign
 must retain the convergence failure, explicit unit convention, boundary/source
 contract and separate comparison reference.
-
 
 ### Capturing an equilibrium execution
 
@@ -195,7 +190,6 @@ This execution does not yet compare an external reference equilibrium, and its
 external-reference, action and facility flags remain false. Full seven-domain
 integration remains unfinished.
 
-
 ### Status of the transport formulation
 
 The subsections from here to the end of this page describe the transport
@@ -205,7 +199,6 @@ storage and the prescribed face stage. It is a candidate numerical
 formulation. It has not been independently reviewed, and nothing on this page
 is a claim of physical validity, of validation against reference data, or that
 it is the reference transport mathematics.
-
 
 ### Transport energy gate and returned profiles
 
@@ -218,7 +211,6 @@ balanced-exchange correction removes the legacy per-channel rescaling. This does
 establish an independent physical energy-balance reference or validate all
 transport approximations.
 
-
 The initial energy also retains the pre-species density together with the initial
 temperatures. Using the evolved density with old temperatures previously rewrote
 the starting energy during a multi-ion step. The corrected accounting preserves
@@ -226,7 +218,6 @@ a consistent initial state. Historical before/after measurements predate the
 balanced-exchange correction below; multi-ion rejection remains tested. This remains
 an internal check under the current `ni = ne` energy convention, not validation of
 a complete species-resolved physical energy model.
-
 
 ### Public thermal accounting snapshot
 
@@ -243,7 +234,6 @@ be mistaken for a measurement of that attempt. Nonfinite arithmetic may remain
 in a diagnostic record and must not be admitted as finite evidence. The record
 uses species-count ion capacity and electron density for its two channels;
 it is not a complete species-resolved or independent plant energy balance.
-
 
 ### Balanced internal ion–electron exchange
 
@@ -265,7 +255,6 @@ and fixed edges. The inherited equilibration rate is not independently validated
 The common-ion-temperature closure, splitting accuracy and external physical
 references remain open; numerical boundary power is accounted separately. These changes do not complete
 seven-domain multi-machine validation or establish facility readiness.
-
 
 ### Radiation power and thermal heat capacity
 
@@ -289,7 +278,6 @@ The thermal capacity convention is consistent with the heat-equation prefactor
 in the [TORAX equation summary](https://torax.readthedocs.io/en/stable/equation_summary.html).
 Full boundary, species and independent physical validation remain open.
 
-
 ### Boundary constraints in the implicit transport solve
 
 The axis Neumann condition and fixed edge temperatures are now imposed in the
@@ -307,7 +295,6 @@ boundary contract. The numerical boundary-power record is described below;
 physical boundary calibration and general splitting accuracy remain unfinished.
 The existing final-state 1% energy gate has not been relaxed or corrected with
 an inferred boundary loss.
-
 
 ### Density-weighted thermal diffusion
 
@@ -334,7 +321,6 @@ change in density units leaves the temperature operator unchanged. Here `chi`
 denotes thermal diffusivity; no new physical calibration of transport closures
 is claimed. The boundary-power record below uses this operator; multispecies
 heat capacities and physical boundary validation remain open.
-
 
 ### Boundary terms in the public thermal energy record
 
@@ -365,7 +351,6 @@ A real pedestal override still fails admission when its energy is unaccounted.
 These checks establish discrete accounting under `ni = ne`, not complete plasma,
 multispecies, nonlinear splitting or facility validation.
 
-
 ### Physical geometry in species diffusion
 
 D/T/He diffusion now uses the cylindrical operator
@@ -382,7 +367,6 @@ density maximum principle under diffusion and nonnegative burn losses. These
 verify numerical geometry, not a complete multispecies plasma model. Particle
 diagnostics account for signed boundary exchange as described below; numerical
 clipping remains an error and thermal source coupling remains incomplete.
-
 
 ### Species-count thermal capacity
 
@@ -402,7 +386,6 @@ unchanged. Changes in species populations are not automatically counted as
 external heat; their transport and reaction energy remain an open
 coupling contract. The explicit volumetric pumping heat model is described below. This is a thermal-capacity correction, not full multispecies
 energy conservation or validated fusion self-heating.
-
 
 ### Integrated fusion consumption and helium pumping
 
@@ -432,7 +415,6 @@ an independently integrated coupled burn/pumping reference. This does not
 calibrate the inherited fusion-reactivity fit or couple reaction and
 particle transport energy to the thermal solver. Pumping heat is specified below. Fusion self-heating and the
 full seven-domain machine validation remain incomplete.
-
 
 ### Species boundary inventory
 
@@ -469,7 +451,6 @@ physical radii and substeps, rejected volume weights, and record lifetime after
 real thermal rejection. Particle closure does not establish thermal coupling,
 calibrated fusion rates, or full machine validation.
 
-
 ### Quasineutral electron capacity at low density
 
 The multi-ion species result now retains ne = n_D + n_T + 2*n_He + 10*n_impurity
@@ -489,13 +470,12 @@ time regularisation remains unchanged and uncalibrated. These changes remove
 an artificial charge/energy contribution; they do not supply the still-missing
 thermal energy transport or reaction closure; pumping heat is specified below.
 
-
 ### Pressure consistency in the opt-in bootstrap approximation
 
 The legacy bootstrap approximation now differentiates the same species-count
 pressure used by thermal storage and equilibrium profile mapping:
-P = (ni*Ti + ne*Te) * 10^19 * e_keV, with the exact keV-to-joule conversion.
-The previous ne*(Ti+Te) expression overcounted helium ion pressure. Public
+`P = (ni*Ti + ne*Te) * 10^19 * e_keV`, with the exact keV-to-joule conversion.
+The previous `ne*(Ti+Te)` expression overcounted helium ion pressure. Public
 bootstrap calls with analytic parabolic profiles check zero, moderate and high
 helium fractions against their pressure gradients.
 
@@ -503,7 +483,6 @@ This correction applies to the explicitly enabled legacy approximation. Its
 trapped-particle coefficient, current-sign convention and fixed effective-charge
 correction remain inherited and uncalibrated. It does not validate the default
 Sauter closure, the current-conservation domain, or particle-energy coupling.
-
 
 ### Conservative thermal storage with evolving density
 
@@ -532,7 +511,6 @@ coupled timestep convergence remain required for full multispecies validation.
 Numerical recovery and unmodeled pedestal changes remain visible to the
 unchanged 1 percent admission threshold.
 
-
 ### Thermal energy carried by helium pumping
 
 The distributed ash sink now uses a velocity-independent removal model: removed
@@ -560,7 +538,6 @@ pressure work and boundary exhaust temperatures are not represented. Fusion
 product heating, particle-associated heat convection and full coupled convergence
 remain open.
 
-
 ### Coupled local pumping, exchange and radiation convergence
 
 A public runtime refinement test compares the uniform core against independently
@@ -581,7 +558,6 @@ Particle diffusion is disabled and the sampled uniform core is outside the
 thermal boundary layer. It does not establish spatial convergence, reactive
 D-T evolution, particle heat convection, or calibration of the inherited
 exchange and radiation coefficients. Those broader coupled checks remain open.
-
 
 ### Preserve resolved gyrokinetic transport channels
 
@@ -647,7 +623,6 @@ particle-associated heat flux require an explicit closure; preserving the
 computed coefficient does not establish either mapping. No such closure is
 silently inferred by this change.
 
-
 ### Radially varying species diffusivity
 
 D_species accepts a finite nonnegative scalar or a real vector matching rho,
@@ -671,7 +646,6 @@ automatically mapped into it: species-dependent transport, impurity motion,
 ambipolar closure and particle-associated heat convection remain separate
 physical requirements. This change supports spatial coefficients without
 claiming those model choices or calibrated machine transport.
-
 
 ### Conservative prescribed face transport
 

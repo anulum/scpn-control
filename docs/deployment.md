@@ -8,6 +8,7 @@ from local Docker containers to HPC clusters and real-time control systems.
 For standard simulations and development without specialized hardware.
 
 **Dockerfile Example:**
+
 ```dockerfile
 FROM python:3.11-slim
 
@@ -25,6 +26,7 @@ CMD ["python", "examples/digital_twin_demo.py"]
 For high-performance ensemble runs and gradient-based optimization.
 
 **Dockerfile Example:**
+
 ```dockerfile
 FROM nvidia/cuda:12.2.0-base-ubuntu22.04
 
@@ -47,6 +49,7 @@ CMD ["python", "tools/run_recorded_benchmark.py", "--family", "transport", \
 Template for running large-scale parameter scans on a cluster.
 
 **batch_job.slurm:**
+
 ```bash
 #!/bin/bash
 #SBATCH --job-name=scpn_scan
@@ -103,13 +106,15 @@ Workstation reports without that metadata are local-regression evidence only.
 
 Deploy the real-time monitoring dashboard for live telemetry.
 
-1.  **Start Stream Server**:
+1. **Start Stream Server**:
+
     ```bash
     python -m scpn_control.phase.ws_phase_stream --host 127.0.0.1 --port 8765 --api-key "$SCPN_PHASE_WS_API_KEY"
     ```
-2.  **Connect Dashboard**:
+
+2. **Connect Dashboard**:
     Open `docs/dashboard.html` in a browser and point to `ws://localhost:8765`.
-3.  **Remote Exposure Requirements**:
+3. **Remote Exposure Requirements**:
     The stream requires `SCPN_PHASE_WS_API_KEY` or `--api-key` unless an
     operator deliberately starts a local development server with
     `--allow-unauthenticated-clients`.  Clients must send that key with

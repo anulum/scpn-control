@@ -13,3 +13,5 @@ zizmor==1.33.1
 toml-sort==0.26.0
 # YAML structure and style hook (pre-commit and CI)
 yamllint==1.38.0
+# Markdown structure hook (pre-commit and CI)
+pymarkdownlnt==0.9.42

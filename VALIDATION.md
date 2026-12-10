@@ -17,6 +17,7 @@
 | SNN controller | Pure-NumPy LIF+NEF wrapper tests | `tests/test_nengo_snn_wrapper.py` | The wrapper does not require Nengo; Loihi hardware is untested |
 
 **What does NOT exist:**
+
 - No real MDSplus shot data ingestion
 - No experimental tokamak validation (DIII-D, JET, KSTAR, EAST)
 - No peer-reviewed fusion journal publication
@@ -53,6 +54,7 @@ CI runs tests on Python 3.11-3.13 (Ubuntu), Python 3.12 (Windows and macOS), and
 | 5 external code interfaces | Mock subprocess tests | Input deck generation + output parsing | No actual GK binaries in CI |
 
 **What does NOT exist for GK:**
+
 - No cross-code nonlinear GK validation (GENE/CGYRO flux comparison on identical equilibria)
 - No experimental turbulence profile comparison (DIII-D BES, KSTAR ECE)
 - No TGLF binary in CI (mock subprocess only)
