@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Changed — 2026-12-10 — every lock file is scanned for known vulnerabilities
+
+- A new `OSV scan` workflow scans every tracked lock and requirements file with osv-scanner on each push and pull
+  request to `main`, every Monday and on demand. A known advisory in any of them fails the job. The workflow
+  downloads the osv-scanner 2.7.1 release binary and uses it only after its SHA-256 matches the published digest.
+  It runs with read-only permissions and records the runner's network egress.
+- The first scan found advisories only in the range-based `requirements-dev.txt`, whose `pre-commit` requirement
+  resolved to old `filelock` and `virtualenv` releases. That file now sets the security floors `filelock>=4.3.0`
+  and `virtualenv>=21.14.10`. The 24 hash-locked files under `requirements/`, both `Cargo.lock` files,
+  `studio-web/pnpm-lock.yaml` and `uv.lock` had none.
+- `tests/test_osv_scan_workflow.py` pins the triggers, the permissions, the verified binary, the floors, and a scan
+  scope that must equal the tracked lock files, so a new lock file cannot escape the scan.
+
 ### Changed — 2026-12-10 — pull requests have their dependency changes reviewed
 
 - A new `Dependency review` workflow runs `actions/dependency-review-action` (v5.0.1) on every pull request to

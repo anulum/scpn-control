@@ -10,3 +10,7 @@ bandit>=1.7
 black==26.10.1
 pre-commit>=4.0
 tomli>=2.0; python_version < '3.11'
+# Security floors for packages that pre-commit pulls in; osv-scanner reports
+# known advisories below these versions.
+filelock>=4.3.0
+virtualenv>=21.14.10
