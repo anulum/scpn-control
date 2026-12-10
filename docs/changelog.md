@@ -2,6 +2,24 @@
 
 ## Unreleased
 
+### Added — 2026-12-10 — machine-readable maintainer and security metadata
+
+- `MAINTAINERS.md` names the maintainer, their role and contact, and states the bus factor: one person holds the
+  publishing rights and no second person has release access.
+- `SECURITY-INSIGHTS.yml` gives the security policy, contacts, release channels and the security tools in the
+  OpenSSF Security Insights 2.2.0 form. `tests/test_security_insights.py` checks the schema's value forms, that each
+  linked document exists, and that each listed tool runs in the workflow or hook named for it, with its ad hoc flag
+  matching whether that workflow can be started on demand.
+
+### Fixed — 2026-12-10 — code owners and the supported release line
+
+- `.github/CODEOWNERS` named the team `@anulum/maintainers`. A repository owned by a personal account cannot give a
+  team access, so GitHub ignored the rule and no path had a code owner. Every path is now owned by `@anulum`, and
+  `GOVERNANCE.md` points to `MAINTAINERS.md` instead of describing a team that cannot exist.
+  `tests/test_maintainers.py` allows only user handles that `MAINTAINERS.md` lists.
+- `SECURITY.md` named 0.23.x as the supported line while 0.25.0 is the current release. It now names 0.25.x, and a
+  test ties the supported line to the package version.
+
 ### Fixed — 2026-12-10 — Linux CI jobs run on a pinned Ubuntu image
 
 - Linux jobs named the moving `ubuntu-latest` label. GitHub began moving that label to Ubuntu 26.04, whose runner

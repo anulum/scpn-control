@@ -4,14 +4,18 @@
 
 | Version | Supported          |
 |---------|--------------------|
-| 0.23.x  | :white_check_mark: |
-| < 0.23  | :x:                |
+| 0.25.x  | :white_check_mark: |
+| < 0.25  | :x:                |
 
 Only the latest `0.x` release receives security fixes. Upgrade with:
 
 ```bash
 pip install --upgrade scpn-control
 ```
+
+[SECURITY-INSIGHTS.yml](SECURITY-INSIGHTS.yml) restates this policy, the
+maintainers and the security tools in the OpenSSF Security Insights 2.2.0
+form.
 
 ## Reporting a Vulnerability
 
