@@ -16,6 +16,7 @@
       ".github/workflows/ci-static-governance.yml",
       ".github/workflows/ci.yml",
       ".github/workflows/codeql.yml",
+      ".github/workflows/dependency-review.yml",
       ".github/workflows/docs-link-audit.yml",
       ".github/workflows/docs-pages.yml",
       ".github/workflows/fuzz-nightly.yml",
@@ -40,11 +41,11 @@
     "public_class_count": 601,
     "public_markdown_count": 81,
     "pyo3_export_count": 39,
-    "python_test_file_count": 893,
+    "python_test_file_count": 894,
     "rust_source_file_count": 67,
     "source_module_count": 287,
     "validation_script_count": 275,
-    "workflow_count": 24
+    "workflow_count": 25
   },
   "docs": {
     "public_markdown": [
@@ -1441,6 +1442,7 @@
       "tests/test_density_reference_validation.py",
       "tests/test_dependency_audit_lock.py",
       "tests/test_dependency_audit_policy.py",
+      "tests/test_dependency_review_workflow.py",
       "tests/test_design_mast_matched_cohort.py",
       "tests/test_detachment_control_atomicity.py",
       "tests/test_detachment_controller.py",

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Changed — 2026-12-10 — pull requests have their dependency changes reviewed
+
+- A new `Dependency review` workflow runs `actions/dependency-review-action` (v5.0.1) on every pull request to
+  `main`. It fails the pull request when it adds a dependency with a known vulnerability of any severity.
+- The workflow grants the token read access to contents only, does not comment on pull requests, records the
+  runner's network egress with `step-security/harden-runner` (v2.24.0, audit mode), and pins every action to a
+  full commit hash.
+- `tests/test_dependency_review_workflow.py` pins the trigger, the permissions, the pins and the failure threshold.
+
 ### Changed — 2026-12-09 — Markdown files are checked by pymarkdown, at commit and in CI
 
 - A `pymarkdown scan` hook (pymarkdownlnt 0.9.42, from the hash-locked lint lock) checks every Markdown file
