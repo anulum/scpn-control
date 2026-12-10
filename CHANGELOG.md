@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed — 2026-12-10 — every CI job records its runner's network egress
+
+- Every job that runs steps, 50 more jobs across all workflows, now starts with `step-security/harden-runner`
+  (v2.24.0, pinned to its commit) in audit mode. It records each job's outbound network connections and process
+  activity without blocking anything, which gives a baseline for a later move to an egress allow-list.
+- `tests/test_harden_runner_policy.py` requires the step first in every job, in audit mode, with one pin across
+  all workflows.
+
 ### Changed — 2026-12-10 — every lock file is scanned for known vulnerabilities
 
 - A new `OSV scan` workflow scans every tracked lock and requirements file with osv-scanner on each push and pull

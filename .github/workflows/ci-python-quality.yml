@@ -27,6 +27,11 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
+      - name: Harden the runner and record its egress
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
       - name: Restore the latest measured module durations
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
@@ -66,6 +71,11 @@ jobs:
           - {lane: windows-3.12, os: windows-2025, python-version: "3.12"}
           - {lane: macos-3.12, os: macos-latest, python-version: "3.12"}
     steps:
+      - name: Harden the runner and record its egress
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -166,6 +176,11 @@ jobs:
       JAX_ENABLE_X64: "1"
       CUDA_VISIBLE_DEVICES: ""
     steps:
+      - name: Harden the runner and record its egress
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -232,6 +247,11 @@ jobs:
         os: [ubuntu-latest]
         python-version: ["3.12"]
     steps:
+      - name: Harden the runner and record its egress
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -308,6 +328,11 @@ jobs:
     # Independent diagnostics; still required by the python-quality/ci-gate aggregate.
     runs-on: ubuntu-latest
     steps:
+      - name: Harden the runner and record its egress
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -359,6 +384,11 @@ jobs:
     needs: python-tests
     runs-on: ubuntu-latest
     steps:
+      - name: Harden the runner and record its egress
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
@@ -383,6 +413,11 @@ jobs:
     needs: python-tests
     runs-on: ubuntu-latest
     steps:
+      - name: Harden the runner and record its egress
+        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        with:
+          egress-policy: audit
+
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
