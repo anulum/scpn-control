@@ -45,6 +45,9 @@ primarily:
 - Native code memory safety (Rust crates via PyO3)
 - Supply chain integrity (dependency audit via `cargo-deny`)
 
+The threat model is in [docs/threat_model.md](docs/threat_model.md): assets, entry points, threats with the rule
+that answers each, and the residual risks.
+
 ## Hardening Measures
 
 - **Input validation:** Public API boundaries enforce finite-float, integer,
@@ -75,7 +78,7 @@ primarily:
 
 ## Known Limitations
 
-- No fuzzing harness yet (Hypothesis covers many paths).
+- The residual risks listed in the threat model.
 - No third-party security audit.
 - No CVE history.
 

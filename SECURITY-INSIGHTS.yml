@@ -7,7 +7,7 @@
 # SCPN Control — Security Insights.
 header:
   schema-version: 2.2.0
-  last-updated: "2026-12-10"
+  last-updated: "2026-12-14"
   last-reviewed: "2026-12-10"
   url: https://github.com/anulum/scpn-control/blob/main/SECURITY-INSIGHTS.yml
   comment: |
@@ -80,8 +80,8 @@ repository:
     assessments:
       self:
         comment: |
-          No formal self-assessment is published yet. SECURITY.md records the scope, the hardening measures and the
-          known limitations.
+          docs/threat_model.md states the assets, the entry points, the threats with the rule that answers each,
+          and the residual risks. SECURITY.md records the scope, the hardening measures and the known limitations.
     tools:
       - name: CodeQL
         type: SAST

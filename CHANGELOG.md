@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+### Added — 2026-12-14 — a threat model document
+
+- `docs/threat_model.md` states the assets, the entry points with their trust level, fifteen threats with the rule
+  and the file that answers each, and the residual risks. The residual risks name what this repository does not
+  remove: a model checkpoint without a pinned digest is loaded as found; solver checkpoints carry no digest; the
+  native solver and the external gyrokinetic codes run with the process's privileges; client authentication of the
+  phase stream on loopback and TLS for a remote bind can be switched off explicitly; the UDP transport bridge
+  sends snapshots that are neither encrypted nor authenticated; a digest inside a record does not prove who wrote
+  it; the container image sets no unprivileged user; the dashboards are examples; no third-party assessment has
+  been made. `SECURITY.md`, the site navigation and `SECURITY-INSIGHTS.yml` link it.
+- `tests/test_threat_model.py` fails when a file the document names no longer exists. It parses every module of
+  the package for unsafe loaders, dynamic evaluation and shell execution, and pins the phase stream's defaults, the
+  readers' limits, the debugger's endpoint policy, the native solver's path and source checks, the transport
+  bridge's heartbeat checks, the requests of the Studio remote and the artefacts each release workflow attests.
+- `SECURITY.md` no longer says there is no fuzzing harness; the Rust surfaces are fuzzed nightly and the Python
+  parsers have property tests.
+
 ### Added — 2026-12-10 — machine-readable maintainer and security metadata
 
 - `MAINTAINERS.md` names the maintainer, their role and contact, and states the bus factor: one person holds the
