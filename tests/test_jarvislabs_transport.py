@@ -18,13 +18,21 @@ import pytest
 
 from tools.jarvislabs_train import run_ssh_command, scp_download, scp_upload
 
+# Longer than the 30 s ConnectTimeout the SSH and SCP clients are given.
+_REFUSAL_DEADLINE_S = 60
+
 
 @pytest.mark.skipif(
     sys.platform == "darwin",
     reason="on the macOS runner a bound, non-listening loopback port is not refused; the connection times out",
 )
 def test_actual_native_transport_failure_preserves_files(tmp_path: Path) -> None:
-    """A bound non-listening loopback socket forces real SSH and SCP failures."""
+    """A bound non-listening loopback socket forces real SSH and SCP failures.
+
+    The calls get more time than the clients' own 30 s ConnectTimeout, so a
+    loaded runner that is slow to report the refusal still reaches the refusal
+    assertion instead of failing on the test's own deadline.
+    """
     source = tmp_path / "source.dat"
     source.write_bytes(b"caller-owned-source")
     target = tmp_path / "candidate.dat"
@@ -32,14 +40,14 @@ def test_actual_native_transport_failure_preserves_files(tmp_path: Path) -> None
         closed.bind(("127.0.0.1", 0))
         endpoint = f"ssh -p {closed.getsockname()[1]} root@127.0.0.1"
         with pytest.raises(subprocess.CalledProcessError) as ssh_failure:
-            run_ssh_command(endpoint, "true", timeout=10)
+            run_ssh_command(endpoint, "true", timeout=_REFUSAL_DEADLINE_S)
         assert ssh_failure.value.returncode != 0
         assert "refused" in ssh_failure.value.stderr.lower()
         with pytest.raises(subprocess.CalledProcessError) as upload_failure:
-            scp_upload(endpoint, str(source), "candidate.dat", timeout=10)
+            scp_upload(endpoint, str(source), "candidate.dat", timeout=_REFUSAL_DEADLINE_S)
         assert upload_failure.value.returncode != 0
         with pytest.raises(subprocess.CalledProcessError) as download_failure:
-            scp_download(endpoint, "source.dat", str(target), timeout=10)
+            scp_download(endpoint, "source.dat", str(target), timeout=_REFUSAL_DEADLINE_S)
         assert download_failure.value.returncode != 0
     assert source.read_bytes() == b"caller-owned-source"
     assert not target.exists()

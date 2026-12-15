@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Repository hygiene — 2026-12-15 — the real SSH refusal test waits past the clients' connect timeout
+
+- `test_actual_native_transport_failure_preserves_files` gives its SSH and SCP calls 60 s, more than the clients' own
+  30 s `ConnectTimeout`. A loaded Windows runner reported the refusal after the test's former 10 s deadline; the
+  refusal assertions are unchanged.
+
 ### Repository hygiene — 2026-12-15 — Dependabot version updates once a month
 
 - `.github/dependabot.yml`: every update stream proposes version updates once a month instead of weekly; GitHub
