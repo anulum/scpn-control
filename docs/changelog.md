@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security — 2026-12-15 — semver on its patched lines in the Studio web lock
+
+- `studio-web/pnpm-workspace.yaml` overrides `semver` to `>=6.3.2 <7` and `>=7.8.6 <8` for the consumers on each
+  major: GHSA-rfgr-cjwv-66j6 (ReDoS in range parsing) is fixed in 6.3.2 and 7.8.6. The lock moves from 6.3.1 and 7.8.5;
+  the Studio source check pins the new lock digest.
+
 ### Repository hygiene — 2026-12-15 — the coverage exception ledger follows the moved macOS guard
 
 - `tools/coverage_exception_ledger.json` and the seal in `tools/coverage_exception_policy.toml` record the macOS

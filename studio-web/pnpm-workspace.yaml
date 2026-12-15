@@ -47,6 +47,10 @@ overrides:
   # Security update requires >=4.28.7; pin the current fixed release.
   browserslist: 4.28.8
   zod: ">=4.6.6 <5.0.0"
+  # semver: GHSA-rfgr-cjwv-66j6 (ReDoS in range parsing) is fixed in 6.3.2 and 7.8.6.
+  # Each consumer keeps the major it declares.
+  "semver@>=6.0.0 <6.3.2": ">=6.3.2 <7.0.0"
+  "semver@>=7.0.0 <7.8.6": ">=7.8.6 <8.0.0"
 
 minimumReleaseAgeExclude:
   - 'nanoid@3.3.18'
