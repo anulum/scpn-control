@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Repository hygiene — 2026-12-15 — the coverage exception ledger follows the moved macOS guard
+
+- `tools/coverage_exception_ledger.json` and the seal in `tools/coverage_exception_policy.toml` record the macOS
+  `skipif` of `tests/test_jarvislabs_transport.py` at its new line; the inventory count (326) is unchanged.
+
 ### Repository hygiene — 2026-12-15 — socket2 0.6.7 in the Rust lock
 
 - `scpn-control-rs/Cargo.lock` takes socket2 0.6.5 → 0.6.7 and its libc 0.2.183 → 0.2.191, the change Dependabot

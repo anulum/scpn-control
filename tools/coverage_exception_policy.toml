@@ -9,7 +9,7 @@
 schema = "scpn-control.coverage-exception-policy.v1"
 last_review = "2026-11-18"
 expected_total = 326
-expected_sha256 = "e20a001eeb62b3e56be973a613205e183b84b587e26605866f0c16fa5135d37b"
+expected_sha256 = "989c09609beca9686e63bfad246f62ea31e00b850065a8f3fc7707721af9929a"
 
 [[rules]]
 id = "spo-installation-boundary"
