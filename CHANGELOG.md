@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Repository hygiene — 2026-12-15 — socket2 0.6.7 in the Rust lock
+
+- `scpn-control-rs/Cargo.lock` takes socket2 0.6.5 → 0.6.7 and its libc 0.2.183 → 0.2.191, the change Dependabot
+  proposed (#321), by a project commit.
+
 ### Repository hygiene — 2026-12-15 — the real SSH refusal test waits past the clients' connect timeout
 
 - `test_actual_native_transport_failure_preserves_files` gives its SSH and SCP calls 60 s, more than the clients' own
