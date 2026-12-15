@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-15 — the link audit no longer requests URL templates
+
+- `tools/document_link_audit.py` leaves a collected URL with an unexpanded `${NAME}` shell variable out of the
+  external crawl. The weekly audit requested two such download lines of the workflows and reported them as
+  missing pages.
+
 ### Changed — 2026-12-15 — the confinement prefactor fit refuses malformed tables
 
 - `tools/calibrate_gyro_bohm.py` reads its CSV with strict quoting and refuses malformed quoting, a header that

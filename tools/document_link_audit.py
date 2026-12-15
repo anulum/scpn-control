@@ -534,10 +534,24 @@ def audit_site(site_dir: Path, base_path: str = "") -> tuple[Finding, ...]:
     return tuple(sorted(findings))
 
 
+def _is_url_template(target: str) -> bool:
+    """Tell whether a collected URL still holds an unexpanded ``${NAME}`` shell variable.
+
+    A workflow or script line such as ``https://host/v${VERSION}/file`` names no
+    address until the variable is expanded, so it cannot be requested.
+    """
+    return "${" in target
+
+
 def _external_urls(refs: Iterable[LinkRef], policy: Policy) -> tuple[str, ...]:
-    """Sort unique allowed, string-policy-screened HTTP URLs without fragments."""
+    """Sort unique allowed, string-policy-screened HTTP URLs without fragments.
+
+    URLs with an unexpanded ``${NAME}`` variable are left out: they are templates.
+    """
     urls: set[str] = set()
     for ref in refs:
+        if _is_url_template(ref.target):
+            continue
         parts = urlsplit(ref.target)
         if parts.scheme.lower() not in policy.allowed_schemes or _url_policy_finding(ref, policy) is not None:
             continue

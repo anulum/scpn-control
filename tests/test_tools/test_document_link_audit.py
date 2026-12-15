@@ -286,6 +286,40 @@ def test_cli_lists_screened_deduplicated_urls_without_http_results(tmp_path: Pat
     assert payload["findings"][0]["reason"] == "URL targets a non-public IP address"
 
 
+def test_cli_leaves_urls_with_unexpanded_shell_variables_out_of_the_crawl(tmp_path: Path) -> None:
+    """A workflow download line with ``${NAME}`` is a template; the literal URL beside it is still listed."""
+    workflow = tmp_path / ".github" / "workflows" / "scan.yml"
+    workflow.parent.mkdir(parents=True)
+    workflow.write_text(
+        "jobs:\n  scan:\n    steps:\n      - run: |\n"
+        '          curl -L "https://reference.invalid/download/v${TOOL_VERSION}/tool_linux_amd64"\n'
+        '          curl -L "https://reference.invalid/download/v${TOOL_VERSION}/${archive}"\n'
+        "          curl -L https://reference.invalid/download/v1.2.3/checksums.txt\n",
+        encoding="utf-8",
+    )
+    _git_track(tmp_path, ".github/workflows/scan.yml")
+    report = tmp_path / "report.json"
+    result = _audit_cli(tmp_path, "--list-external", "--json-out", str(report))
+    assert result.returncode == 0
+    assert result.stdout.splitlines() == [
+        "https://reference.invalid/download/v1.2.3/checksums.txt",
+        "Document link audit passed: 1 sources, 3 references, 1 external URLs.",
+    ]
+    payload = json.loads(report.read_text())
+    assert payload["findings"] == []
+    assert dla._is_url_template("https://reference.invalid/v${TOOL_VERSION}/x")
+    assert not dla._is_url_template("https://reference.invalid/v1.2.3/x?price=$5")
+
+
+def test_live_workflow_download_templates_are_not_crawl_targets() -> None:
+    """The repository's own workflows hold version templates; none of them is a crawl target."""
+    policy = _read_policy(DEFAULT_POLICY)
+    refs = [ref for source in public_sources(ROOT, policy) for ref in extract_links(source, ROOT)]
+    templates = {ref.target for ref in refs if dla._is_url_template(ref.target)}
+    assert any(target.startswith("https://github.com/google/osv-scanner/releases/download/v${") for target in templates)
+    assert not any("${" in url for url in dla._external_urls(refs, policy))
+
+
 def test_public_source_selection_uses_index_names_without_disk_walk(tmp_path: Path) -> None:
     """Untracked/private sources are omitted while a missing indexed file remains."""
     (tmp_path / "docs/internal").mkdir(parents=True)
