@@ -73,13 +73,139 @@ def test_solver_coefficient_file_is_never_written(tmp_path: Path) -> None:
         pytest.param(JET_ROW.format(tau="x"), "line 2: column tau_E_s is missing or not a number", id="text"),
         pytest.param(JET_ROW.format(tau="nan"), "line 2: column tau_E_s is not finite", id="nan"),
         pytest.param(JET_ROW.format(tau="0.0"), "line 2: column tau_E_s must be positive", id="zero"),
-        pytest.param("JET,92436,2.5\n", "line 2: column", id="short-row"),
+        pytest.param("JET,92436,2.5\n", "line 2: fewer cells than the header has columns", id="short-row"),
     ],
 )
 def test_loader_refuses_unusable_cells(tmp_path: Path, row: str, message: str) -> None:
     """Every numeric cell must be finite, and positive where the form takes a power of it."""
     with pytest.raises(ValueError, match=message):
         fit.load_itpa_csv(_csv(tmp_path, row))
+
+
+@pytest.mark.parametrize(
+    ("row", "message"),
+    [
+        pytest.param(
+            JET_ROW.format(tau="0.41").replace("JET,", " ,", 1), "line 2: column machine is empty", id="machine"
+        ),
+        pytest.param(JET_ROW.format(tau="0.41").replace(",92436,", ",,"), "line 2: column shot is empty", id="shot"),
+        pytest.param(
+            JET_ROW.format(tau="0.41").replace(",Challis_NF_2015", ","), "line 2: column source is empty", id="source"
+        ),
+        pytest.param(
+            JET_ROW.format(tau="0.41").replace(",Challis_NF_2015", ""),
+            "line 2: fewer cells than the header has columns",
+            id="one-short",
+        ),
+        pytest.param(
+            JET_ROW.format(tau="0.41").rstrip("\n") + ",extra\n", "line 2: more cells than the header", id="long-row"
+        ),
+        pytest.param(
+            JET_ROW.format(tau="0.41").replace(",2.96,0.95,", ",0.95,0.95,"),
+            "line 2: minor radius a_m must be smaller than major radius R_m",
+            id="radii-equal",
+        ),
+        pytest.param(
+            JET_ROW.format(tau="0.41").replace(",2.96,0.95,", ",0.95,2.96,"),
+            "line 2: minor radius a_m must be smaller than major radius R_m",
+            id="radii-swapped",
+        ),
+        pytest.param(
+            JET_ROW.format(tau="0.41") + JET_ROW.format(tau="0.42"),
+            "line 3: machine JET shot 92436 occurs twice",
+            id="repeated-shot",
+        ),
+    ],
+)
+def test_loader_refuses_rows_that_do_not_describe_one_distinct_shot(tmp_path: Path, row: str, message: str) -> None:
+    """Labels are present, the row fits the header, the radii are ordered and no shot is listed twice."""
+    with pytest.raises(ValueError, match=message):
+        fit.load_itpa_csv(_csv(tmp_path, row))
+
+
+@pytest.mark.parametrize(
+    ("header", "message"),
+    [
+        pytest.param(HEADER.replace(",source", ""), "CSV header: column source is missing", id="label-column"),
+        pytest.param(HEADER.replace(",delta", ""), "CSV header: column delta is missing", id="numeric-column"),
+        pytest.param(HEADER.replace(",delta,", ",kappa,"), "CSV header: column kappa is repeated", id="repeated"),
+        pytest.param(HEADER.rstrip("\n") + ",\n", "CSV header: a column has no name", id="unnamed-column"),
+        pytest.param(HEADER.rstrip("\n") + ",   \n", "CSV header: a column has no name", id="blank-column"),
+    ],
+)
+def test_loader_refuses_a_header_without_every_column_once(tmp_path: Path, header: str, message: str) -> None:
+    """A table whose header drops or repeats a required column is refused before any row is read."""
+    path = tmp_path / "rows.csv"
+    path.write_text(header + JET_ROW.format(tau="0.41"), encoding="utf-8")
+    with pytest.raises(ValueError, match=message):
+        fit.load_itpa_csv(path)
+
+
+def test_loader_refuses_a_short_row_even_when_only_an_extra_column_is_missing(tmp_path: Path) -> None:
+    """A row that lacks the cell of a further named column is refused, although no required cell is missing."""
+    path = tmp_path / "rows.csv"
+    path.write_text(HEADER.rstrip("\n") + ",comment\n" + JET_ROW.format(tau="0.41"), encoding="utf-8")
+    with pytest.raises(ValueError, match="line 2: fewer cells than the header has columns"):
+        fit.load_itpa_csv(path)
+
+
+@pytest.mark.parametrize(
+    "rows",
+    [
+        pytest.param(
+            JET_ROW.format(tau="0.41").replace("Challis_NF_2015", '"unterminated')
+            + JET_ROW.format(tau="0.39").replace("92436", "92437"),
+            id="open-quote-swallows-the-next-row",
+        ),
+        pytest.param(JET_ROW.format(tau="0.41").replace("JET,", '"JET"extra,', 1), id="text-after-closing-quote"),
+    ],
+)
+def test_malformed_quoting_is_refused_by_the_loader_and_the_command(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str], rows: str
+) -> None:
+    """Broken quoting is a refusal with exit 2 and no output file, not a merged row or a changed label."""
+    path = _csv(tmp_path, rows)
+    with pytest.raises(ValueError, match="CSV syntax error: "):
+        fit.load_itpa_csv(path)
+    assert fit.main(["--quiet", "--csv", str(path), "--output", str(tmp_path / "out.json")]) == 2
+    assert capsys.readouterr().err.startswith("refused: CSV syntax error: ")
+    assert not (tmp_path / "out.json").exists()
+
+
+def test_repeated_shot_is_found_despite_surrounding_spaces(tmp_path: Path) -> None:
+    """Labels that differ only by surrounding spaces name the same shot."""
+    rows = JET_ROW.format(tau="0.41") + JET_ROW.format(tau="0.42").replace(",92436,", ", 92436 ,")
+    with pytest.raises(ValueError, match="line 3: machine JET shot 92436 occurs twice"):
+        fit.load_itpa_csv(_csv(tmp_path, rows))
+
+
+def test_loader_refuses_an_empty_file(tmp_path: Path) -> None:
+    """A file without a header line is refused as lacking its first required column."""
+    path = tmp_path / "rows.csv"
+    path.write_text("", encoding="utf-8")
+    with pytest.raises(ValueError, match="CSV header: column machine is missing"):
+        fit.load_itpa_csv(path)
+
+
+def test_loader_accepts_extra_columns_and_distinct_shots_of_one_machine(tmp_path: Path) -> None:
+    """A further named column is ignored; two shots of one machine are two records with their labels unchanged."""
+    path = tmp_path / "rows.csv"
+    first = JET_ROW.format(tau="0.41").rstrip("\n") + ",note one\n"
+    second = JET_ROW.format(tau="0.39").replace("92436", "92437").rstrip("\n") + ",note two\n"
+    path.write_text(HEADER.rstrip("\n") + ",comment\n" + first + second, encoding="utf-8")
+    shots = fit.load_itpa_csv(path)
+    assert [(shot.machine, shot.shot, shot.tau_E_s) for shot in shots] == [
+        ("JET", "92436", 0.41),
+        ("JET", "92437", 0.39),
+    ]
+    assert {shot.source for shot in shots} == {"Challis_NF_2015"}
+
+
+def test_shipped_table_meets_the_row_rules() -> None:
+    """The 20 shipped rows have distinct machine and shot pairs, labels and ordered radii."""
+    shots = fit.load_itpa_csv()
+    assert len({(shot.machine, shot.shot) for shot in shots}) == len(shots) == 20
+    assert all(shot.a_m < shot.R_m and shot.machine and shot.shot and shot.source for shot in shots)
 
 
 def test_loader_refuses_a_file_without_rows_and_keeps_negative_triangularity(tmp_path: Path) -> None:
@@ -161,12 +287,18 @@ def test_command_reports_pass_fail_and_refusal(tmp_path: Path, capsys: pytest.Ca
     assert fit.main(["--quiet", "--output", str(tmp_path / "pass.json")]) == 0
     assert "PASS: relative RMSE 12.95 % < 15 %" in capsys.readouterr().out
 
-    inconsistent = _csv(tmp_path, JET_ROW.format(tau="0.05"), JET_ROW.format(tau="2.0"))
+    inconsistent = _csv(tmp_path, JET_ROW.format(tau="0.05"), JET_ROW.format(tau="2.0").replace("92436", "92437"))
     assert fit.main(["--quiet", "--csv", str(inconsistent), "--output", str(tmp_path / "fail.json")]) == 1
     assert "FAIL: relative RMSE" in capsys.readouterr().out
 
     assert fit.main(["--quiet", "--csv", str(tmp_path / "missing.csv"), "--output", str(tmp_path / "x.json")]) == 2
     assert capsys.readouterr().err.startswith("refused: ")
+
+    repeated = tmp_path / "repeated.csv"
+    repeated.write_text(HEADER + JET_ROW.format(tau="0.41") + JET_ROW.format(tau="0.42"), encoding="utf-8")
+    assert fit.main(["--quiet", "--csv", str(repeated), "--output", str(tmp_path / "y.json")]) == 2
+    assert capsys.readouterr().err == "refused: CSV line 3: machine JET shot 92436 occurs twice\n"
+    assert not (tmp_path / "y.json").exists()
 
 
 def test_script_entry_exits_with_the_status_of_main(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

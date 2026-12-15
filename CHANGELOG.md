@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed — 2026-12-15 — the confinement prefactor fit refuses malformed tables
+
+- `tools/calibrate_gyro_bohm.py` reads its CSV with strict quoting and refuses malformed quoting, a header that
+  lacks a required column, names one twice or has a column without a name, a row with more or fewer cells than
+  the header, an empty `machine`, `shot` or `source` label, a minor radius that is not smaller than the major
+  radius, and a machine and shot pair that occurs twice. The command exits with status 2 without writing its
+  output. Further named columns are still accepted. The fit of the shipped 20 rows is unchanged.
+
 ### Added — 2026-12-14 — a threat model document
 
 - `docs/threat_model.md` states the assets, the entry points with their trust level, fifteen threats with the rule

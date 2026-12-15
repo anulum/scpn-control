@@ -91,6 +91,8 @@ IPB98_EXPONENTS: dict[str, float] = {
 }
 
 _POSITIVE_COLUMNS = ("Ip_MA", "BT_T", "ne19_1e19m3", "Ploss_MW", "R_m", "a_m", "kappa", "M_AMU", "tau_E_s", "H98y2")
+_LABEL_COLUMNS = ("machine", "shot", "source")
+_REQUIRED_COLUMNS = (*_LABEL_COLUMNS, *_POSITIVE_COLUMNS, "delta")
 
 
 # ── Data container ────────────────────────────────────────────────────
@@ -104,7 +106,9 @@ class ShotRecord:
     R_m, a_m, kappa, delta, M_AMU, tau_E_s, H98y2 and source. Triangularity
     and H98y2 are carried but not used by the confinement form. The loader
     requires every numeric column except triangularity to be positive; the
-    prediction functions assume it.
+    prediction functions assume it. It also requires non-empty labels, a
+    minor radius smaller than the major radius and one row per machine and
+    shot. These are checks of the table, not of where its numbers come from.
     """
 
     machine: str
@@ -136,6 +140,27 @@ def _finite(row: dict[str, str], column: str, line: int) -> float:
     return value
 
 
+def _label(row: dict[str, str], column: str, line: int) -> str:
+    """Return one non-empty label cell, naming its CSV line on refusal."""
+    value = row[column]
+    if not value.strip():
+        raise ValueError(f"CSV line {line}: column {column} is empty")
+    return value
+
+
+def _check_header(columns: list[str] | None) -> None:
+    """Refuse a header that lacks a required column or names a column twice."""
+    names = list(columns or [])
+    if any(not name.strip() for name in names):
+        raise ValueError("CSV header: a column has no name")
+    repeated = sorted({name for name in names if names.count(name) > 1})
+    if repeated:
+        raise ValueError(f"CSV header: column {repeated[0]} is repeated")
+    missing = [name for name in _REQUIRED_COLUMNS if name not in names]
+    if missing:
+        raise ValueError(f"CSV header: column {missing[0]} is missing")
+
+
 def load_itpa_csv(path: Path = ITPA_CSV) -> list[ShotRecord]:
     """Load the ITPA H-mode confinement CSV.
 
@@ -152,35 +177,63 @@ def load_itpa_csv(path: Path = ITPA_CSV) -> list[ShotRecord]:
     Raises
     ------
     ValueError
-        If the file has no data rows, or a numeric cell is missing, not finite,
-        or not positive where the confinement form takes a power of it.
+        If the file is not well-formed CSV; if the header lacks a required
+        column, repeats one or has a column without a name; if the file has
+        no data rows; if a row has more or fewer cells than the header; if a
+        label is empty; if a numeric cell is missing, not finite, or not positive where
+        the confinement form takes a power of it; if the minor radius is not
+        smaller than the major radius; or if a machine and shot pair occurs
+        twice (labels compared without surrounding spaces). Named columns
+        beyond the required ones are accepted and ignored.
     OSError
         If the file cannot be read.
     """
-    records: list[ShotRecord] = []
     with open(path, newline="", encoding="utf-8") as handle:
-        for line, row in enumerate(csv.DictReader(handle), start=2):
-            records.append(
-                ShotRecord(
-                    machine=row.get("machine") or "",
-                    shot=row.get("shot") or "",
-                    Ip_MA=_finite(row, "Ip_MA", line),
-                    BT_T=_finite(row, "BT_T", line),
-                    ne19=_finite(row, "ne19_1e19m3", line),
-                    Ploss_MW=_finite(row, "Ploss_MW", line),
-                    R_m=_finite(row, "R_m", line),
-                    a_m=_finite(row, "a_m", line),
-                    kappa=_finite(row, "kappa", line),
-                    delta=_finite(row, "delta", line),
-                    M_AMU=_finite(row, "M_AMU", line),
-                    tau_E_s=_finite(row, "tau_E_s", line),
-                    H98y2=_finite(row, "H98y2", line),
-                    source=row.get("source") or "",
-                )
-            )
+        try:
+            records = _read_rows(csv.DictReader(handle, strict=True))
+        except csv.Error as exc:
+            raise ValueError(f"CSV syntax error: {exc}") from None
     if not records:
         raise ValueError(f"{path} has no data rows")
     logger.info("Loaded %d shots from %s", len(records), path.name)
+    return records
+
+
+def _read_rows(reader: csv.DictReader[str]) -> list[ShotRecord]:
+    """Return the records of an opened table, refusing the first malformed row."""
+    records: list[ShotRecord] = []
+    seen: set[tuple[str, str]] = set()
+    _check_header(None if reader.fieldnames is None else list(reader.fieldnames))
+    for line, row in enumerate(reader, start=2):
+        if None in row:
+            raise ValueError(f"CSV line {line}: more cells than the header has columns")
+        if any(value is None for value in row.values()):
+            raise ValueError(f"CSV line {line}: fewer cells than the header has columns")
+        records.append(
+            ShotRecord(
+                machine=_label(row, "machine", line),
+                shot=_label(row, "shot", line),
+                Ip_MA=_finite(row, "Ip_MA", line),
+                BT_T=_finite(row, "BT_T", line),
+                ne19=_finite(row, "ne19_1e19m3", line),
+                Ploss_MW=_finite(row, "Ploss_MW", line),
+                R_m=_finite(row, "R_m", line),
+                a_m=_finite(row, "a_m", line),
+                kappa=_finite(row, "kappa", line),
+                delta=_finite(row, "delta", line),
+                M_AMU=_finite(row, "M_AMU", line),
+                tau_E_s=_finite(row, "tau_E_s", line),
+                H98y2=_finite(row, "H98y2", line),
+                source=_label(row, "source", line),
+            )
+        )
+        record = records[-1]
+        if record.a_m >= record.R_m:
+            raise ValueError(f"CSV line {line}: minor radius a_m must be smaller than major radius R_m")
+        identity = (record.machine.strip(), record.shot.strip())
+        if identity in seen:
+            raise ValueError(f"CSV line {line}: machine {identity[0]} shot {identity[1]} occurs twice")
+        seen.add(identity)
     return records
 
 
