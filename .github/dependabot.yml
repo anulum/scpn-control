@@ -11,7 +11,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     commit-message:
       prefix: "ci"
     labels:
@@ -26,7 +26,7 @@ updates:
   - package-ecosystem: "pip"
     directory: "/"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     commit-message:
       prefix: "build(deps)"
     # The locks are hash-checked pip-compile outputs chained through
@@ -48,7 +48,7 @@ updates:
   - package-ecosystem: "cargo"
     directory: "/scpn-control-rs"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     commit-message:
       prefix: "build(deps/rust)"
     ignore:
@@ -61,6 +61,13 @@ updates:
       - dependency-name: "rand_distr"
         versions:
           - ">= 0.5.0"
+    groups:
+      rust:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
     labels:
       - "dependencies"
       - "rust"
@@ -68,7 +75,7 @@ updates:
   - package-ecosystem: "npm"
     directory: "/studio-web"
     schedule:
-      interval: "weekly"
+      interval: "monthly"
     # pnpm regenerates pnpm-lock.yaml without the mandatory seven-line header.
     # Keep vulnerability alerts, but refresh this graph in the canonical checkout.
     # The limit stops version PRs; the wildcard also blocks security-update PRs.

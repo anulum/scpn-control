@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Repository hygiene — 2026-12-15 — Dependabot version updates once a month
+
+- `.github/dependabot.yml`: every update stream proposes version updates once a month instead of weekly; GitHub
+  Actions and Rust minor and patch updates arrive as one grouped pull request per ecosystem. Security updates do not
+  follow this schedule and stay immediate.
+
 ### Repository hygiene — 2026-12-15 — recorded-benchmark wrapper tests
 
 - The concurrency test of the recorded-benchmark wrapper gives each producer 120 s to wait for the release and
