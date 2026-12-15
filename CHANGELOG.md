@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Repository hygiene — 2026-12-15 — recorded-benchmark wrapper tests
+
+- The concurrency test of the recorded-benchmark wrapper gives each producer 120 s to wait for the release and
+  the test 60 s for both to start, and reports the output of a wrapper that exits early.
+- The interrupt test ends its wrapper and the recorded child process when the interrupt is ignored.
+
 ### Fixed — 2026-12-15 — the link audit no longer requests URL templates
 
 - `tools/document_link_audit.py` leaves a collected URL with an unexpanded `${NAME}` shell variable out of the

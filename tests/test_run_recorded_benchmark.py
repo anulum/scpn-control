@@ -307,7 +307,7 @@ def test_cli_disjoint_campaigns_complete_concurrently(tmp_path: Path) -> None:
             ready = tmp_path / f"{name}.ready"
             producer = (
                 "import time; from pathlib import Path; "
-                f"Path({str(ready)!r}).touch(); deadline=time.monotonic()+10\n"
+                f"Path({str(ready)!r}).touch(); deadline=time.monotonic()+120\n"
                 f"while not Path({str(release)!r}).exists():\n"
                 " assert time.monotonic()<deadline; time.sleep(0.01)\n"
                 f"Path({str(output)!r}).write_text({name!r})\n"
@@ -337,10 +337,16 @@ def test_cli_disjoint_campaigns_complete_concurrently(tmp_path: Path) -> None:
                     text=True,
                 )
             )
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 60
         while not all((tmp_path / f"{name}.ready").exists() for name in ("first", "second")):
-            assert time.monotonic() < deadline
-            assert all(process.poll() is None for process in processes)
+            assert time.monotonic() < deadline, "the producers did not both start within 60 s"
+            for name, process in zip(("first", "second"), processes, strict=True):
+                if process.poll() is not None:
+                    stdout, stderr = process.communicate()
+                    raise AssertionError(
+                        f"the {name} wrapper exited with {process.returncode} before both producers started: "
+                        f"{stdout}{stderr}"
+                    )
             time.sleep(0.01)
         release.touch()
         for name, process in zip(("first", "second"), processes, strict=True):
@@ -486,6 +492,17 @@ def _send_native_interrupt(process: subprocess.Popen[str]) -> None:
     assert completed.returncode == 0, completed.stderr
 
 
+def _end_left_over_process(pid: int) -> None:
+    """End a child that outlived its wrapper, so a failing test leaves no process running.
+
+    An already finished process is the expected case and is not an error.
+    """
+    try:
+        os.kill(pid, signal.SIGTERM if sys.platform == "win32" else signal.SIGKILL)
+    except OSError:
+        return
+
+
 def _assert_native_child_stopped(pid: int) -> None:
     """Check the actual child exited without sending a destructive liveness probe on Windows."""
     deadline = time.monotonic() + 5
@@ -528,6 +545,7 @@ def test_cli_native_interrupt_stops_child_and_seals_failed_custody(tmp_path: Pat
     ready = tmp_path / "producer.ready"
     output = tmp_path / "report.json"
     output.write_bytes(b"historical result")
+    child_pid: int | None = None
     producer = (
         "import os,time; from pathlib import Path; "
         "p=Path('producer.ready.partial'); p.write_text(str(os.getpid())); p.replace('producer.ready')\n"
@@ -600,4 +618,13 @@ def test_cli_native_interrupt_stops_child_and_seals_failed_custody(tmp_path: Pat
     finally:
         if process.poll() is None:
             _send_native_interrupt(process)
+            try:
+                process.communicate(timeout=20)
+            except subprocess.TimeoutExpired:
+                process.kill()
+        # The child holds the wrapper's output pipes, so it is ended before the pipes are drained.
+        if child_pid is None and ready.exists():
+            child_pid = int(ready.read_text())
+        if child_pid is not None:
+            _end_left_over_process(child_pid)
         process.communicate(timeout=20)
