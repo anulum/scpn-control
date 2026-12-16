@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security — 2026-12-16 — vite 8.3.7 in the Studio web package
+
+- `studio-web` moves `vite` 8.3.5 → 8.3.7 (GHSA-p4f5-76q4-ffq7: a network-exposed development server permits remote
+  code execution; fixed in 8.3.7). The lock moves rolldown and its bindings with it, keeps its licence header, and
+  `tools/studio_source_checks.py` records the new package and lock digests.
+
 ### Repository hygiene — 2026-12-16 — the PyPI downloads fixture server joins its handlers
 
 - The local HTTP fixture of `tests/test_tools/test_pypi_downloads_surfaces.py` treats every `ConnectionError` of a
