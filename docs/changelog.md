@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Repository hygiene — 2026-12-16 — apt steps no longer depend on the runner's Microsoft source
+
+- Each of the 10 workflow steps that run `apt-get update` first removes the runner image's apt sources that name
+  packages.microsoft.com. No step needs them, and their outages (HTTP 403 twice on 2026-12-15 in the sibling
+  orchestrator) fail unrelated installs. `tests/test_apt_source_policy.py` requires the removal before every apt update.
+
 ### Security — 2026-12-16 — vite 8.3.7 in the Studio web package
 
 - `studio-web` moves `vite` 8.3.5 → 8.3.7 (GHSA-p4f5-76q4-ffq7: a network-exposed development server permits remote

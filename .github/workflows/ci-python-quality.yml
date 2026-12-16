@@ -104,6 +104,11 @@ jobs:
       - name: Install phase-video encoders (Linux)
         if: runner.os == 'Linux'
         run: |
+          # The runner image's packages.microsoft.com source is not needed here, and an
+          # outage of it must not fail this step.
+          for source in /etc/apt/sources.list.d/*; do
+            if grep -q 'packages\.microsoft\.com' "$source"; then sudo rm -f -- "$source"; fi
+          done
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends ffmpeg
       - name: Install phase-video encoders (macOS)
@@ -206,6 +211,11 @@ jobs:
           pip install --require-hashes -r requirements/ci-torch.txt
       - name: Install phase-video encoders
         run: |
+          # The runner image's packages.microsoft.com source is not needed here, and an
+          # outage of it must not fail this step.
+          for source in /etc/apt/sources.list.d/*; do
+            if grep -q 'packages\.microsoft\.com' "$source"; then sudo rm -f -- "$source"; fi
+          done
           sudo apt-get update
           sudo apt-get install --yes --no-install-recommends ffmpeg
       - name: Verify native C++ toolchain
