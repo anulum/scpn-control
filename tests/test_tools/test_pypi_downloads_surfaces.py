@@ -65,26 +65,37 @@ def local_http(monkeypatch: pytest.MonkeyPatch) -> Iterator[LocalHTTPState]:
             requests.append((self.path, self.headers.get("Accept"), self.headers.get("User-Agent")))
             status, body, content_type = state["status"], state["body"], state["content_type"]
             if state["invalid_status"]:
-                self.wfile.write(b"PRIVATE_INVALID_STATUS_CANARY\r\n")
+                self._send(b"PRIVATE_INVALID_STATUS_CANARY\r\n")
                 return
             self.send_response(status, "PRIVATE_REMOTE_REASON_CANARY")
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
+            self._send(body)
+
+        def _send(self, data: bytes) -> None:
+            """Write ``data``; a client that has already gone is not a server fault.
+
+            Windows reports a client abort as ConnectionAbortedError, POSIX as
+            BrokenPipeError or ConnectionResetError; all are ConnectionError.
+            """
             try:
-                self.wfile.write(body)
-            except (BrokenPipeError, ConnectionResetError):
+                self.wfile.write(data)
+            except ConnectionError:
                 pass
 
         def log_message(self, format: str, *args: object) -> None:
             """Keep fixture access logs out of caller-output assertions."""
 
+    # Non-daemon handler threads: server_close() joins them, so no handler can
+    # still be writing (or reporting an error) when the next test runs.
     server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-    server.daemon_threads = True
+    server.daemon_threads = False
     worker = Thread(target=server.serve_forever, daemon=True)
     worker.start()
 
     def connect(host: str, *, timeout: int) -> http.client.HTTPConnection:
+        """Route the pypistats HTTPS connection to the local test server."""
         assert host == "pypistats.org" and timeout == 30
         return http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=timeout)
 
@@ -232,6 +243,7 @@ def test_transport_recursion_is_not_misclassified_as_invalid_json() -> None:
     """Programming faults in an injected transport remain outside decoder refusal."""
 
     def fetch(package: str) -> bytes:
+        """Fail like a transport with a programming fault."""
         raise RecursionError("transport programming fault")
 
     with pytest.raises(RecursionError, match="transport programming fault"):

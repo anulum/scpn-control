@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Repository hygiene — 2026-12-16 — the PyPI downloads fixture server joins its handlers
+
+- The local HTTP fixture of `tests/test_tools/test_pypi_downloads_surfaces.py` treats every `ConnectionError` of a
+  departed client as expected (Windows reports `ConnectionAbortedError`) and no longer runs daemon handler threads,
+  so `server_close()` joins them. A Windows run had printed an unhandled abort from a still-running handler into the
+  captured output of the next test.
+
 ### Security — 2026-12-15 — semver on its patched lines in the Studio web lock
 
 - `studio-web/pnpm-workspace.yaml` overrides `semver` to `>=6.3.2 <7` and `>=7.8.6 <8` for the consumers on each
