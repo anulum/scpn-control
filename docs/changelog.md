@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-16 — the public test-file counts follow the generated inventory
+
+- `README.md` and `docs/pitch.md` state 901 Python test files, the count of the generated capability manifest after the
+  apt source policy test was added; `tests/test_public_inventory_coverage_claims.py` refused the stale 900.
+
 ### Repository hygiene — 2026-12-16 — apt steps no longer depend on the runner's Microsoft source
 
 - Each of the 10 workflow steps that run `apt-get update` first removes the runner image's apt sources that name
