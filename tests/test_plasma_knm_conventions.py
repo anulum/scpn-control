@@ -47,3 +47,28 @@ def test_row_is_source_and_column_is_target_in_upde_step() -> None:
     transposed = UPDESystem(spec=KnmSpec(K=directed.T), dt=0.1, psi_mode="external").step(theta, omega, psi_driver=0.0)
     assert transposed["theta1"][1][0] == 0.0
     assert transposed["theta1"][0][0] < 0.5
+
+
+@pytest.mark.parametrize("wrap", [True, False])
+@pytest.mark.parametrize("pac_gamma", [0.0, 0.8])
+def test_equal_and_unequal_layer_sizes_give_the_same_directed_dynamics(pac_gamma: float, wrap: bool) -> None:
+    """Asymmetric coupling, lags and phase wrapping act alike with and without the native kernel.
+
+    With the native extension installed, layers of one size run in Rust. One more,
+    uncoupled layer of another size keeps the whole system on the NumPy path.
+    """
+    rng = np.random.default_rng(20261221)
+    layers, size = 4, 6
+    coupling = rng.uniform(0.1, 1.0, (layers, layers))
+    lags = rng.uniform(-0.6, 0.6, (layers, layers))
+    zeta = rng.uniform(0.1, 0.5, layers)
+    theta = list(rng.uniform(-np.pi, np.pi, (layers, size)))
+    omega = list(rng.normal(scale=400.0, size=(layers, size)))
+    equal = UPDESystem(spec=KnmSpec(K=coupling, alpha=lags, zeta=zeta), dt=0.01, psi_mode="external", wrap=wrap)
+    wider = KnmSpec(K=np.pad(coupling, (0, 1)), alpha=np.pad(lags, (0, 1)), zeta=np.pad(zeta, (0, 1)))
+    unequal = UPDESystem(spec=wider, dt=0.01, psi_mode="external", wrap=wrap)
+    first = equal.step(theta, omega, psi_driver=0.3, pac_gamma=pac_gamma)
+    second = unequal.step([*theta, np.zeros(2)], [*omega, np.zeros(2)], psi_driver=0.3, pac_gamma=pac_gamma)
+    np.testing.assert_allclose(first["dtheta"], second["dtheta"][:layers], rtol=0.0, atol=1e-11)
+    np.testing.assert_allclose(first["theta1"], second["theta1"][:layers], rtol=0.0, atol=1e-12)
+    assert (np.max(np.abs(first["theta1"])) > np.pi) is not wrap

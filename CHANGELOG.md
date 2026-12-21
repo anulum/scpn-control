@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-22 — the Rust phase step reads the coupling in the documented direction
+
+- `UPDESystem.step` gave other phases with the `scpn_control_rs` extension installed than without it when the layer
+  matrix or the lag matrix was not symmetric. `KnmSpec` defines `K[n, m]` and `alpha[n, m]` as source `n` to target
+  `m`, and the NumPy path follows it. The Rust `upde_tick`, used when all layers have one size, read both matrices
+  transposed, so source and target were exchanged. The same kernel serves `PyRealtimeMonitor` and the Rust
+  `RealtimeMonitor`. It now reads the documented order. Releases up to 0.25.0 are affected. The Paper 27 and plasma
+  builders give symmetric matrices without lags, so their results do not change.
+- `UPDESystem(wrap=False)` returned wrapped phases with the extension installed, because the kernel always wraps. Such
+  a system now runs on the NumPy path.
+- The CI step that tests the real extension now includes `tests/test_plasma_knm_conventions.py`, which compares both
+  paths on directed matrices with lags.
+
 ### Fixed — 2026-12-16 — the public test-file counts follow the generated inventory
 
 - `README.md` and `docs/pitch.md` state 901 Python test files, the count of the generated capability manifest after the

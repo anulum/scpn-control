@@ -5,10 +5,6 @@
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Test Rust Realtime Parity.
-
-# ──────────────────────────────────────────────────────────────────────
-# SCPN Control — Rust PyRealtimeMonitor parity test
-# ──────────────────────────────────────────────────────────────────────
 """Verify Rust PyRealtimeMonitor tick matches Python RealtimeMonitor."""
 
 from __future__ import annotations
@@ -24,6 +20,8 @@ if TYPE_CHECKING:
 
 
 class _RustMonitor(Protocol):
+    """The part of the native monitor these tests call."""
+
     @property
     def tick_count(self) -> int:
         """Return the number of native monitor ticks since construction/reset."""
@@ -36,6 +34,8 @@ class _RustMonitor(Protocol):
 
 
 class _RustBindings(Protocol):
+    """The native module as these tests use it."""
+
     def PyRealtimeMonitor(
         self,
         knm_flat: NDArray[np.float64],
@@ -117,6 +117,7 @@ def shared_state() -> SharedState:
 
 
 def test_single_tick_parity(shared_state: SharedState) -> None:
+    """One tick gives the same order parameters and the full snapshot."""
     py_mon, rs_mon, L, N_per = shared_state
 
     py_snap = py_mon.tick()
@@ -143,6 +144,7 @@ def test_single_tick_parity(shared_state: SharedState) -> None:
 
 
 def test_multi_tick_convergence(shared_state: SharedState) -> None:
+    """Both monitors stay finite and coherent over 200 ticks."""
     py_mon, rs_mon, _layers, _n_per = shared_state
 
     py_snap: dict[str, object] = {}
@@ -158,7 +160,34 @@ def test_multi_tick_convergence(shared_state: SharedState) -> None:
     assert np.isfinite(_as_float(rs_snap["V_global"]))
 
 
+def test_monitor_and_numpy_step_agree_on_a_directed_matrix() -> None:
+    """The native monitor reads row as source and column as target, like ``KnmSpec``.
+
+    One more, uncoupled layer of another size keeps the Python system on its
+    NumPy path, because the native step needs equal layer sizes.
+    """
+    from scpn_control.phase.knm import KnmSpec
+    from scpn_control.phase.upde import UPDESystem
+
+    rng = np.random.default_rng(20261222)
+    layers, size, dt, psi = 4, 5, 1e-2, 0.3
+    coupling = rng.uniform(0.1, 1.0, (layers, layers))
+    zeta = rng.uniform(0.1, 0.5, layers)
+    theta = rng.uniform(-np.pi, np.pi, (layers, size))
+    omega = rng.normal(size=(layers, size))
+    monitor = cast(_RustBindings, _scpn_control_rs).PyRealtimeMonitor(
+        coupling.ravel(), zeta, theta.ravel(), omega.ravel(), layers, size, dt=dt, psi_driver=psi
+    )
+    system = UPDESystem(spec=KnmSpec(K=np.pad(coupling, (0, 1)), zeta=np.pad(zeta, (0, 1))), dt=dt)
+    phases = [*theta, np.zeros(2)]
+    for _ in range(20):
+        phases = system.step(phases, [*omega, np.zeros(2)], psi_driver=psi)["theta1"]
+        native = np.asarray(monitor.tick()["theta_flat"], dtype=np.float64)
+        np.testing.assert_allclose(native, np.concatenate(phases[:layers]), rtol=0.0, atol=1e-12)
+
+
 def test_rust_monitor_reset(shared_state: SharedState) -> None:
+    """A reset takes the new phases and restarts the tick count."""
     _, rs_mon, L, N_per = shared_state
 
     rs_mon.tick()

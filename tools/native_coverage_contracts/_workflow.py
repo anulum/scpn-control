@@ -30,6 +30,7 @@ _RUST_TESTS = (
     "tests/test_fusion_neural_mpc_pulsed_adapter_rust_parity.py",
     "tests/test_multi_shot_campaign.py",
     "tests/test_multi_shot_campaign_pyo3.py",
+    "tests/test_plasma_knm_conventions.py",
     "tests/test_pyo3_control_bridge.py",
     "tests/test_rust_compat_wrapper.py",
     "tests/test_rust_python_parity.py",

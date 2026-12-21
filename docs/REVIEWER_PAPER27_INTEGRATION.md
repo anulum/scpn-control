@@ -569,8 +569,9 @@ snap = mon.tick()
 ```
 
 Rust `upde_tick` in `control-math/src/kuramoto.rs`: per-layer Kuramoto +
-inter-layer Knm coupling + PAC gate + Lyapunov V tracking.  11 Rust tests
-(9 existing + 2 new `test_upde_tick_*`).
+inter-layer Knm coupling + PAC gate + Lyapunov V tracking. `knm_flat` and the
+phase lags are row-major with the source layer as the row, as in `KnmSpec`:
+`knm_flat[n * L + m]` couples layer `n` into layer `m`.
 
 ### 11.6 WebSocket Phase-Model Stream
 
@@ -784,6 +785,7 @@ provided.  The `actuation_gain` parameter scales both K and ζ uniformly.
 | `test_lyapunov_v_synced_is_zero` | V=0 at perfect sync |
 | `test_lyapunov_exponent_negative_with_zeta` | λ<0 with ζ=3 driver |
 | `test_upde_tick_shape` | Multi-layer tick output dimensions |
+| `test_upde_tick_row_is_source_and_column_is_target` | `K[0, 1]` and its lag move layer 1 only |
 | `test_upde_tick_zeta_convergence` | 4-layer ζ=3 convergence to Ψ |
 
 **Full suite regression**: 582 passed, 94 skipped, 0 failures.

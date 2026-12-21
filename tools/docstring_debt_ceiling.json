@@ -1,5 +1,5 @@
 {
-  "total": 5228,
+  "total": 5214,
   "scope": [
     "tests",
     "tools",
@@ -9,7 +9,7 @@
     "D100": 98,
     "D101": 510,
     "D102": 1895,
-    "D103": 2660,
+    "D103": 2646,
     "D200": 6,
     "D205": 47,
     "D400": 3,
@@ -840,9 +840,6 @@
     "tests/test_physics_invariants.py": {
       "D101": 18
     },
-    "tests/test_pid_controller.py": {
-      "D103": 11
-    },
     "tests/test_plasma_knm.py": {
       "D100": 1,
       "D101": 10,
@@ -934,9 +931,6 @@
     "tests/test_rust_fallbacks.py": {
       "D101": 3,
       "D102": 17
-    },
-    "tests/test_rust_realtime_parity.py": {
-      "D103": 3
     },
     "tests/test_rwm_feedback.py": {
       "D100": 1,
@@ -1372,7 +1366,6 @@
     "tests/test_phase_properties_extended.py": "d6b5f014e68142c688b6de54ec3896ea354051cd69d3e96e98e67400b545c330",
     "tests/test_physics_debug_assistant.py": "a5a1d0494a91ae8ef26dbdae7a2b521c70c2e3a2e0b0848947d79ed87001c381",
     "tests/test_physics_invariants.py": "08f081117bd44bb65bf2cb932aef9ad42bd73dc90d6e4b448c3aa221a29f2c79",
-    "tests/test_pid_controller.py": "895b4c86fccfcacadef4b3d0b5bd72d0f898ff185a48b162b154b83676cd3a49",
     "tests/test_plasma_knm.py": "155b636e058de1a9081890ecdf1033ffbb6ffb66e69cedcf70c19325b8515394",
     "tests/test_plasma_power_terms.py": "bd79fc8036beb165923364847574b8a1cc303ea0c8d6109cc605ef13570ded7b",
     "tests/test_plasma_startup.py": "3979cbaf3970ceb9f3f022ee750ce655182c4131a967940708fd200adbddffaa",
@@ -1396,7 +1389,6 @@
     "tests/test_rust_engine_execution_paths.py": "1f4e0948d5bf03d9e24470b6c7d2c1bfb9d811832c84b882ebdc1178d5eaf5f0",
     "tests/test_rust_engine_runtime_admission.py": "c11eb853cf75bf2b2bd9c3a8fbb8612867bd1422014cba749f2dbf77b2160e81",
     "tests/test_rust_fallbacks.py": "3c54f0f46c0170d2601b760d94579a182da7d9443cca70c1505d19678e89458f",
-    "tests/test_rust_realtime_parity.py": "b0f5568b3c7da113fb8b7d74ac9163b788aa7a38e70f5feed5ba839c41c5d3c8",
     "tests/test_rwm_feedback.py": "414664b386c5adcd4be3a1a9a461832a255452a1109729e72a5c9332ceac3dcb",
     "tests/test_rwm_feedback_validation.py": "defa97338706abce453e0356eeaace3fba974221fcf16be8f0f0780092571233",
     "tests/test_rzip_model.py": "ab705f46791fa45e22609c22930e41b3b12ea2c12be222a1985d578a9a875ba3",

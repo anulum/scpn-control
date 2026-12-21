@@ -220,7 +220,10 @@ pub struct UpdeTick {
 
 /// One multi-layer UPDE tick: per-layer Kuramoto + inter-layer Knm coupling.
 ///
-/// `knm_flat` is the L×L coupling matrix in row-major order.
+/// `knm_flat` is the L×L coupling matrix in row-major order: the row is the
+/// source layer and the column the target, so `knm_flat[n * L + m]` couples
+/// layer `n` into layer `m`. `alpha_flat` holds the phase lags in the same
+/// order. This is the order of `KnmSpec` in the Python package.
 /// `theta_flat` / `omega_flat` are L × N_per concatenated layer arrays.
 /// `zeta` is the per-layer ζ vector (length L).
 #[allow(clippy::too_many_arguments)]
@@ -280,12 +283,12 @@ pub fn upde_tick(
                 if n == m {
                     continue;
                 }
-                let k_mn = knm_flat[m * n_layers + n];
-                let a_mn = alpha_flat[m * n_layers + n];
-                if k_mn == 0.0 {
+                let k_nm = knm_flat[n * n_layers + m];
+                let a_nm = alpha_flat[n * n_layers + m];
+                if k_nm == 0.0 {
                     continue;
                 }
-                let mut gain = k_mn * r_layer[n] * (psi_layer[n] - th - a_mn).sin();
+                let mut gain = k_nm * r_layer[n] * (psi_layer[n] - th - a_nm).sin();
                 // PAC gate: amplify when source layer is incoherent
                 if pac_gamma != 0.0 {
                     gain *= 1.0 + pac_gamma * (1.0 - r_layer[n]);
@@ -428,6 +431,22 @@ mod tests {
         assert!(res.r_global >= 0.0 && res.r_global <= 1.0);
         let (_, expected_psi) = order_parameter(&res.theta_flat);
         assert!((res.psi_global - expected_psi).abs() < 1e-12);
+    }
+
+    #[test]
+    fn test_upde_tick_row_is_source_and_column_is_target() {
+        // One oscillator per layer: R = 1 and psi is its phase.
+        let theta = [0.5, 0.0];
+        let mut knm = [0.0; 4];
+        knm[1] = 2.0; // row 0, column 1
+        let mut alpha = [0.0; 4];
+        alpha[1] = 0.2;
+        alpha[2] = 0.7; // row 1, column 0: no coupling there, so no effect
+        let res = upde_tick(
+            &theta, &[0.0; 2], &knm, &alpha, &[0.0; 2], 2, 1, 0.1, 0.0, 0.0,
+        );
+        assert_eq!(res.dtheta_flat[0], 0.0);
+        assert!((res.dtheta_flat[1] - 2.0 * 0.3_f64.sin()).abs() < 1e-15);
     }
 
     #[test]
