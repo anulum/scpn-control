@@ -34,7 +34,7 @@ recorded beside it. It does not import a sibling checkout or add a local-path
 dependency. The fixture is passed through the installed SPO adapter and then
 through this public CONTROL API. SPO 1.3.1 was the first supported public
 package version carrying the required decoder. The current package requirement
-is `scpn-phase-orchestrator>=1.4.3,<1.5`, rather than the historical 1.3.1
+is `scpn-phase-orchestrator>=1.6.0,<1.7`, rather than the historical 1.3.1
 range or the older 1.2.0 wheel.
 
 ## Deterministic policy
@@ -136,7 +136,7 @@ from scpn_control.reactor_semantic_admission import (
 ```
 
 The current runtime dependency uses the public-index range
-`scpn-phase-orchestrator>=1.4.3,<1.5`; the CI dependency lock selects `1.4.3`
+`scpn-phase-orchestrator>=1.6.0,<1.7`; the CI dependency lock selects `1.6.0`
 with hashes. The following immutable SPO `1.3.1` release is historical producer
 evidence, not the current dependency lock. Its source commit was
 `c2a7581d58819060806c6f173da941c822103695`. The recorded PyPI wheel has

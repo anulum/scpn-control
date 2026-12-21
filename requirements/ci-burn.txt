@@ -631,7 +631,9 @@ joblib==1.6.0 \
 jsonschema==4.26.0 \
     --hash=sha256:0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326 \
     --hash=sha256:d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce
-    # via -r requirements/ci-test.in
+    # via
+    #   -r requirements/ci-test.in
+    #   scpn-phase-orchestrator
 jsonschema-specifications==2025.9.1 \
     --hash=sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe \
     --hash=sha256:b540987f239e745613c7a9176f3edb72b832a4ac465cf02712288397832b5e8d
@@ -1887,9 +1889,9 @@ scipy==1.15.3 \
     #   -r requirements/ci-test.in
     #   osqp
     #   scpn-phase-orchestrator
-scpn-phase-orchestrator==1.4.3 \
-    --hash=sha256:36495e013c6f436438437fab3a77611d401d4f0ef8b6838647fd33e19fc27979 \
-    --hash=sha256:5da94500760f9394a637f7edec044a844c12230d8d16c25a573b6e67a1ddb409
+scpn-phase-orchestrator==1.6.0 \
+    --hash=sha256:450361d807ab2a334e57741c6f7b9ce49dc5637d5028c3c8f9d421ffa3c5c1b0 \
+    --hash=sha256:a9f5011364caa0002c7649339cf43fcfcdfbb01dcd3b17d02c034e57385922f3
     # via -r requirements/ci-deps.in
 setuptools==84.2.1 \
     --hash=sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc \

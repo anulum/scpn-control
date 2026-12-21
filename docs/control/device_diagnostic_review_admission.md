@@ -2,8 +2,8 @@
 
 `scpn_control.reactor_semantic_admission` provides a dedicated CONTROL gate for
 one exact device-diagnostic design review published by
-SCPN-PHASE-ORCHESTRATOR 1.4.2 and verified unchanged under 1.4.3. The only input is the canonical sealed review
-envelope accepted by SPO's public
+SCPN-PHASE-ORCHESTRATOR 1.4.2 and verified unchanged under 1.4.3 and 1.6.0. The only input is the canonical sealed
+review envelope accepted by SPO's public
 `device_diagnostic_plan_review_from_bytes` decoder.
 
 CONTROL does not parse or accept raw Tokamak manifests, diagnostic envelopes,
@@ -18,8 +18,8 @@ The bundled Tokamak policy pins these immutable identities:
 
 | Object | Identity |
 |---|---|
-| SPO distribution | `scpn-phase-orchestrator==1.4.3` |
-| Public wheel SHA-256 | `5da94500760f9394a637f7edec044a844c12230d8d16c25a573b6e67a1ddb409` |
+| SPO distribution | `scpn-phase-orchestrator==1.6.0` |
+| Public wheel SHA-256 | `a9f5011364caa0002c7649339cf43fcfcdfbb01dcd3b17d02c034e57385922f3` |
 | Decoder module SHA-256 | `8e8c9cd3f253da1bf52983127fdb7d643822bbf14ec27e7081068e42642d3a33` |
 | Review schema | `scpn-phase-orchestrator.device-diagnostic-plan-review.v1` |
 | Review schema version | `1.1.0` |
@@ -75,7 +75,7 @@ portable_decision = device_diagnostic_review_decision_to_bytes(decision)
 Use trusted provisioning to select policy identities. Never derive expected
 digests or producer identity from the candidate bytes being admitted. A later
 SPO or device release requires a new explicit policy and evidence receipt; it
-must not silently widen the 1.4.3 binding.
+must not silently widen the 1.6.0 binding.
 
 ## Refusal boundary
 
@@ -123,7 +123,7 @@ as `spo_distribution_version_mismatch` before loading its decoder modules.
 These failures never populate an unverified upstream identity.
 
 The installation checks exercise a locally built CONTROL wheel with the actual
-public SPO 1.4.3 wheel, an absent SPO distribution, and the incompatible public
+public SPO 1.6.0 wheel, an absent SPO distribution, and the incompatible public
 1.3.1 wheel in separate environments. A wrong-device policy is refused in the
 supported environment. Package-layout and hostile-facade subprocess probes are
 separate tests of source-path and export corruption; they are not substitute

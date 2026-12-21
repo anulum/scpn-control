@@ -15,6 +15,16 @@
 - The CI step that tests the real extension now includes `tests/test_plasma_knm_conventions.py`, which compares both
   paths on directed matrices with lags.
 
+### Changed — 2026-12-21 — semantic admission runs on SPO 1.6.0
+
+- The package requires `scpn-phase-orchestrator>=1.6.0,<1.7` (was `>=1.4.3,<1.5`), and the CI locks install 1.6.0. The
+  old limit kept releases 0.24.0 and 0.25.0 from installing beside SPO 1.5 or 1.6, so the `plasma` extra of SPO 1.6.0
+  resolved to scpn-control 0.23.0.
+- Device diagnostic review admission now binds the published SPO 1.6.0 wheel. The decoder module, the review schema
+  and the Tokamak review it accepts are unchanged from 1.4.3; other SPO versions are still refused.
+- The package requires Python 3.11.5 or newer (was 3.11), as SPO 1.6.0 does, and the lock compatibility check uses
+  that floor. `requirements/ci-wheel-smoke.txt` is generated with uv, like the other Python locks.
+
 ### Fixed — 2026-12-16 — the public test-file counts follow the generated inventory
 
 - `README.md` and `docs/pitch.md` state 901 Python test files, the count of the generated capability manifest after the

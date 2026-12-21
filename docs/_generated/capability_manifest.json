@@ -165,7 +165,7 @@
       "ws"
     ],
     "package": "scpn_control",
-    "python_requires": ">=3.11,<3.14",
+    "python_requires": ">=3.11.5,<3.14",
     "scripts": {
       "scpn-control": "scpn_control.cli:main"
     },

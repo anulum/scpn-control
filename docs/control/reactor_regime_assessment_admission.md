@@ -37,7 +37,7 @@ SHA-256
 
 ## Public package migration
 
-The supported runtime starts at SPO 1.4.3. Its public decoder requires current
+The supported runtime starts at SPO 1.6.0. Its public decoder requires current
 registry bindings and refuses the historical 1.3.1 assessment above. CONTROL
 returns `assessment_decode_failed`, retains the raw digest, and grants no
 authority. The original bytes remain archived for historical replay with their
@@ -49,6 +49,7 @@ historical source handoff's exact 1.0 registry identity and digest. The public
 `5da94500760f9394a637f7edec044a844c12230d8d16c25a573b6e67a1ddb409`, produces
 11,943 canonical bytes for the same MIF source. Their SHA-256 is
 `cd0de8341aff1efded88278771d866cfb784c2a67b1f47ef943f97a07e4906a9`.
+SPO 1.6.0 builds the same bytes from the same source and producer identity.
 The source handoff and abstaining axes are unchanged. Producer and registry
 custody differ. Current assessments require an independently approved current
 policy. Historical assessment admission is unavailable under this runtime;
