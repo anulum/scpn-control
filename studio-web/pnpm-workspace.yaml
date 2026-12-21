@@ -39,6 +39,9 @@ overrides:
   # ws, used by @module-federation/dts-plugin through isomorphic-ws (8.x):
   # GHSA-37g9-w4hg-h9qr (high, unbounded automatic pong responses) is fixed in 8.23.0.
   ws: ">=8.23.0 <9.0.0"
+  # parse5, used by jsdom (^8.0.1): GHSA-wp8c-jm64-5g84 (high, denial of service through
+  # low-surrogate pairing) is fixed in 8.1.1.
+  parse5: ">=8.1.1 <9.0.0"
   # Require the patched PostCSS line for transitive users; the direct
   # development dependency has its own exact pin in package.json.
   postcss: ">=8.5.18"

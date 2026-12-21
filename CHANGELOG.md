@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security — 2026-12-22 — patched parse5 in the Studio web lock
+
+- `studio-web` moves the transitive `parse5` 8.0.1 → 8.1.1 (GHSA-wp8c-jm64-5g84, high: denial of service through
+  low-surrogate pairing) and with it `entities` 8.0.0 → 9.0.0. Only jsdom, the test environment, uses them. A floor in
+  `pnpm-workspace.yaml` keeps the patched line, and `tools/studio_source_checks.py` records the new lock digest.
+
 ### Fixed — 2026-12-22 — the Rust phase step reads the coupling in the documented direction
 
 - `UPDESystem.step` gave other phases with the `scpn_control_rs` extension installed than without it when the layer
