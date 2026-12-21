@@ -12,13 +12,16 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
 from dependency_metadata_server import metadata_service, release_metadata
+from packaging.specifiers import SpecifierSet
+from packaging.version import Version
 
 from tools.preflight import run_hash_pin_check, run_python_compat_check
-from tools.python_dependency_compatibility import main, python_compatibility_errors
+from tools.python_dependency_compatibility import CI_PYTHON_VERSIONS, main, python_compatibility_errors
 from tools.python_dependency_metadata import DependencyMetadataError
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -44,9 +47,10 @@ def test_compatibility_admits_each_applicable_declared_python_floor(tmp_path: Pa
     "constraint,rejected",
     [
         ("<3.12", ["3.12.0", "3.13.0"]),
-        (">=3.12", ["3.11.0"]),
+        (">=3.12", ["3.11.5"]),
         ("!=3.12.0", ["3.12.0"]),
-        (">=3.11.1", ["3.11.0"]),
+        (">=3.11.5", []),
+        (">=3.11.6", ["3.11.5"]),
         ("~=3.11.0", ["3.12.0", "3.13.0"]),
     ],
 )
@@ -61,6 +65,15 @@ def test_compatibility_rejects_upper_bounds_exclusions_and_patch_floors(
         f"example-distribution==1.0 requires Python {constraint}; target {target} is incompatible"
         for target in rejected
     ]
+
+
+def test_default_targets_start_at_the_declared_python_floor() -> None:
+    """The gate checks the lowest Python the package admits, not an earlier patch."""
+    declared = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]["requires-python"]
+    floor = Version(CI_PYTHON_VERSIONS[0])
+    admitted = SpecifierSet(declared)
+    assert f">={floor}" in {str(clause) for clause in admitted}
+    assert all(admitted.contains(version) for version in CI_PYTHON_VERSIONS)
 
 
 def test_compatibility_evaluates_real_python_markers(tmp_path: Path) -> None:

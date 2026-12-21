@@ -35,7 +35,7 @@ RUST_DIR = ROOT / "scpn-control-rs"
 _PY = sys.executable
 
 # Requirements files used by every Python version in the CI matrix.
-# Their declarations must support every CI_PYTHON_VERSIONS minor floor.
+# Their declarations must support every CI_PYTHON_VERSIONS floor.
 COMPAT_REQUIREMENTS = [
     "requirements/ci-deps.txt",
     "requirements/ci-test.txt",
@@ -330,7 +330,7 @@ def _requirements_changed() -> bool:
 
 
 def run_python_compat_check(root: Path = ROOT, *, metadata_base_url: str = PYPI_METADATA_URL) -> bool:
-    """Check every common exact pin against all declared Python minor floors.
+    """Check every common exact pin against all declared Python floors.
 
     Parameters
     ----------

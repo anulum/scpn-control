@@ -38,6 +38,7 @@ FIXTURE = Path(__file__).resolve().parent / "fixtures/reactor_semantic/tokamak_d
 
 
 def _review_bytes() -> bytes:
+    """Return the published review without the fixture file's final newline."""
     carrier = FIXTURE.read_bytes()
     assert carrier.endswith(b"\n")
     return carrier[:-1]
@@ -72,15 +73,15 @@ def test_published_spo_review_crosses_the_public_control_byte_boundary() -> None
 
 
 def test_e2e_uses_the_exact_installed_public_spo_release() -> None:
-    """Bind the integration path to public SPO 1.4.3 and its decoder source."""
+    """Bind the integration path to public SPO 1.6.0 and its decoder source."""
     distribution = importlib.metadata.distribution("scpn-phase-orchestrator")
     package_root = Path(str(distribution.locate_file("scpn_phase_orchestrator"))).resolve()
     module = package_root / "reactor_semantics/diagnostic_plan_review.py"
 
-    assert distribution.version == "1.4.3"
+    assert distribution.version == "1.6.0"
     assert "site-packages" in package_root.parts
     assert hashlib.sha256(module.read_bytes()).hexdigest() == SPO_CONTRACT_MODULE_SHA256
-    assert SPO_RELEASE_WHEEL_SHA256 == ("5da94500760f9394a637f7edec044a844c12230d8d16c25a573b6e67a1ddb409")
+    assert SPO_RELEASE_WHEEL_SHA256 == ("a9f5011364caa0002c7649339cf43fcfcdfbb01dcd3b17d02c034e57385922f3")
 
 
 def test_review_admission_import_stays_isolated_from_action_surfaces() -> None:

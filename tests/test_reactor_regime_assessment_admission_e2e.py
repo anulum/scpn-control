@@ -49,6 +49,7 @@ SPO_WHEEL_SHA256 = "5da94500760f9394a637f7edec044a844c12230d8d16c25a573b6e67a1dd
 
 
 def _assessment_chain() -> tuple[ReactorRegimeAssessment, bytes]:
+    """Build the assessment from the MIF fixture through SPO's public functions."""
     source = FIXTURE.read_bytes()
     assert len(source) == 2_475
     assert hashlib.sha256(source).hexdigest() == MIF_SOURCE_SHA256
@@ -78,6 +79,7 @@ def _policy(
     assessment: ReactorRegimeAssessment,
     assessment_bytes: bytes,
 ) -> ReactorRegimeAssessmentAdmissionPolicy:
+    """Return the policy that expects exactly this assessment."""
     return ReactorRegimeAssessmentAdmissionPolicy(
         expected_assessment_sha256=hashlib.sha256(assessment_bytes).hexdigest(),
         expected_assessment_id=assessment.assessment_id,
@@ -104,6 +106,7 @@ def _policy(
 
 
 def _reseal_assessment(record: dict[str, object]) -> bytes:
+    """Return the record's canonical bytes with a digest that fits its payload."""
     payload = record["payload"]
     canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
     record["payload_sha256"] = hashlib.sha256(canonical).hexdigest()
@@ -174,12 +177,12 @@ def test_current_assessment_retains_source_and_abstention_semantics() -> None:
     assert historical["source_handoff_sha256"] == current["source_handoff_sha256"] == SPO_HANDOFF_SHA256
 
 
-def test_e2e_uses_installed_public_spo_1_4_3_distribution() -> None:
+def test_e2e_uses_installed_public_spo_1_6_0_distribution() -> None:
     """Bind the integration test to the installed public package release."""
     distribution = importlib.metadata.distribution("scpn-phase-orchestrator")
     package_root = Path(str(distribution.locate_file("scpn_phase_orchestrator"))).resolve()
 
-    assert distribution.version == "1.4.3"
+    assert distribution.version == "1.6.0"
     assert "site-packages" in package_root.parts
 
 

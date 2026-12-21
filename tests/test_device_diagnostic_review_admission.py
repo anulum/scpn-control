@@ -16,7 +16,7 @@ import os
 import subprocess
 import sys
 import textwrap
-from dataclasses import replace
+from dataclasses import FrozenInstanceError, fields, replace
 from pathlib import Path
 from typing import Any, cast
 
@@ -62,6 +62,7 @@ def _review_bytes() -> bytes:
 
 
 def _reseal(record: dict[str, object]) -> bytes:
+    """Return the record's canonical bytes with a digest that fits its payload."""
     payload = record["payload"]
     canonical = json.dumps(payload, allow_nan=False, separators=(",", ":"), sort_keys=True).encode()
     record["payload_sha256"] = hashlib.sha256(canonical).hexdigest()
@@ -261,8 +262,9 @@ def test_policy_type_is_public_and_immutable() -> None:
     """Expose one explicit immutable policy type rather than hidden constants."""
     policy = tokamak_device_diagnostic_review_policy()
     assert isinstance(policy, DeviceDiagnosticReviewAdmissionPolicy)
-    with pytest.raises(AttributeError):
-        policy.expected_source_project = "changed"  # type: ignore[misc] # frozen dataclass
+    for field in fields(policy):
+        with pytest.raises(FrozenInstanceError):
+            setattr(policy, field.name, "changed")
 
 
 _PACKAGE_LAYOUT_PROBE = """
@@ -286,6 +288,7 @@ print(json.dumps({"codes": list(decision.refusal_codes), "source": decision.sour
 
 
 def _write_distribution_metadata(root: Path, version: str) -> None:
+    """Write the metadata of an installed SPO distribution of this version."""
     dist_info = root / f"scpn_phase_orchestrator-{version}.dist-info"
     dist_info.mkdir()
     (dist_info / "METADATA").write_text(
@@ -295,6 +298,7 @@ def _write_distribution_metadata(root: Path, version: str) -> None:
 
 
 def _run_package_layout_probe(fixture: Path) -> dict[str, object]:
+    """Admit the published review in a process that sees only this SPO layout."""
     source = (
         Path(__file__).parents[1] / "src/scpn_control/reactor_semantic_admission/device_diagnostic_review_admission.py"
     )
@@ -343,7 +347,7 @@ def test_public_admission_rejects_incompatible_package_layouts(
     contract = facade / "diagnostic_plan_review.py"
 
     if case != "missing-distribution":
-        _write_distribution_metadata(tmp_path, "9.9.0" if case == "wrong-version" else "1.4.3")
+        _write_distribution_metadata(tmp_path, "9.9.0" if case == "wrong-version" else SPO_DISTRIBUTION_VERSION)
     if case == "missing-contract":
         pass
     elif case == "missing-source-path":

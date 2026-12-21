@@ -30,8 +30,8 @@ from .device_diagnostic_review_decision import (
 )
 
 SPO_DISTRIBUTION: Final = "scpn-phase-orchestrator"
-SPO_DISTRIBUTION_VERSION: Final = "1.4.3"
-SPO_RELEASE_WHEEL_SHA256: Final = "5da94500760f9394a637f7edec044a844c12230d8d16c25a573b6e67a1ddb409"
+SPO_DISTRIBUTION_VERSION: Final = "1.6.0"
+SPO_RELEASE_WHEEL_SHA256: Final = "a9f5011364caa0002c7649339cf43fcfcdfbb01dcd3b17d02c034e57385922f3"
 SPO_CONTRACT_MODULE_SHA256: Final = "8e8c9cd3f253da1bf52983127fdb7d643822bbf14ec27e7081068e42642d3a33"
 SPO_REVIEW_SCHEMA: Final = "scpn-phase-orchestrator.device-diagnostic-plan-review.v1"
 SPO_REVIEW_SCHEMA_VERSION: Final = "1.1.0"
@@ -109,7 +109,7 @@ class DeviceDiagnosticReviewAdmissionPolicy:
 
 
 def tokamak_device_diagnostic_review_policy() -> DeviceDiagnosticReviewAdmissionPolicy:
-    """Return the immutable published Tokamak review binding for SPO 1.4.3."""
+    """Return the immutable published Tokamak review binding for SPO 1.6.0."""
     return DeviceDiagnosticReviewAdmissionPolicy(
         expected_review_sha256=TOKAMAK_REVIEW_SHA256,
         expected_review_id=TOKAMAK_REVIEW_ID,
@@ -188,15 +188,19 @@ def device_diagnostic_review_clock_custody_digest(
 
 
 class _SPOContractError(RuntimeError):
+    """The installed SPO decoder is absent or is not the bound release."""
+
     def __init__(  # pragma: no cover - SPO installation guard
         self, code: str, *, module_digest: str | None = None
     ) -> None:
+        """Keep the refusal code and, when it was read, the decoder's digest."""
         super().__init__(code)
         self.code = code
         self.module_digest = module_digest
 
 
 def _load_spo_decoder() -> tuple[Callable[[bytes], DeviceDiagnosticPlanReview], str]:
+    """Return the bound release's public decoder and its module digest, else raise."""
     try:
         installed_version = metadata.version(SPO_DISTRIBUTION)
         if installed_version != SPO_DISTRIBUTION_VERSION:  # pragma: no cover - SPO installation guard
@@ -237,6 +241,7 @@ def _evaluate_review(
     review_sha256: str | None,
     policy: DeviceDiagnosticReviewAdmissionPolicy,
 ) -> set[str]:
+    """Return a refusal code for every way the review departs from the policy."""
     refusals: set[str] = set()
     if review_sha256 != policy.expected_review_sha256:
         refusals.add("review_digest_mismatch")
@@ -286,6 +291,7 @@ def _decision(
     module_digest: str | None,
     refusal_codes: set[str],
 ) -> DeviceDiagnosticReviewAdmissionDecision:
+    """Seal the outcome: accepted for review only without a refusal code."""
     accepted = not refusal_codes
     return DeviceDiagnosticReviewAdmissionDecision(
         decision=(
@@ -314,6 +320,7 @@ def _decision(
 
 
 def _digest(value: str, name: str) -> None:
+    """Refuse a value that is not a lowercase SHA-256 digest."""
     if not isinstance(value, str) or _HEX_64.fullmatch(value) is None:
         raise ValueError(f"{name} must be a lowercase SHA-256 digest")
 

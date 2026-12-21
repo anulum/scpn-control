@@ -42,7 +42,7 @@ def test_python_and_spo_dependency_contract_is_bounded_and_locked() -> None:
     dependencies = [Requirement(item) for item in cast("list[str]", project["dependencies"])]
     spo = next(item for item in dependencies if item.name == "scpn-phase-orchestrator")
 
-    assert project["requires-python"] == ">=3.11,<3.14"
+    assert project["requires-python"] == ">=3.11.5,<3.14"
     assert "Programming Language :: Python :: 3.10" not in classifiers
     assert {
         item.rsplit(" :: ", 1)[-1] for item in classifiers if item.startswith("Programming Language :: Python :: 3.")
@@ -52,17 +52,19 @@ def test_python_and_spo_dependency_contract_is_bounded_and_locked() -> None:
         "3.13",
     }
     assert spo.url is None
-    assert Version("1.4.3") in spo.specifier
-    assert Version("1.4.0") not in spo.specifier
+    # Device review admission binds one exact SPO release, so the range admits
+    # only that minor line and starts at the release the lock installs.
+    assert Version("1.6.0") in spo.specifier
     assert Version("1.5.0") not in spo.specifier
+    assert Version("1.7.0") not in spo.specifier
 
     lock_input = (ROOT / "requirements/ci-deps.in").read_text(encoding="utf-8")
     lock = (ROOT / "requirements/ci-deps.txt").read_text(encoding="utf-8")
     workflow = read_ci_workflow_source()
-    assert "scpn-phase-orchestrator==1.4.3" in lock_input
-    assert "scpn-phase-orchestrator==1.4.3" in lock
-    assert "5da94500760f9394a637f7edec044a844c12230d8d16c25a573b6e67a1ddb409" in lock
-    assert "36495e013c6f436438437fab3a77611d401d4f0ef8b6838647fd33e19fc27979" in lock
+    assert "scpn-phase-orchestrator==1.6.0" in lock_input
+    assert "scpn-phase-orchestrator==1.6.0" in lock
+    assert "a9f5011364caa0002c7649339cf43fcfcdfbb01dcd3b17d02c034e57385922f3" in lock
+    assert "450361d807ab2a334e57741c6f7b9ce49dc5637d5028c3c8f9d421ffa3c5c1b0" in lock
     # Each supported version runs in its own Ubuntu test lane (sharded in CI).
     assert "lane: [linux-3.11, linux-3.12, linux-3.13, windows-3.12, macos-3.12]" in workflow
     for version in ("3.11", "3.12", "3.13"):

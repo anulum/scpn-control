@@ -34,7 +34,7 @@ if __package__ in {None, ""}:
 from tools.python_dependency_metadata import PYPI_METADATA_URL, DependencyMetadataError, read_python_constraint
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-CI_PYTHON_VERSIONS = ("3.11", "3.12", "3.13")
+CI_PYTHON_VERSIONS = ("3.11.5", "3.12", "3.13")
 
 
 @dataclass(frozen=True)
@@ -171,7 +171,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     argv : sequence of str or None
         Argparse arguments. Repeat ``--requirements`` and ``--python-version``
         for exact inputs; defaults are the two common CI locks and three
-        declared Python minor floors. No other preflight gates are launched.
+        declared Python floors. No other preflight gates are launched.
 
     Returns
     -------
