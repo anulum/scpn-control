@@ -8,7 +8,7 @@
 # SCPN Control — Check Version Sync.
 
 # SCPN Control — Version sync guard
-# Asserts pyproject.toml, CITATION.cff, .zenodo.json, and docs/api.md share the same version.
+# Asserts pyproject.toml, CITATION.cff, .zenodo.json, codemeta.json and docs/api.md share the same version.
 # © 1996–2026 Miroslav Šotek. All rights reserved.
 # License: GNU AGPL v3 | Commercial licensing available
 
@@ -16,9 +16,10 @@
 
 The no-argument hook checks the repository containing this script; ``--repo``
 selects another root. The canonical version is the first matching double-quoted
-version assignment in pyproject.toml. CITATION.cff and .zenodo.json use their
-first matching version field. README badges/release examples, docs/api.md and
-version-named release notes must contain the declared literal strings. These
+version assignment in pyproject.toml. CITATION.cff, .zenodo.json and
+codemeta.json use their first matching version field. README badges/release
+examples, docs/api.md and version-named release notes must contain the declared
+literal strings. These
 are bounded text checks, not TOML/CFF/JSON schema validation, URL resolution,
 package publication evidence or agreement with a remote registry. Missing or
 unreadable required inputs fail; source files are never rewritten.
@@ -111,6 +112,7 @@ def _check(root: Path) -> int:
     versions = {
         "CITATION.cff": _extract(root / "CITATION.cff", r'^version:\s*"?([^"\s]+)"?'),
         ".zenodo.json": _extract(root / ".zenodo.json", r'"version":\s*"([^"]+)"'),
+        "codemeta.json": _extract(root / "codemeta.json", r'"version":\s*"([^"]+)"'),
     }
 
     messages: list[str] = []

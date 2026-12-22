@@ -64,6 +64,7 @@ def checkout(tmp_path: Path) -> Path:
         "pyproject.toml",
         "CITATION.cff",
         ".zenodo.json",
+        "codemeta.json",
         "README.md",
         "docs/api.md",
     ]
@@ -86,7 +87,7 @@ def _cli(checkout: Path, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-@pytest.mark.parametrize("name", ["CITATION.cff", ".zenodo.json"])
+@pytest.mark.parametrize("name", ["CITATION.cff", ".zenodo.json", "codemeta.json"])
 def test_secondary_version_is_required(checkout: Path, name: str) -> None:
     """Losing a required secondary version cannot produce an all-versions success."""
     (checkout / name).rename(checkout / (name + ".saved"))
@@ -116,7 +117,7 @@ def test_default_root_is_the_script_checkout(checkout: Path) -> None:
     assert result.returncode == 0, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize("name", ["pyproject.toml", "CITATION.cff", ".zenodo.json"])
+@pytest.mark.parametrize("name", ["pyproject.toml", "CITATION.cff", ".zenodo.json", "codemeta.json"])
 def test_absent_version_field_is_refused(checkout: Path, name: str) -> None:
     """A present carrier without an extractable field cannot become version agreement."""
     (checkout / name).write_text("no version field\n", encoding="utf-8")
@@ -124,7 +125,7 @@ def test_absent_version_field_is_refused(checkout: Path, name: str) -> None:
     assert result.returncode == 1 and f"could not extract version from {name}" in result.stdout
 
 
-@pytest.mark.parametrize("name", ["CITATION.cff", ".zenodo.json"])
+@pytest.mark.parametrize("name", ["CITATION.cff", ".zenodo.json", "codemeta.json"])
 def test_secondary_version_drift_is_refused(checkout: Path, name: str) -> None:
     """Actual metadata version drift reports its owning file and canonical comparison."""
     target = checkout / name

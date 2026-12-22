@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Repository hygiene — 2026-12-22 — a CodeMeta record for software harvesters
+
+- `codemeta.json` (CodeMeta 3.0) restates the citation and archive records: name, version, release date, concept DOI,
+  licence, repository, issue tracker, documentation URL, the archive's description and keywords, the authors, and
+  the four languages with tracked sources (Python, Rust, TypeScript, Lean).
+- `tests/test_codemeta.py` holds it to `CITATION.cff`, `.zenodo.json` and `pyproject.toml`, and
+  `tools/check_version_sync.py` now also requires its version to equal the package version.
+
 ### Security — 2026-12-22 — patched numcodecs in the lock
 
 - `uv.lock` moves the transitive `numcodecs` 0.15.1 → 0.15.2 (GHSA-jqc8-qjfv-5m6r, high: code execution when data is
