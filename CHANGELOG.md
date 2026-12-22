@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security — 2026-12-22 — patched numcodecs in the lock
+
+- `uv.lock` moves the transitive `numcodecs` 0.15.1 → 0.15.2 (GHSA-jqc8-qjfv-5m6r, high: code execution when data is
+  decoded with the Pickle codec). Zarr brings it in for the MAST data extras. Installations outside the lock should
+  update it as well.
+
 ### Security — 2026-12-22 — patched parse5 in the Studio web lock
 
 - `studio-web` moves the transitive `parse5` 8.0.1 → 8.1.1 (GHSA-wp8c-jm64-5g84, high: denial of service through
