@@ -108,11 +108,16 @@ repository:
         rulesets: ["default"]
         integration: {adhoc: false, ci: true, release: false}
         results: {}
+        comment: |
+          One advisory in Pillow, which has no fixed release yet, is ignored with a review date; SECURITY.md
+          (Hardening Measures) gives the rule and the exit condition.
       - name: OSV-Scanner
         type: SCA
-        rulesets: ["default"]
+        rulesets: ["osv-scanner.toml"]
         integration: {adhoc: true, ci: true, release: false}
         results: {}
+        comment: |
+          Its one suppression is the Pillow advisory pip-audit also ignores, with the same review date.
       - name: cargo-audit
         type: SCA
         rulesets: [".cargo/audit.toml"]

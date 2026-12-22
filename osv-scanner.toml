@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Commercial license available
+# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
+# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# ORCID: 0009-0009-3560-0851
+# Contact: www.anulum.li | protoscience@anulum.li
+# SCPN Control — OSV scanner configuration.
+
+# The one temporary suppression, the same advisory pip-audit ignores
+# (SECURITY.md, Hardening Measures), with the same review date. The entry lapses
+# on its date, and the scan then fails again; remove it as soon as a fixed
+# release lands in the lock files.
+
+# pillow 13.0.0, a crash of the process when ImageMath divides the smallest
+# 32-bit integer by -1. No fixed release exists (13.0.0 is the newest on PyPI).
+# pillow reaches the locks only through matplotlib and streamlit; nothing in
+# this repository uses ImageMath.
+[[IgnoredVulns]]
+id = "GHSA-rr9w-vmjp-9cg9"
+ignoreUntil = 2027-01-05T00:00:00Z
+reason = "Pillow 13.0.0 ImageMath integer division can crash the process; no fixed release exists; reached only through matplotlib and streamlit; owner-approved, review by 2027-01-05"

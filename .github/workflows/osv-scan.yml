@@ -52,7 +52,8 @@ jobs:
           chmod +x "$RUNNER_TEMP/osv-scanner"
 
       # Every tracked lock and requirements file is scanned; a known advisory
-      # in any of them fails the job.
+      # in any of them fails the job, except one that osv-scanner.toml suppresses
+      # until its review date.
       - name: Scan every lock and requirements file
         run: |
           args=()
@@ -62,4 +63,4 @@ jobs:
               *) args+=(--lockfile "$path") ;;
             esac
           done < <(git ls-files -z -- 'requirements*.txt' 'requirements/*.txt' '*Cargo.lock' '*pnpm-lock.yaml' 'uv.lock')
-          "$RUNNER_TEMP/osv-scanner" scan source "${args[@]}"
+          "$RUNNER_TEMP/osv-scanner" scan source --config osv-scanner.toml "${args[@]}"

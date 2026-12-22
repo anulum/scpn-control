@@ -97,6 +97,7 @@ def test_every_tracked_lock_file_is_scanned() -> None:
     scanned = _git_files(*patterns)
     lock_files = {path for path in _git_files() if _LOCK_NAMES.search(path)}
     assert scanned == lock_files
+    assert "scan source --config osv-scanner.toml" in scan["run"]
     assert "requirements-dev.txt" in scanned
 
 

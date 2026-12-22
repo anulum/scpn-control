@@ -54,7 +54,8 @@ that answers each, and the residual risks.
   fraction, and 1D-array checks via `core/_validators.py`.
 - **Rust:** `cargo deny` supply-chain policy enforced in CI.
 - **Dependency audits:** CI audits every committed Python, Rust and Studio
-  lock at each head with no severity threshold or ignore flag. The Studio lock
+  lock at each head with no severity threshold. An advisory is ignored only
+  under one of the owner-granted, expiring exceptions below. The Studio lock
   audit runs through `tools/pnpm_audit_gate.py`. When no patched release
   exists, the repository owner may grant an exception in
   `.github/npm-audit-exceptions.json` for one advisory in one package. It names
@@ -62,6 +63,12 @@ that answers each, and the residual risks.
   that advisory only while the exception is active and only when every path to
   the package starts at a `devDependencies` entry. It fails again from the
   expiry date.
+- **Python advisory exceptions:** `pip-audit` may ignore an advisory only while
+  no fixed release exists and the repository owner has granted an exception for
+  that one advisory. A comment paragraph beside the flag names the package, the
+  advisory, the reason and a review-by date. `osv-scanner.toml` may suppress
+  only the same advisories, no longer than that date.
+  `tests/test_dependency_audit_policy.py` fails once the date has passed.
 - **Rust advisory exceptions:** `cargo audit` (`.cargo/audit.toml`) and
   `cargo deny` (`deny.toml`) may ignore a RustSec advisory only while an
   owner-granted exception in `.github/rust-advisory-exceptions.json` is active:

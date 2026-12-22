@@ -1199,7 +1199,9 @@ suffixes such as PyTorch `+cpu` use the public upstream version for advisory
 lookup; the complete locked version remains in the export's per-package tool
 metadata. This checks upstream advisories and does not certify vendor build
 changes. The generated advisory inventory is not an installation
-lock or an artifact-integrity verification.
+lock or an artifact-integrity verification. The scan and OSV-Scanner ignore an
+advisory only under an owner-granted exception with a review-by date
+(`SECURITY.md`, Hardening Measures).
 
 `studio-web-audit` runs unfiltered `pnpm audit` against the frontend lock, using
 the same pinned Node.js and pnpm as the frontend build. The Rust job runs

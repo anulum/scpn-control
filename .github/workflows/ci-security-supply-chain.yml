@@ -39,12 +39,21 @@ jobs:
           pip install --require-hashes -r requirements/ci-audit.txt
       - name: Run pip audit
         run: python -m pip_audit
+      # One temporary, owner-granted exception (SECURITY.md, Hardening Measures).
+      # Remove the flags as soon as a fixed release lands in the lock files.
+      #
+      # Review by 2027-01-05: pillow 13.0.0, CVE-2026-137940 /
+      # GHSA-rr9w-vmjp-9cg9, a crash of the process when ImageMath divides the
+      # smallest 32-bit integer by -1. No fixed release exists (13.0.0 is the
+      # newest on PyPI). pillow reaches the locks only through matplotlib and
+      # streamlit; nothing in this repository uses ImageMath.
       - name: Audit every locked Python package version
         run: |
           set -euo pipefail
           audit_dir="$(mktemp -d "${RUNNER_TEMP}/python-lock-audit.XXXXXX")"
           python tools/export_dependency_audit_lock.py --output "${audit_dir}/pylock.toml"
-          python -m pip_audit --locked --strict "${audit_dir}"
+          python -m pip_audit --locked --strict \
+            --ignore-vuln CVE-2026-137940 --ignore-vuln GHSA-rr9w-vmjp-9cg9 "${audit_dir}"
 
   studio-web-audit:
     runs-on: ubuntu-24.04

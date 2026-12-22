@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Security — 2026-12-22 — a dated audit exception for Pillow 13.0.0
+
+- `pip-audit` and OSV-Scanner ignore one advisory in Pillow 13.0.0 until 2027-01-05: CVE-2026-137940 /
+  GHSA-rr9w-vmjp-9cg9, a crash when `ImageMath` divides the smallest 32-bit integer by -1. No fixed release exists.
+  Pillow comes in only through matplotlib and streamlit, and nothing in this repository uses `ImageMath`.
+- `osv-scanner.toml` is new. The tests require a reason and a review-by date for every ignored Python advisory, the
+  same advisories in both tools, and fail once a date has passed.
+
 ### Added — 2026-12-22 — functions in `src` cannot become more complex
 
 - `tools/complexity_ratchet.py` measures cyclomatic complexity with ruff. `tools/complexity_ceiling.json` records the
