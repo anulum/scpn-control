@@ -86,5 +86,5 @@ paths = ["tests/data/tglf/default/out.tglf.scalar_saturation_parameters.license"
 reason = "Licence sidecars of the captured TGLF fixtures. A sidecar has no comment syntax of its own; each carries the seven ownership fields and both copyright records in the shared sidecar form."
 [[exemptions]]
 category = "json-licence-sidecars"
-paths = ["tools/dependency_advisory_sources.json.license", "tools/docstring_debt_ceiling.json.license"]
+paths = ["codemeta.json.license", "tools/dependency_advisory_sources.json.license", "tools/docstring_debt_ceiling.json.license"]
 reason = "Ownership sidecars of added JSON files, which cannot hold a header; each carries the seven ownership fields and both copyright records in the shared sidecar form."
