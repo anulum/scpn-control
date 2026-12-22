@@ -10,7 +10,7 @@
 # (SECURITY.md, Hardening Measures), with the same review date. The entry lapses
 # on its date, and the scan then fails again; remove it as soon as a fixed
 # release lands in the lock files.
-
+#
 # pillow 13.0.0, a crash of the process when ImageMath divides the smallest
 # 32-bit integer by -1. No fixed release exists (13.0.0 is the newest on PyPI).
 # pillow reaches the locks only through matplotlib and streamlit; nothing in
