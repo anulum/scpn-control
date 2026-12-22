@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security — 2026-12-22 — patched docutils in the build tools lock
+
+- `docutils` moves 0.23 → 0.23.2 (GHSA-c3cf-rq9c-2hg9, high: TeX injection through image addresses; GHSA-v94f-35v7-v735,
+  medium: script injection through image alt text; both fixed in 0.23.1). Only `twine` uses it, to check the package
+  description before an upload.
+
 ### Repository hygiene — 2026-12-22 — a CodeMeta record for software harvesters
 
 - `codemeta.json` (CodeMeta 3.0) restates the citation and archive records: name, version, release date, concept DOI,
