@@ -826,8 +826,15 @@ ruff check src/scpn_control/
 ruff check --extend-ignore D tests/ tools/ validation/
 ruff format --check src/scpn_control/ tests/ tools/ validation/
 python tools/check_docstring_debt.py
+python tools/complexity_ratchet.py
 python tools/check_python_lint_contract.py
 ```
+
+`complexity_ratchet.py` measures the cyclomatic complexity of the functions in
+`src/` with ruff. `tools/complexity_ceiling.json` records the functions above 10,
+and the check refuses a new one, growth of a recorded one and an entry above the
+measurement. After a simplification run it with `--write`, which only lowers and
+removes entries. The change that moves the ruff pin runs `--remeasure`.
 
 The lint-contract checker inspects literal declarations in Make, static-governance
 CI, pre-commit and local preflight. It requires the package lint command, the

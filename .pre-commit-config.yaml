@@ -122,6 +122,13 @@ repos:
         pass_filenames: false
         files: ^validation/control_benchmark_suite\.py$
 
+      - id: complexity-ratchet
+        name: cyclomatic complexity ratchet
+        entry: python tools/complexity_ratchet.py
+        language: system
+        pass_filenames: false
+        files: ^(src/.*\.py|tools/complexity_(ceiling\.json|ratchet\.py))$
+
       - id: check-python-lint-contract
         name: Python lint scope contract
         entry: python tools/check_python_lint_contract.py

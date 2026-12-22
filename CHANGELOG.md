@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Added — 2026-12-22 — functions in `src` cannot become more complex
+
+- `tools/complexity_ratchet.py` measures cyclomatic complexity with ruff. `tools/complexity_ceiling.json` records the
+  140 functions above 10. The lint job, the preflight and a commit hook refuse a new one, growth of a recorded one,
+  and an entry higher than the measurement.
+
 ### Security — 2026-12-22 — patched docutils in the build tools lock
 
 - `docutils` moves 0.23 → 0.23.2 (GHSA-c3cf-rq9c-2hg9, high: TeX injection through image addresses; GHSA-v94f-35v7-v735,

@@ -72,6 +72,7 @@ GATES: list[tuple[str, list[str], Path | None]] = [
         None,
     ),
     ("docstring-debt-ratchet", [_PY, "tools/check_docstring_debt.py"], None),
+    ("complexity-ratchet", [_PY, "tools/complexity_ratchet.py"], None),
     # Native documentation is enforced for the remediated scalar benchmark owner.
     (
         "scalar-benchmark-docs",
