@@ -158,7 +158,7 @@ jobs:
           done < .ci-test-shard/modules.txt
           python -m pytest -p hypothesis.extra.pytestplugin \
             -p tools.pytest_timing_plugin --module-timings .ci-test-shard/timings.json \
-            "${modules[@]}" -v --tb=short -x
+            "${modules[@]}" -v --tb=short
       - name: Upload this shard's selection and timings
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
