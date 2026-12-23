@@ -163,7 +163,7 @@ def test_frontend_audit_uses_matching_pinned_tools_and_the_entire_lock() -> None
     assert audit["defaults"] == {"run": {"working-directory": "studio-web"}}
     commands = {step["name"]: step["run"] for step in audit["steps"] if "run" in step}
     assert commands == {
-        "Enable pnpm": "corepack enable && corepack prepare pnpm@11.25.0 --activate",
+        "Enable pnpm": "corepack enable && corepack prepare pnpm@12.30.1 --activate",
         "Audit the committed frontend lock": (
             "python3 ../tools/pnpm_audit_gate.py --exceptions ../.github/npm-audit-exceptions.json ."
         ),
@@ -189,7 +189,7 @@ def test_rust_audit_checks_both_committed_locks_without_suppressions() -> None:
     assert job["defaults"] == {"run": {"working-directory": "scpn-control-rs"}}
     commands = {step["name"]: step["run"] for step in job["steps"] if "run" in step}
     assert commands == {
-        "Install cargo-audit": "cargo install --locked cargo-audit --version 0.22.2",
+        "Install cargo-audit": "cargo install --locked cargo-audit --version 0.23.0",
         "Check the advisory exceptions": (
             "python3 ../tools/rust_advisory_exceptions.py"
             " --exceptions ../.github/rust-advisory-exceptions.json"

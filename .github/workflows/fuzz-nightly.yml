@@ -35,14 +35,14 @@ jobs:
     timeout-minutes: 90
     steps:
       - name: Harden the runner and record its egress
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
         with:
           egress-policy: audit
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7  # nightly-2026-08-18
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
           toolchain: nightly-2026-08-18
       - name: Install the system OpenBLAS
@@ -62,7 +62,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install cargo-fuzz
-        run: cargo install cargo-fuzz --locked
+        run: cargo install cargo-fuzz --version 0.13.2 --locked
       - name: Run fuzz campaign (fail-closed triage)
         # The dispatch input reaches the shell only as an environment value; the
         # campaign tool parses it as an integer and refuses anything else.
@@ -95,14 +95,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Harden the runner and record its egress
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
         with:
           egress-policy: audit
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7  # nightly-2026-08-18
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
           toolchain: nightly-2026-08-18
       - name: Install the system OpenBLAS
@@ -122,6 +122,6 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install cargo-fuzz
-        run: cargo install cargo-fuzz --locked
+        run: cargo install cargo-fuzz --version 0.13.2 --locked
       - name: Build all fuzz targets
         run: python tools/run_fuzz_campaign.py --build-only

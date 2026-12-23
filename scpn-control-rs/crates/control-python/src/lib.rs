@@ -2624,7 +2624,7 @@ fn scpn_sample_firing<'py>(
     seed: u64,
     antithetic: bool,
 ) -> PyResult<Bound<'py, PyArray1<f64>>> {
-    use rand::{Rng, SeedableRng};
+    use rand::{RngExt, SeedableRng};
     use rand_chacha::ChaCha8Rng;
 
     let p = p_fire.as_array();

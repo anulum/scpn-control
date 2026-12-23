@@ -13,7 +13,7 @@ default_stages: [pre-commit]
 
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: cef0300fd0fc4d2a87a85fa2093c6b283ea36f4b  # v5.0.0
+    rev: 3e8a8703264a2f4a69428a0aa4dcb512790b2c8c  # v6.0.0
     hooks:
       - id: check-yaml
         args: [--unsafe]
@@ -31,7 +31,7 @@ repos:
       - id: detect-private-key
 
   - repo: https://github.com/astral-sh/ruff-pre-commit
-    rev: f12be1ebaa5351c1fc76472de98db2c3446c8253  # v0.16.10
+    rev: 580f4ecf88124e8226fb96231fe92f115d14b339  # v0.17.8
     hooks:
       - id: ruff
         args: [--fix, --exit-non-zero-on-fix]
@@ -45,7 +45,7 @@ repos:
         files: ^(src/|tests/|tools/|validation/)
 
   - repo: https://github.com/crate-ci/typos
-    rev: 11ca4583f2f3f74c7e7785c0ecb20fe2c99a4308  # v1.29.5
+    rev: 530a344fe896d73d3051f14d9985d10463c95fba  # v1.53.0
     hooks:
       - id: typos
         exclude: ^tools/coverage_exception_ledger\.json$
@@ -55,14 +55,14 @@ repos:
     hooks:
       - id: gitleaks
   - repo: https://github.com/pre-commit/mirrors-mypy
-    rev: ad26ebfa797fcb9b8f83275937c1c1d6e126719c  # v2.4.1
+    rev: 43728187883193f21b390f1d150b9e4c032f167a  # v2.5.0
     hooks:
       - id: mypy
         pass_filenames: false
         # Pin to the same versions as requirements/ so the pre-commit mypy stubs
         # match the CI mypy job exactly; an unpinned numpy pulls newer stubs that
-        # report spurious dtype errors absent under the repo-pinned numpy==2.2.6.
-        additional_dependencies: [numpy==2.2.6, scipy==1.15.3, osqp==1.1.3, click==8.5.0, pydantic==2.13.5]
+        # report spurious dtype errors absent under the repo-pinned numpy==2.5.5.
+        additional_dependencies: [numpy==2.5.5, scipy==1.18.1, osqp==1.1.3, click==8.5.1, pydantic==2.14.4]
 
   - repo: local
     hooks:

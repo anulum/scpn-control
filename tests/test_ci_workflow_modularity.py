@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import copy
 import json
+import re
 import runpy
 from pathlib import Path
 
@@ -671,12 +672,12 @@ def test_live_lint_job_installs_checker_runtime_and_typing_dependencies() -> Non
     """Keep the YAML-backed checker reproducible in lint and strict-typing jobs."""
     root = inventory.REPOSITORY_ROOT
     workflow = (root / ".github/workflows/ci-static-governance.yml").read_text(encoding="utf-8")
-    lint_input = (root / "requirements/ci-lint.in").read_text(encoding="utf-8")
-    lint_lock = (root / "requirements/ci-lint.txt").read_text(encoding="utf-8")
-    test_input = (root / "requirements/ci-test.in").read_text(encoding="utf-8")
 
     assert "pip install --require-hashes -r requirements/ci-lint.txt" in workflow
     assert "python tools/check_ci_workflow_modularity.py" in workflow
-    assert "PyYAML==6.0.3" in lint_input
-    assert "pyyaml==6.0.3" in lint_lock
-    assert "types-PyYAML==6.0.12.20260815" in test_input
+    for package, requirements in (("PyYAML", "ci-lint"), ("types-PyYAML", "ci-test")):
+        declared = (root / f"requirements/{requirements}.in").read_text(encoding="utf-8")
+        locked = (root / f"requirements/{requirements}.txt").read_text(encoding="utf-8")
+        pin = re.search(rf"^{package}==(\S+)$", declared, re.MULTILINE)
+        assert pin is not None, f"{requirements}.in does not pin {package}"
+        assert f"\n{package.lower()}=={pin[1]} " in locked

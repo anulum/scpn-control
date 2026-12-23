@@ -26,16 +26,16 @@ jobs:
         working-directory: scpn-control-rs
     steps:
       - name: Harden the runner and record its egress
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
         with:
           egress-policy: audit
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7  # 1.98.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
-          toolchain: 1.98.0
+          toolchain: 1.100.1
           components: rustfmt, clippy
       # The PyO3 unit tests embed this interpreter; the BOUT grid refusal test
       # passes real NumPy arrays, so NumPy must be importable here.
@@ -75,16 +75,16 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
         with:
           egress-policy: audit
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: dtolnay/rust-toolchain@631a55b12751854ce901bb631d5902ceb48146f7  # 1.98.0
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
-          toolchain: 1.98.0
+          toolchain: 1.100.1
           components: rustfmt, clippy
       - name: Install the system OpenBLAS
         # ndarray-linalg links the distribution's signed OpenBLAS (feature
@@ -183,14 +183,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Harden the runner and record its egress
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
         with:
           egress-policy: audit
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
-      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee  # v1.7.1
+      - uses: leanprover/lean-action@841eaf6e2f0625d0822542fb7d8c2ebde453927c  # v1.8.0
         with:
           use-github-cache: true
           test: false

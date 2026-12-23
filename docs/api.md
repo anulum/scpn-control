@@ -6985,7 +6985,7 @@ identity fields and a purpose. Lean uses a nine-line block; HTML uses seven
 individual comments; C/C++/JavaScript/Rust/TypeScript use slash comments;
 other suffixes use hash comments. The renderer does not validate the purpose.
 `header_finding(root: Path, path: Path) -> Finding | None` reads current UTF-8
-bytes, accepts one leading shebang and native newline spellings, and requires
+bytes, accepts one leading shebang, one leading `---` in YAML and native newline spellings, and requires
 exact identity plus nonblank purpose with native closing syntax. Later content
 is ignored. Invalid text produces `header_mismatch`; non-UTF-8 source content
 produces `non_utf8_enforced`; native file errors propagate.
@@ -7031,14 +7031,14 @@ this script; explicitly supplied relative paths resolve from caller cwd. Reads r
 The fresh returned list belongs to the caller. No files are written, compiler or
 network process is launched, or numerical/controller state is inspected.
 
-The local TOML must contain only `[toolchain]`, with stable channel `1.98.0`,
+The local TOML must contain only `[toolchain]`, with stable channel `1.100.1`,
 ordered components `["clippy", "rustfmt"]`, and profile `"minimal"`. Six workflows
 declare seven stable Rust action steps; `fuzz-nightly.yml` declares two
 `nightly-2026-08-18` steps. Counts, literal channel strings, exact stable
 `"rustfmt, clippy"` component strings, absent nightly components, and lowercase
 40-hexadecimal action refs are checked. Ref syntax does not authenticate action
 content or installed compiler versions. The Dockerfile must declare exactly one
-`ARG RUST_TOOLCHAIN=1.98.0` and one `ARG RUSTUP_INIT_SHA256` holding a lowercase
+`ARG RUST_TOOLCHAIN=1.100.1` and one `ARG RUSTUP_INIT_SHA256` holding a lowercase
 SHA-256, and check the downloaded installer with `sha256sum -c` before its one
 `--profile minimal --default-toolchain "${RUST_TOOLCHAIN}"` install. Whether the
 declared digest is the published one is not checked offline.

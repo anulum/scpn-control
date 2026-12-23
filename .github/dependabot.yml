@@ -32,8 +32,7 @@ updates:
     # The locks are hash-checked pip-compile outputs chained through
     # `-c ci-deps.txt` and similar constraints. Dependabot's relock cannot
     # resolve that chain: every release of a pinned constraint (click 8.5.1,
-    # pydantic) fails the whole weekly job, as do gymnasium 1.3+ against
-    # stable-baselines3 2.8.0 and the PyTorch `+cpu` wheels. Its PRs also
+    # pydantic) fails the whole weekly job, as do the PyTorch `+cpu` wheels. Its PRs also
     # dropped the --allow-unsafe setuptools pin (#295–#297).
     # Keep alerts, but relock in the canonical checkout with each lock's own
     # command. The limit stops version PRs; the wildcard also blocks

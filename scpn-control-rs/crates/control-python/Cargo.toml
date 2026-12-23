@@ -30,7 +30,7 @@ pyo3 = { workspace = true }
 numpy = { workspace = true }
 ndarray = { workspace = true }
 rand = { workspace = true }
-rand_chacha = "0.9"
+rand_chacha = "0.10"
 socket2 = "0.6"
 crossbeam-channel = "0.5"
 core_affinity = "0.8"

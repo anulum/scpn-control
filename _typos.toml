@@ -64,6 +64,9 @@ thi = "thi"
 Ane = "Ane"
 # MinGW runtime: Structured Exception Handling (libgcc_s_seh-1.dll), not "she".
 seh = "seh"
+# NumPy's array flag, and the Python package of root certificates.
+writeable = "writeable"
+certifi = "certifi"
 
 [files]
 extend-exclude = [

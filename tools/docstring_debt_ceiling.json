@@ -1149,7 +1149,7 @@
     }
   },
   "profile": {
-    "ruff_version": "0.16.10",
+    "ruff_version": "0.17.8",
     "configuration_sha256": "96d96214bdcb104b65e4d0c62b8a54f4395931632d4a4a7c3c770c200cf0eb42"
   },
   "source_fingerprints": {

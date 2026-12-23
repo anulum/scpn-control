@@ -12,7 +12,7 @@
 //! Coupled sandpile + zonal flow + tabular RL agent.
 
 use control_types::error::{FusionError, FusionResult};
-use rand::Rng;
+use rand::RngExt;
 
 /// System size. Python: 60.
 const L: usize = 60;

@@ -47,7 +47,7 @@ def test_supply_chain_audit_uses_a_locked_version() -> None:
     workflow = _workflow("ci-security-supply-chain.yml")
     steps = workflow["jobs"]["rust-audit"]["steps"]
     install = next(step for step in steps if step.get("name") == "Install cargo-audit")
-    assert install["run"] == "cargo install --locked cargo-audit --version 0.22.2"
+    assert install["run"] == "cargo install --locked cargo-audit --version 0.23.0"
 
 
 def test_codeql_covers_all_supported_repository_languages() -> None:

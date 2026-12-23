@@ -81,8 +81,8 @@ def test_scanner_binary_is_checked_against_the_published_digest() -> None:
     """The release binary is used only after a strict SHA-256 check against the pinned digest."""
     (install,) = [step for step in _steps() if step.get("name") == "Install the verified osv-scanner release binary"]
     assert install["env"] == {
-        "OSV_SCANNER_VERSION": "2.7.1",
-        "OSV_SCANNER_SHA256": "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8",
+        "OSV_SCANNER_VERSION": "2.8.1",
+        "OSV_SCANNER_SHA256": "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f",
     }
     assert "sha256sum --check --strict" in install["run"]
     assert "--proto '=https'" in install["run"]

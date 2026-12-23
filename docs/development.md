@@ -116,7 +116,7 @@ python tools/studio_source_checks.py
 python -m pytest native_tests/test_studio_source_checks.py -q
 ```
 
-Use the existing CI pins, Node 22.23.2 and pnpm 11.25.0, with the frozen Studio
+Use the existing CI pins, Node 22.24.0 and pnpm 12.30.1, with the frozen Studio
 dependency install. The gate checks every declared direct package identity and
 the qualified compiler, ESLint, Prettier, Vitest, package and lock declarations.
 Changes to these declarations require native-profile requalification; the gate
@@ -214,7 +214,7 @@ python -m pytest native_tests/test_rust_source_ast.py native_tests/test_rust_sou
 
 The always-run `changed-rust-static` hook and preflight gate select full changed
 Rust files and Cargo manifest/lock contexts from the original Git revision.
-Compilation uses stable Rust 1.98.0 and Clippy with warnings denied, every target
+Compilation uses stable Rust 1.100.1 and Clippy with warnings denied, every target
 and every feature, locked offline dependency resolution and one build job.
 Fetch the two committed Cargo lock graphs before offline checks. Provide an
 explicit owned build directory through `--target-dir` or the environment shown
@@ -329,8 +329,8 @@ the `rl` extra installs them for model evaluation and explicit training commands
 Both require Gymnasium >=1.2.3 and Stable-Baselines3 >=2.8.
 
 The Python test matrix installs the hash-pinned `requirements/ci-rl.txt` before
-its first Test step. This profile locks Gymnasium 1.2.3, Stable-Baselines3 2.8.0
-and PyTorch 2.14.0: Linux and Windows select the `+cpu` wheel from the official
+its first Test step. This profile locks Gymnasium 1.4.0, Stable-Baselines3 2.9.2
+and PyTorch 2.16.0: Linux and Windows select the `+cpu` wheel from the official
 PyTorch CPU index; macOS selects the ARM64 wheel, which requires macOS >=14.
 The [runner image inventory](https://github.com/actions/runner-images#available-images)
 identifies the architecture behind the matrix's `macos-latest` label.
@@ -761,7 +761,7 @@ other declared scope. Dataclass construction does not perform these checks;
 use the validated loader.
 
 Lean carries seven semantic fields inside a nine-line block; HTML and other
-comment syntaxes carry seven physical lines. One leading shebang is accepted.
+comment syntaxes carry seven physical lines. One leading shebang is accepted, and one leading `---` in a YAML file.
 The gate reads current worktree content for Git-index names and queries HEAD
 separately. It writes no files and does not establish an atomic commit snapshot
 or filesystem containment. Exit zero means no header/classification findings,

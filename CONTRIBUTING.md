@@ -11,7 +11,7 @@ pip install -e ".[dev]"
 pre-commit install
 ```
 
-The repository pins Rust `1.98.0` with `rustfmt` and `clippy` in
+The repository pins Rust `1.100.1` with `rustfmt` and `clippy` in
 `rust-toolchain.toml`; Rustup selects it automatically for the PyO3 crates.
 Hosted fuzzing separately uses the dated `nightly-2026-08-18` toolchain. Check
 the complete local/hosted pin contract before changing either toolchain:

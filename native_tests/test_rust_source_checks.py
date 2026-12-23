@@ -40,7 +40,7 @@ def _sparse(repo: Path) -> None:
 def _lock(crate: Path) -> None:
     """Generate an actual dependency-free native lock rather than bypassing locked execution."""
     result = subprocess.run(
-        ["cargo", "+1.98.0", "generate-lockfile", "--offline"],
+        ["cargo", "+1.100.1", "generate-lockfile", "--offline"],
         cwd=crate,
         capture_output=True,
         text=True,

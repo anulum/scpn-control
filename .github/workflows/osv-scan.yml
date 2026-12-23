@@ -32,7 +32,7 @@ jobs:
       contents: read
     steps:
       - name: Harden the runner and record its egress
-        uses: step-security/harden-runner@a0aec960f8e7f7f2a0335a089fb53d28a4bedeab  # v2.24.0
+        uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
         with:
           egress-policy: audit
 
@@ -42,8 +42,8 @@ jobs:
 
       - name: Install the verified osv-scanner release binary
         env:
-          OSV_SCANNER_VERSION: "2.7.1"
-          OSV_SCANNER_SHA256: "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8"
+          OSV_SCANNER_VERSION: "2.8.1"
+          OSV_SCANNER_SHA256: "57f5f728d1d2e5fe74c38e9e900d3ce707316b206360cfc3a798eb997d183b1f"
         run: |
           curl --fail --location --proto '=https' --tlsv1.2 --max-time 300 \
             --output "$RUNNER_TEMP/osv-scanner" \

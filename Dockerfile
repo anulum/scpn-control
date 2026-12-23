@@ -7,19 +7,19 @@
 # SCPN Control — Container build definition.
 
 # ── Builder stage ──────────────────────────────────────────────────────
-FROM python:3.12-slim@sha256:ccc7089399c8bb65dd1fb3ed6d55efa538a3f5e7fca3f5988ac3b5b87e593bf0 AS builder
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential curl ca-certificates git && \
     rm -rf /var/lib/apt/lists/*
 
 # The versioned rustup installer is checked against its published digest
-# (rustup/archive/1.28.1/x86_64-unknown-linux-gnu/rustup-init.sha256) and
+# (rustup/archive/1.29.4/x86_64-unknown-linux-gnu/rustup-init.sha256) and
 # installs the toolchain rust-toolchain.toml pins; tools/check_rust_toolchain_contract.py
 # holds both declarations.
-ARG RUSTUP_VERSION=1.28.1
-ARG RUSTUP_INIT_SHA256=a3339fb004c3d0bb9862ba0bce001861fe5cbde9c10d16591eb3f39ee6cd3e7f
-ARG RUST_TOOLCHAIN=1.98.0
+ARG RUSTUP_VERSION=1.29.4
+ARG RUSTUP_INIT_SHA256=dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
+ARG RUST_TOOLCHAIN=1.100.1
 RUN curl --proto '=https' --tlsv1.2 -sSf \
         "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" \
         -o /tmp/rustup-init && \
@@ -38,7 +38,7 @@ RUN pip install --require-hashes -r requirements/ci-build.txt -r requirements/ci
     cd /build && python -m build
 
 # ── Runtime stage ──────────────────────────────────────────────────────
-FROM python:3.12-slim@sha256:ccc7089399c8bb65dd1fb3ed6d55efa538a3f5e7fca3f5988ac3b5b87e593bf0 AS runtime
+FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS runtime
 
 COPY --from=builder /build/dist/*.whl /tmp/
 COPY --from=builder /build/scpn-control-rs/target/wheels/*.whl /tmp/

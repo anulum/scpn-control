@@ -21,13 +21,13 @@ from tools.rust_source_enrollment import NativeCommand
 
 _PARSER = "nightly-2026-08-21"
 _VERSIONS = [
-    (["rustc", "+1.98.0", "--version"], "rustc 1.98.0 (88d9e12ae 2026-08-18)"),
-    (["cargo", "+1.98.0", "--version"], "cargo 1.98.0 (797e8a9bc 2026-08-05)"),
-    (["rustfmt", "+1.98.0", "--version"], "rustfmt 1.9.0-stable (88d9e12ae1 2026-08-18)"),
-    (["cargo", "+1.98.0", "clippy", "--version"], "clippy 0.1.98 (88d9e12ae1 2026-08-18)"),
+    (["rustc", "+1.100.1", "--version"], "rustc 1.100.1 (20ddd0171 2026-11-25)"),
+    (["cargo", "+1.100.1", "--version"], "cargo 1.100.1 (3acc79c0c 2026-11-05)"),
+    (["rustfmt", "+1.100.1", "--version"], "rustfmt 1.11.0-stable (20ddd01716 2026-11-25)"),
+    (["cargo", "+1.100.1", "clippy", "--version"], "clippy 0.1.100 (20ddd01716 2026-11-25)"),
     (["rustc", f"+{_PARSER}", "--version"], "rustc 1.100.0-nightly (8925ea358 2026-08-20)"),
 ]
-_TOOLCHAIN_SHA = "7244985ca7ace5c883a14b6a4bf19e5ffe1c79f72b6ddad0b40ce872db3847cd"
+_TOOLCHAIN_SHA = "e4a46140ab4a00d68f1edf500696dd178282e8f04737308aa8f7fb96dc18550f"
 _CONFIG_NAMES = ("clippy.toml", ".clippy.toml", "rustfmt.toml", ".rustfmt.toml", ".cargo/config", ".cargo/config.toml")
 _FORMAT = 'edition = "2021"\nstyle_edition = "2021"\n'
 

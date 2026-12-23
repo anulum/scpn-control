@@ -142,5 +142,5 @@
     "src/scpn_control/scpn/z3_model_checking.py::Z3BoundedModelChecker.verify_trigger_response_latency": 12
   },
   "limit": 10,
-  "ruff": "0.16.10"
+  "ruff": "0.17.8"
 }

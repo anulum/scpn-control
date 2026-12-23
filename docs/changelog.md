@@ -2,6 +2,36 @@
 
 ## Unreleased
 
+### Changed — 2026-12-23 — the toolchains, tools and libraries move to their newest compatible releases
+
+- Rust: toolchain 1.98.0 → 1.100.1 in every pin (rustup 1.29.4 in the container), PyO3 and the numpy crate 0.30,
+  ndarray 0.17, nalgebra 0.35, rand 0.10, rand_distr 0.6, ndarray-npy 0.11 and ndarray-linalg 0.18. `PHI_GOLDEN` is the
+  standard library's `GOLDEN_RATIO`, the same bits as before.
+- Lean: `lean-toolchain` 4.35.0 → 4.37.1. The proofs build with it, without `sorry` or new axioms.
+- Web client: Node 22.24.0, pnpm 12.30.1, vite 8.4, vitest 5.1, React 19.3.1, jsdom 31.3, ESLint 10.17 and
+  typescript-eslint 8.77. The list of packages excluded from pnpm's minimum release age is gone. TypeScript stays
+  6.0.3: typescript-eslint 8.77 needs a release below 6.1 and typedoc 0.28.20 needs 6.0.
+- Python locks for audit, build, docs, interoperability, lint, notebooks, pre-commit, releases, security, the Studio and
+  PyTorch are resolved again, with ruff 0.17.8, pip 26.3.1, PyYAML 6.0.5, JupyterLab 4.7.0 and PyTorch 2.16.0.
+- Actions, hooks and images: CodeQL 4.39.7, pre-commit-hooks 6.0.0, typos 1.53.0, mypy 2.5.0, OSV-Scanner 2.8.1,
+  cargo-audit 0.23.0, cargo-deny 0.22.3, cargo-fuzz 0.13.2 (unpinned before), and new digests of the Semgrep and
+  `python:3.12-slim` images. Python 3.12.16 runs the download history.
+- The locks of the test matrix resolve for every supported Python. Python 3.12 and 3.13 test NumPy 2.5.5, SciPy 1.18.1
+  and JAX 0.12.2; Python 3.11 tests NumPy 2.4.6, SciPy 1.17.1 and JAX 0.10.2, the last releases that admit it. The
+  locks held NumPy below 2.3 and SciPy below 1.16, limits that the package itself does not set. Also raised: Gymnasium
+  1.4.0, Stable-Baselines3 2.9.2, pandas 3.1.2, IMAS-Python 2.3.1, Hypothesis 6.177.3 and Z3 5.5.0.
+- The type check runs mypy 2.5.0 against the stubs of these releases. Annotations are exact where they report more, and
+  `BoolArray` and `IndexArray` join the shared array types. `HInfinityController.closed_loop_eigenvalues` is complex128
+  as annotated, also when every eigenvalue is real.
+- Held back: mutmut 2.5.1, because 3.x has another command line and makes other mutants than the recorded ceilings
+  count; sc-neurocore 3.16.0, because the exact-current LIF runtime is bound to the digests of that source and refuses
+  another version; zarr 2 with xarray 2026.7 in the MAST data lock; the dated nightly compilers of the fuzz campaign
+  and of the source parser, which are 1.100.0 like the stable toolchain.
+- The complexity and docstring ledgers record ruff 0.17.8. Both releases report the same 5,214 documentation findings at
+  the same places, so no bound moved.
+- The source-header check accepts one leading `---` in a YAML file, because pnpm 12 writes its lock as two documents and
+  reads it only when the marker is the first line.
+
 ### Security — 2026-12-22 — a dated audit exception for Pillow 13.0.0
 
 - `pip-audit` and OSV-Scanner ignore one advisory in Pillow 13.0.0 until 2027-01-05: CVE-2026-137940 /

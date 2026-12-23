@@ -18,14 +18,14 @@
 # onto the patched line: GHSA-xcpc-8h2w-3j85 / CVE-2026-39244 (high, crafted-ZIP 4GB
 # memory allocation) is fixed in 0.6.0.
 overrides:
-  undici: ">=7.30.1"
-  jsdom>undici: ">=8.12.2 <9.0.0"
-  "@module-federation/dts-plugin>undici": ">=7.30.1 <8.0.0"
+  undici: ">=7.30.5"
+  jsdom>undici: ">=8.14.1 <9.0.0"
+  "@module-federation/dts-plugin>undici": ">=7.30.5 <8.0.0"
   markdown-it: ">=14.3.3 <15.0.0"
-  adm-zip: ">=0.6.0"
+  adm-zip: ">=0.6.1 <0.7.0"
   # minimatch declares ^5.0.8; GHSA-q2hr-2g5m-vwhr is fixed in 5.0.12. A range
   # (not an exact pin) lets later patches and Dependabot updates through.
-  brace-expansion: ">=5.0.12 <6.0.0"
+  brace-expansion: ">=5.1.6 <6.0.0"
   # GHSA-g3hv-75wg-m249 (glob-parts amplification) is fixed only in minimatch
   # 11.0.1. ESLint, @eslint/config-array, typescript-eslint and typedoc declare
   # ^10 but use only the Minimatch class (constructor, match, pattern), which
@@ -35,38 +35,22 @@ overrides:
   # cross-spawn, used by ESLint (^7.0.6): GHSA-ghv9-86vm-4v8m (critical) and
   # GHSA-m6qr-m48x-3xhh (high), Windows command and argument injection, are fixed
   # in 7.1.0.
-  cross-spawn: ">=7.1.0 <8.0.0"
+  cross-spawn: ">=7.1.2 <8.0.0"
   # ws, used by @module-federation/dts-plugin through isomorphic-ws (8.x):
   # GHSA-37g9-w4hg-h9qr (high, unbounded automatic pong responses) is fixed in 8.23.0.
-  ws: ">=8.23.0 <9.0.0"
+  ws: ">=8.23.4 <9.0.0"
   # parse5, used by jsdom (^8.0.1): GHSA-wp8c-jm64-5g84 (high, denial of service through
   # low-surrogate pairing) is fixed in 8.1.1.
   parse5: ">=8.1.1 <9.0.0"
   # Require the patched PostCSS line for transitive users; the direct
   # development dependency has its own exact pin in package.json.
-  postcss: ">=8.5.18"
-  nanoid: "3.3.18"
+  postcss: ">=8.5.35 <9.0.0"
+  nanoid: ">=3.3.20 <4.0.0"
   # Dependabot cannot update this transitive package without a root override.
-  # Security update requires >=4.28.7; pin the current fixed release.
-  browserslist: 4.28.8
-  zod: ">=4.6.6 <5.0.0"
+  # Security update requires >=4.28.7; the range lets later releases through.
+  browserslist: ">=4.28.8 <5.0.0"
+  zod: ">=4.6.7 <5.0.0"
   # semver: GHSA-rfgr-cjwv-66j6 (ReDoS in range parsing) is fixed in 6.3.2 and 7.8.6.
   # Each consumer keeps the major it declares.
   "semver@>=6.0.0 <6.3.2": ">=6.3.2 <7.0.0"
   "semver@>=7.0.0 <7.8.6": ">=7.8.6 <8.0.0"
-
-minimumReleaseAgeExclude:
-  - 'nanoid@3.3.18'
-  - '@module-federation/vite@1.16.10'
-  - '@typescript-eslint/eslint-plugin@8.62.0'
-  - '@typescript-eslint/parser@8.62.0'
-  - '@typescript-eslint/project-service@8.62.0'
-  - '@typescript-eslint/scope-manager@8.62.0'
-  - '@typescript-eslint/tsconfig-utils@8.62.0'
-  - '@typescript-eslint/type-utils@8.62.0'
-  - '@typescript-eslint/types@8.62.0'
-  - '@typescript-eslint/typescript-estree@8.62.0'
-  - '@typescript-eslint/utils@8.62.0'
-  - '@typescript-eslint/visitor-keys@8.62.0'
-  - typescript-eslint@8.62.0
-  - postcss@8.5.23
