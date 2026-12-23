@@ -10,8 +10,10 @@
 ### Changed — 2026-12-23 — the toolchains, tools and libraries move to their newest compatible releases
 
 - Rust: toolchain 1.98.0 → 1.100.1 in every pin (rustup 1.29.4 in the container), PyO3 and the numpy crate 0.30,
-  ndarray 0.17, nalgebra 0.35, rand 0.10, rand_distr 0.6, ndarray-npy 0.11 and ndarray-linalg 0.18. `PHI_GOLDEN` is the
-  standard library's `GOLDEN_RATIO`, the same bits as before.
+  ndarray 0.17 and ndarray-linalg 0.18. `PHI_GOLDEN` is the standard library's `GOLDEN_RATIO`, the same bits as before.
+- Cargo 1.100 names declarations that nothing uses. Removed: nalgebra, ndarray-npy, env_logger and log, the dependency
+  of `control-control` on `control-core`, and the package fields of the workspace that no crate inherits.
+- Dependabot no longer holds ndarray below 0.17, and holds rand, rand_distr and rand_chacha at the versions in use.
 - Lean: `lean-toolchain` 4.35.0 → 4.37.1. The proofs build with it, without `sorry` or new axioms.
 - Web client: Node 22.24.0, pnpm 12.30.1, vite 8.4, vitest 5.1, React 19.3.1, jsdom 31.3, ESLint 10.17 and
   typescript-eslint 8.77. The list of packages excluded from pnpm's minimum release age is gone. TypeScript stays
@@ -30,7 +32,9 @@
   as annotated, also when every eigenvalue is real.
 - Held back: mutmut 2.5.1, because 3.x has another command line and makes other mutants than the recorded ceilings
   count; sc-neurocore 3.16.0, because the exact-current LIF runtime is bound to the digests of that source and refuses
-  another version; zarr 2 with xarray 2026.7 in the MAST data lock; the dated nightly compilers of the fuzz campaign
+  another version; zarr 2 with xarray 2026.7 in the MAST data lock; rand 0.9 with rand_distr 0.5 and rand_chacha 0.9,
+  because 0.10 changes the Python bindings' `lib.rs`, where the changed-Rust check refuses 18 inline Clippy exceptions,
+  most of them for functions with long Python argument lists; the dated nightly compilers of the fuzz campaign
   and of the source parser, which are 1.100.0 like the stable toolchain.
 - The complexity and docstring ledgers record ruff 0.17.8. Both releases report the same 5,214 documentation findings at
   the same places, so no bound moved.

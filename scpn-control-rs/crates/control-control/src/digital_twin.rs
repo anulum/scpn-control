@@ -13,7 +13,7 @@
 
 use control_types::error::{FusionError, FusionResult};
 use ndarray::{Array1, Array2};
-use rand::{Rng, RngExt};
+use rand::Rng;
 use rand_distr::{Distribution, StandardNormal};
 use std::collections::VecDeque;
 

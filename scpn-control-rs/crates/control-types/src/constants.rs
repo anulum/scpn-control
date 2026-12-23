@@ -6,6 +6,8 @@
 // Contact: www.anulum.li | protoscience@anulum.li
 // SCPN Control — Constants.
 
+//! Physical and mathematical constants in SI units, shared by every crate of the workspace.
+
 /// Vacuum permeability (H/m) - real SI value.
 /// NOTE: The Python code uses vacuum_permeability=1.0 in configs (normalized units).
 /// We support both via config override.

@@ -17,27 +17,18 @@ members = [
 exclude = ["fuzz"]
 resolver = "2"
 
-[workspace.package]
-authors = ["Miroslav Sotek"]
-license = "AGPL-3.0-or-later"
-edition = "2021"
-
 [workspace.dependencies]
 ndarray = { version = "0.17", features = ["serde"] }
-nalgebra = "0.35"
 rayon = "1.12"
 serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 rustfft = "6.2"
 num-complex = "0.4"
 thiserror = "2.0"
-log = "0.4"
-env_logger = "0.11"
-rand = "0.10"
-rand_distr = "0.6"
+rand = "0.9"
+rand_distr = "0.5"
 pyo3 = "0.30"
 numpy = "0.30"
-ndarray-npy = "0.11"
 ndarray-linalg = { version = "0.18", features = ["openblas-system"] }
 # ndarray-linalg links the distribution OpenBLAS. openblas-build, a build
 # dependency of openblas-src, does not compile without a TLS feature, although

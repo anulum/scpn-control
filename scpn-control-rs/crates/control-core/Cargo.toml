@@ -27,7 +27,6 @@ ndarray = { workspace = true }
 ndarray-linalg = { workspace = true }
 pyo3 = { workspace = true }
 rayon = { workspace = true }
-log = { workspace = true }
 
 [dev-dependencies]
 criterion = { workspace = true }

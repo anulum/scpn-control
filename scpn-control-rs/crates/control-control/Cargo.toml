@@ -20,7 +20,6 @@ categories = ["science", "simulation"]
 [dependencies]
 control-types = { path = "../control-types" }
 control-math = { path = "../control-math" }
-control-core = { path = "../control-core" }
 ndarray = { workspace = true }
 ndarray-linalg = { workspace = true }
 rand = { workspace = true }
