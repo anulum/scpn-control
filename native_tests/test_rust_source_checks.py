@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -65,6 +66,18 @@ def rust_repo(git_repo: tuple[Path, str]) -> tuple[Path, str, Path]:
     _write(repo, "new-root/src/lib.rs", _VALID.encode())
     _lock(repo / "new-root")
     return repo, base, repo.parent / (repo.name + "-rust-target")
+
+
+def _commit_with_another_toolchain(repo: Path) -> str:
+    """Commit the present files with other toolchain bytes and restore the qualified ones as the only change."""
+    path = repo / "rust-toolchain.toml"
+    qualified = path.read_bytes()
+    path.write_bytes(qualified + b"\n")
+    identity = ["-c", "user.name=Contract", "-c", "user.email=contract@example.invalid"]
+    for argv in (["add", "--", "."], [*identity, "commit", "--quiet", "--message", "toolchain"]):
+        subprocess.run(["git", "-C", str(repo), *argv], check=True, capture_output=True)
+    path.write_bytes(qualified)
+    return subprocess.check_output(["git", "-C", str(repo), "rev-parse", "HEAD"], text=True).strip()
 
 
 def _cli(repo: Path, base: str, target: Path) -> subprocess.CompletedProcess[str]:
@@ -193,6 +206,33 @@ def test_separate_excluded_workspace_has_its_own_native_build(rust_repo: tuple[P
     assert changed_rust_errors(repo, base, target_dir=target) == []
     _write(repo, "new-root/fuzz/src/lib.rs", _VALID.replace("    1", "    true").encode())
     assert changed_rust_errors(repo, base, target_dir=target)
+
+
+@pytest.mark.parametrize(
+    "content,finding", [(_VALID, None), (_VALID.replace("    1", "    let unused = 1;\n    1"), "unused variable")]
+)
+def test_changed_toolchain_compiles_the_unchanged_workspaces_below_it(
+    rust_repo: tuple[Path, str, Path], content: str, finding: str | None
+) -> None:
+    """A new compiler can refuse source that no commit touched, so its change selects every workspace."""
+    repo, _, target = rust_repo
+    _write(repo, "new-root/src/lib.rs", content.encode())
+    result = _cli(repo, _commit_with_another_toolchain(repo), target)
+    assert result.returncode == (0 if finding is None else 1), result.stdout + result.stderr
+    assert (finding or "") in result.stderr
+
+
+@pytest.mark.parametrize("name", ["rust-toolchain.toml", "probe.rs"])
+def test_changed_input_without_a_manifest_refuses(rust_repo: tuple[Path, str, Path], name: str) -> None:
+    """Neither a toolchain without any workspace nor a source above the workspaces counts as checked."""
+    repo, base, target = rust_repo
+    if name == "rust-toolchain.toml":
+        shutil.rmtree(repo / "new-root")
+        base = _commit_with_another_toolchain(repo)
+    else:
+        _write(repo, name, _VALID.encode())
+    with pytest.raises(RuntimeError, match=f"{name}: Rust source/carrier requires a real Cargo manifest"):
+        changed_rust_errors(repo, base, target_dir=target)
 
 
 def test_build_scripts_require_qualification_before_execution(rust_repo: tuple[Path, str, Path]) -> None:

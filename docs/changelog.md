@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-23 — the changed-Rust check accepts a new toolchain
+
+- `tools/rust_source_checks.py` refused every change of the root `rust-toolchain.toml`, because no Cargo manifest stands
+  above that file. It now compiles every workspace that the file governs.
+
 ### Changed — 2026-12-23 — the toolchains, tools and libraries move to their newest compatible releases
 
 - Rust: toolchain 1.98.0 → 1.100.1 in every pin (rustup 1.29.4 in the container), PyO3 and the numpy crate 0.30,

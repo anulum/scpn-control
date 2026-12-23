@@ -54,24 +54,23 @@ def _deleted_inputs(repo: Path, base_revision: str, timeout_s: float) -> list[Pa
     ]
 
 
-def _workspaces(repo: Path, paths: list[Path], run: NativeCommand, timeout_s: float) -> list[CargoWorkspace]:
+def _manifests(repo: Path, path: Path, inputs: dict[Path, bytes]) -> list[Path]:
+    """Name the manifest above a changed file, or every manifest below a toolchain file that has none above."""
+    for parent in (path.parent, *path.parent.parents):
+        if parent.is_relative_to(repo) and (parent / "Cargo.toml").is_file():
+            return [parent / "Cargo.toml"]
+    governed = sorted(item for item in inputs if item.name == "Cargo.toml" and item.is_relative_to(path.parent))
+    if path.name != "rust-toolchain.toml" or not governed:
+        raise RuntimeError(f"{path}: Rust source/carrier requires a real Cargo manifest.")
+    return governed
+
+
+def _workspaces(
+    repo: Path, paths: list[Path], inputs: dict[Path, bytes], run: NativeCommand, timeout_s: float
+) -> list[CargoWorkspace]:
     """Discover actual independent Cargo contexts, including the excluded fuzz workspace."""
     contexts: dict[Path, CargoWorkspace] = {}
-    manifests: set[Path] = set()
-    for path in paths:
-        manifest = next(
-            (
-                parent / "Cargo.toml"
-                for parent in (path.parent, *path.parent.parents)
-                if parent.is_relative_to(repo) and (parent / "Cargo.toml").is_file()
-            ),
-            None,
-        )
-        if manifest is None:
-            raise RuntimeError(f"{path}: Rust source/carrier requires a real Cargo manifest.")
-        if manifest in manifests:
-            continue
-        manifests.add(manifest)
+    for manifest in sorted({manifest for path in paths for manifest in _manifests(repo, path, inputs)}):
         workspace = read_workspace(repo, manifest, run, timeout_s)
         contexts[workspace.root] = workspace
     return [contexts[root] for root in sorted(contexts)]
@@ -170,7 +169,7 @@ def _measure(
     run = functools.partial(_native, target_dir=target_dir)
     profile = _profile(repo, target_dir, run, timeout_s)
     inputs = _snapshot(repo, run, timeout_s)
-    contexts = _workspaces(repo, rust + carriers, run, timeout_s)
+    contexts = _workspaces(repo, rust + carriers, inputs, run, timeout_s)
     errors = _source_errors(repo, rust, run, target_dir, timeout_s)
     findings, observed = _compile(repo, contexts, inputs, run, timeout_s)
     errors.extend(findings)

@@ -213,13 +213,15 @@ python -m pytest native_tests/test_rust_source_ast.py native_tests/test_rust_sou
 ```
 
 The always-run `changed-rust-static` hook and preflight gate select full changed
-Rust files and Cargo manifest/lock contexts from the original Git revision.
+Rust files and Cargo manifest/lock contexts from the original Git revision. A
+changed `rust-toolchain.toml` selects every workspace below it, because a new
+compiler can refuse source that did not change.
 Compilation uses stable Rust 1.100.1 and Clippy with warnings denied, every target
 and every feature, locked offline dependency resolution and one build job.
 Fetch the two committed Cargo lock graphs before offline checks. Provide an
 explicit owned build directory through `--target-dir` or the environment shown
 above; in-repository output must be Git ignored. Native commands have finite
-timeouts and a two-GiB virtual-memory ceiling on Linux, applied by the system
+timeouts and a four-GiB virtual-memory ceiling on Linux, applied by the system
 `nice` and `prlimit` executables before the native tool starts.
 
 Source parsing separately uses the pinned nightly 2026-08-21 compiler AST. This
