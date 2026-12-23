@@ -407,18 +407,15 @@ def test_licence_is_declared_identically_on_every_metadata_surface() -> None:
     zenodo = json.loads((ROOT / ".zenodo.json").read_text(encoding="utf-8"))
     studio_web = json.loads((ROOT / "studio-web" / "package.json").read_text(encoding="utf-8"))
     notice = (ROOT / "NOTICE.md").read_text(encoding="utf-8")
-    cargo_manifests = sorted(
-        [ROOT / "scpn-control-rs" / "Cargo.toml", ROOT / "scpn-control-rs" / "fuzz" / "Cargo.toml"]
-        + list((ROOT / "scpn-control-rs" / "crates").glob("*/Cargo.toml"))
-    )
+    crates = ROOT / "scpn-control-rs"
+    cargo_manifests = sorted([crates / "fuzz" / "Cargo.toml", *(crates / "crates").glob("*/Cargo.toml")])
 
     assert (ROOT / "LICENSES" / f"{LICENCE}.txt").is_file()
     assert [project["license"], citation["license"], zenodo["license"], studio_web["license"]] == [LICENCE] * 4
     assert len(cargo_manifests) >= 3
     for manifest in cargo_manifests:
         cargo = tomllib.loads(manifest.read_text(encoding="utf-8"))
-        package = cast("dict[str, Any]", cargo["package"] if "package" in cargo else cargo["workspace"]["package"])
-        assert package["license"] == LICENCE, manifest
+        assert cargo["package"]["license"] == LICENCE, manifest
     assert "© Concepts 1996–2026 Miroslav Šotek." in notice
     assert "© Code 2020–2026 Miroslav Šotek." in notice
 
