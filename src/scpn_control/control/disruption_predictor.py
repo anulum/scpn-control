@@ -176,7 +176,8 @@ def _sigma_point_pattern(length: int) -> FloatArray:
         return np.ones(1, dtype=float)
     pattern = np.linspace(-1.0, 1.0, n, dtype=float)
     rms = float(np.sqrt(np.mean(pattern * pattern)))
-    return pattern / max(rms, 1.0e-12)
+    normalised: FloatArray = pattern / max(rms, 1.0e-12)
+    return normalised
 
 
 def _perturb_toroidal_observables(

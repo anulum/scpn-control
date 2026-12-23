@@ -74,7 +74,7 @@ def toroidal_harmonic(
     if angles.ndim != 1 or angles.shape[0] != saddle.shape[1]:
         raise ValueError("angles_rad must be 1-D with one angle per coil.")
     n = positive_integer(n, name="harmonic n")
-    n_coils = angles.shape[0]
+    n_coils: int = angles.shape[0]
     if n >= n_coils / 2.0:
         raise ValueError("harmonic n must stay below the array Nyquist number n_coils/2.")
     phasor: NDArray[np.complex128] = np.exp(-1j * float(n) * angles)

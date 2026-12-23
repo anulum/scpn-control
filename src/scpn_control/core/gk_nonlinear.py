@@ -143,6 +143,7 @@ class NonlinearGKSolver:
     """Nonlinear δf gyrokinetic solver."""
 
     def __init__(self, config: NonlinearGKConfig | None = None):
+        """Set up grids, ballooning connection, geometry and species for ``config`` or the default."""
         self.cfg = config or NonlinearGKConfig()
         self._setup_grids()
         self._setup_ballooning()
@@ -250,6 +251,7 @@ class NonlinearGKSolver:
         return rolled
 
     def _setup_geometry(self) -> None:
+        """Evaluate the circular geometry at mid-radius and keep its drift and field terms."""
         c = self.cfg
         self.geom = circular_geometry(
             R0=c.R0,
@@ -267,6 +269,11 @@ class NonlinearGKSolver:
         self.B_ratio = self.geom.B_mag / np.mean(self.geom.B_mag)
 
     def _setup_species(self) -> None:
+        """Set deuterium and electrons at 2 keV and 5e19 m^-3 with the configured gradients.
+
+        Derives the gyro-Bohm units, the finite-Larmor-radius and thermal-speed
+        ratios, and the Rosenbluth-Hinton residual and rate of the zonal flow.
+        """
         c = self.cfg
         self.ion = deuterium_ion(
             T_keV=2.0,
@@ -490,7 +497,8 @@ class NonlinearGKSolver:
         """Krook: -ν k_perp² f.  No conservation laws."""
         nu = self.cfg.nu_collision
         kp2 = self.kperp2[:, :, None, None, None]
-        return -nu * kp2 * f_s
+        damping: NDArray[np.complex128] = -nu * kp2 * f_s
+        return damping
 
     def _collide_sugama(self, f_s: NDArray[np.complex128]) -> NDArray[np.complex128]:
         """Sugama-like pitch-angle + energy diffusion with conservation.
@@ -616,7 +624,8 @@ class NonlinearGKSolver:
         """4th-order hyperdiffusion: -D_H × k_perp^(2p) × f."""
         c = self.cfg
         kp = self.kperp2[:, :, None, None, None]
-        return -c.hyper_coeff * kp ** (c.hyper_order // 2) * f
+        damping: NDArray[np.complex128] = -c.hyper_coeff * kp ** (c.hyper_order // 2) * f
+        return damping
 
     # ------------------------------------------------------------------
     # Right-hand side

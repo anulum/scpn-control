@@ -11,11 +11,13 @@
 from __future__ import annotations
 
 import warnings
+from typing import Literal, NotRequired, TypedDict
 
 import numpy as np
 import pytest
 from scipy.linalg import expm
 
+from scpn_control._typing import AnyFloatArray
 from scpn_control.control.h_infinity_controller import (
     HInfinityController,
     get_flight_sim_controller,
@@ -23,7 +25,19 @@ from scpn_control.control.h_infinity_controller import (
 )
 
 
-def _normalized_scalar_plant() -> dict[str, np.ndarray]:
+class _Plant(TypedDict):
+    """Matrices of a standard plant; only the feedthrough pair can be left out."""
+
+    A: AnyFloatArray
+    B1: AnyFloatArray
+    B2: AnyFloatArray
+    C1: AnyFloatArray
+    C2: AnyFloatArray
+    D12: NotRequired[AnyFloatArray]
+    D21: NotRequired[AnyFloatArray]
+
+
+def _normalized_scalar_plant() -> _Plant:
     """Return a small unstable normalized standard plant."""
     return {
         "A": np.array([[0.0, 1.0], [1.0, -1.0]]),
@@ -37,6 +51,7 @@ def _normalized_scalar_plant() -> dict[str, np.ndarray]:
 
 
 def _controller(*, gamma: float | None = None) -> HInfinityController:
+    """Return the controller of the small plant for ``gamma``."""
     return HInfinityController(**_normalized_scalar_plant(), gamma=gamma)
 
 
@@ -94,6 +109,26 @@ def test_closed_loop_realization_matches_independent_block_assembly() -> None:
     assert controller.is_stable
 
 
+def test_real_closed_loop_eigenvalues_keep_the_complex_type() -> None:
+    """A first-order loop has only real eigenvalues; the attribute stays complex128."""
+    controller = HInfinityController(
+        A=np.array([[-1.0]]),
+        B1=np.array([[0.5, 0.0]]),
+        B2=np.array([[1.0]]),
+        C1=np.array([[1.0], [0.0]]),
+        C2=np.array([[1.0]]),
+        D12=np.array([[0.0], [1.0]]),
+        D21=np.array([[0.0, 1.0]]),
+        gamma=5.0,
+    )
+    eigenvalues = controller.closed_loop_eigenvalues
+    assert eigenvalues.dtype == np.complex128
+    np.testing.assert_array_equal(eigenvalues.imag, 0.0)
+    state, _, _, _ = controller.closed_loop_realization()
+    np.testing.assert_allclose(np.sort(eigenvalues.real), np.sort(np.linalg.eigvals(state)))
+    assert controller.is_stable
+
+
 def test_gamma_search_returns_strictly_feasible_near_infimum() -> None:
     """Automatic gamma search returns a strict feasible point and rejects a bad one."""
     controller = _controller()
@@ -115,10 +150,10 @@ def test_feasibility_bypass_is_deprecated_and_ineffective() -> None:
 
 
 @pytest.mark.parametrize("missing", ["D12", "D21"])
-def test_explicit_feedthrough_is_required(missing: str) -> None:
+def test_explicit_feedthrough_is_required(missing: Literal["D12", "D21"]) -> None:
     """Neither normalized feedthrough matrix may be invented silently."""
     plant = _normalized_scalar_plant()
-    plant.pop(missing)
+    del plant[missing]
     with pytest.raises(ValueError, match="D12 and D21 are required"):
         HInfinityController(**plant)
 
@@ -133,8 +168,8 @@ def test_explicit_feedthrough_is_required(missing: str) -> None:
     ],
 )
 def test_non_normalized_feedthrough_fails_closed(
-    matrix: str,
-    replacement: np.ndarray,
+    matrix: Literal["D12", "D21"],
+    replacement: AnyFloatArray,
     match: str,
 ) -> None:
     """Every normalization identity is a fail-closed public contract."""
@@ -144,26 +179,31 @@ def test_non_normalized_feedthrough_fails_closed(
         HInfinityController(**plant)
 
 
-def test_shape_and_finite_domains_fail_closed() -> None:
+@pytest.mark.parametrize(
+    ("matrix", "replacement", "match"),
+    [
+        ("A", np.zeros((2, 3)), "A must be a finite square"),
+        ("B1", np.zeros((3, 2)), "B1 row count"),
+        ("C2", np.zeros((1, 3)), "C2 column count"),
+        ("D12", np.zeros((2, 1)), "D12 must have shape"),
+        ("A", np.array([[np.nan, 1.0], [1.0, -1.0]]), "A must contain only finite"),
+    ],
+)
+def test_shape_and_finite_domains_fail_closed(
+    matrix: Literal["A", "B1", "C2", "D12"],
+    replacement: AnyFloatArray,
+    match: str,
+) -> None:
     """Malformed and non-finite standard-plant matrices are rejected."""
     plant = _normalized_scalar_plant()
-    with pytest.raises(ValueError, match="A must be a finite square"):
-        HInfinityController(**{**plant, "A": np.zeros((2, 3))})
-    with pytest.raises(ValueError, match="B1 row count"):
-        HInfinityController(**{**plant, "B1": np.zeros((3, 2))})
-    with pytest.raises(ValueError, match="C2 column count"):
-        HInfinityController(**{**plant, "C2": np.zeros((1, 3))})
-    with pytest.raises(ValueError, match="D12 must have shape"):
-        HInfinityController(**{**plant, "D12": np.zeros((2, 1))})
-    bad_a = plant["A"].copy()
-    bad_a[0, 0] = np.nan
-    with pytest.raises(ValueError, match="A must contain only finite"):
-        HInfinityController(**{**plant, "A": bad_a})
+    plant[matrix] = replacement
+    with pytest.raises(ValueError, match=match):
+        HInfinityController(**plant)
 
 
 def test_stabilizability_and_detectability_fail_closed() -> None:
     """Unstable uncontrollable or unobservable modes cannot enter synthesis."""
-    stable_channels = {
+    stable_channels: _Plant = {
         "A": np.diag([1.0, -1.0]),
         "B1": np.array([[0.0, 0.0], [1.0, 0.0]]),
         "B2": np.array([[0.0], [1.0]]),

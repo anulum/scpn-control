@@ -1297,7 +1297,7 @@ class FusionKernel:
         return _gs_green.green_function(R_src, Z_src, R_obs, Z_obs)
 
     @staticmethod
-    def _green_function_array(R_src: float, Z_src: float, R_obs: FloatArray, Z_obs: FloatArray) -> FloatArray:
+    def _green_function_array(R_src: float, Z_src: float, R_obs: AnyFloatArray, Z_obs: AnyFloatArray) -> FloatArray:
         """Vectorised toroidal Green's function over observation grids."""
         return _gs_green.green_function_array(R_src, Z_src, R_obs, Z_obs)
 

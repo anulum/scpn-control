@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING, Any
 
 import numpy as np
 
-from scpn_control._typing import AnyFloatArray
+from scpn_control._typing import AnyFloatArray, IndexArray
 from scpn_control.control.realtime_efit_contracts import MU0, MagneticDiagnostics
 from scpn_control.control.realtime_efit_diagnostics import DiagnosticResponse
 
@@ -34,6 +34,19 @@ class _EFITGridSolver:
         n_ff_modes: int = 3,
         vacuum_rb_phi: float = 33.0,
     ):
+        """Bind the diagnostics to the grid and prepare the empty operator caches.
+
+        Parameters
+        ----------
+        diagnostics
+            Magnetic measurements that the reconstruction fits.
+        R_grid, Z_grid
+            Major-radius and height axes of the grid [m].
+        n_p_modes, n_ff_modes
+            Number of basis functions of the ``p'`` and of the ``FF'`` profile.
+        vacuum_rb_phi
+            Vacuum toroidal-field function ``R0 * B_phi0`` at the edge [T m].
+        """
         self.diagnostics = diagnostics
         self.R = R_grid
         self.Z = Z_grid
@@ -55,7 +68,7 @@ class _EFITGridSolver:
         self._gs_inner_shape: tuple[int, int] | None = None
         # Cached von Hagenow source-to-boundary-flux operator (free-boundary only),
         # geometry-only like the LU, so built once on first free-boundary solve.
-        self._freespace_op: tuple[AnyFloatArray, tuple[AnyFloatArray, AnyFloatArray]] | None = None
+        self._freespace_op: tuple[AnyFloatArray, tuple[IndexArray, IndexArray]] | None = None
 
     def _geometric_rho(self) -> tuple[AnyFloatArray, AnyFloatArray, AnyFloatArray]:
         """Geometric normalised minor radius rho in [0, 1] plus the (R, Z) meshes."""
@@ -99,6 +112,7 @@ class _EFITGridSolver:
         n_unknown = n_r_inner * n_z_inner
 
         def flat_index(i_inner: int, j_inner: int) -> int:
+            """Return the row of an interior node in the flattened operator."""
             return i_inner * n_z_inner + j_inner
 
         inv_dR2 = 1.0 / (dR * dR)
@@ -177,7 +191,7 @@ class _EFITGridSolver:
             columns.append(np.asarray(float(n_turn) * np.asarray(green, dtype=float), dtype=float))
         return columns
 
-    def _boundary_node_indices(self) -> tuple[AnyFloatArray, AnyFloatArray]:
+    def _boundary_node_indices(self) -> tuple[IndexArray, IndexArray]:
         """``(i, j)`` index arrays of the grid-perimeter nodes (top/bottom rows, then side columns)."""
         i_idx: list[int] = []
         j_idx: list[int] = []
@@ -189,7 +203,7 @@ class _EFITGridSolver:
             j_idx.extend((j, j))
         return np.asarray(i_idx, dtype=int), np.asarray(j_idx, dtype=int)
 
-    def _freespace_boundary_operator(self) -> tuple[AnyFloatArray, tuple[AnyFloatArray, AnyFloatArray]]:
+    def _freespace_boundary_operator(self) -> tuple[AnyFloatArray, tuple[IndexArray, IndexArray]]:
         """Return the cached source-to-boundary-flux operator for the von Hagenow free-space BC.
 
         Returns ``(G_eff, (bi, bj))`` such that the free-space poloidal flux the
@@ -287,7 +301,8 @@ class _EFITGridSolver:
         if psi_axis <= 1e-12:
             rho, _rr, _zz = self._geometric_rho()
             return rho
-        return np.clip(1.0 - psi_arr / psi_axis, 0.0, 1.0)
+        normalised: AnyFloatArray = np.clip(1.0 - psi_arr / psi_axis, 0.0, 1.0)
+        return normalised
 
     def _basis_sources(self, x_field: AnyFloatArray) -> list[AnyFloatArray]:
         """GS source arrays for each polynomial p'(x) and FF'(x) basis term.

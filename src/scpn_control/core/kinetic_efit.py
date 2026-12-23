@@ -386,7 +386,9 @@ class KineticEFIT(RealtimeEFIT):
         r0 = float(np.mean(self.R))
         minor_radius = max(float(0.5 * (self.R[-1] - self.R[0])), 1e-12)
         vertical_radius = max(float(0.5 * (self.Z[-1] - self.Z[0])), 1e-12)
-        return np.clip(np.sqrt(((arr[:, 0] - r0) / minor_radius) ** 2 + (arr[:, 1] / vertical_radius) ** 2), 0.0, 1.0)
+        distance = np.sqrt(((arr[:, 0] - r0) / minor_radius) ** 2 + (arr[:, 1] / vertical_radius) ** 2)
+        rho: FloatArray = np.clip(distance, 0.0, 1.0)
+        return rho
 
     def _profile_from_points(
         self,

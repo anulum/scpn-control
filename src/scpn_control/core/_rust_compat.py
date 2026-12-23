@@ -132,8 +132,8 @@ class RustAcceleratedKernel:
         except AttributeError:
             self.J_phi = np.zeros((self.NZ, self.NR))
 
-        self.B_R = np.zeros((self.NZ, self.NR))
-        self.B_Z = np.zeros((self.NZ, self.NR))
+        self.B_R: FloatArray = np.zeros((self.NZ, self.NR))
+        self.B_Z: FloatArray = np.zeros((self.NZ, self.NR))
 
     def solve_equilibrium(self) -> Any:
         """Solve Grad-Shafranov equilibrium via Rust backend."""

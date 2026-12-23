@@ -50,6 +50,7 @@ class GKScheduler:
     """Spot-check scheduler for hybrid surrogate+GK transport."""
 
     def __init__(self, config: SchedulerConfig | None = None) -> None:
+        """Validate ``config`` or the default, and start without a previous diffusivity profile."""
         self.config = config or SchedulerConfig()
         self._validate_config(self.config)
         self._step = 0
@@ -57,6 +58,7 @@ class GKScheduler:
 
     @staticmethod
     def _validate_config(config: SchedulerConfig) -> None:
+        """Refuse an unknown strategy and any value outside its domain with a ``ValueError``."""
         valid_strategies = {"periodic", "adaptive", "critical_region"}
         if config.strategy not in valid_strategies:
             raise ValueError(f"strategy must be one of {sorted(valid_strategies)}, received {config.strategy!r}")
@@ -144,9 +146,9 @@ class GKScheduler:
                 safe_prev = np.maximum(np.abs(self._prev_chi_i), 1e-10)
                 rel_change = np.abs(chi_arr - self._prev_chi_i) / safe_prev
                 big_change = np.where(rel_change > self.config.chi_change_threshold)[0]
-                for idx in big_change:
+                for changed in big_change:
                     if len(indices) < self.config.budget:
-                        indices[int(idx)] = "chi_change"
+                        indices[int(changed)] = "chi_change"
 
             # Always add anchors if budget allows
             for rho_val in self.config.anchor_rho:

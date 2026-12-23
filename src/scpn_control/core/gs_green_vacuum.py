@@ -22,7 +22,7 @@ from typing import Any
 import numpy as np
 from scipy.special import ellipe, ellipk
 
-from scpn_control._typing import FloatArray
+from scpn_control._typing import AnyFloatArray, FloatArray
 
 _MU0_SI = 4.0e-7 * np.pi
 
@@ -45,8 +45,8 @@ def green_function(R_src: float, Z_src: float, R_obs: float, Z_obs: float) -> fl
 def green_function_array(
     R_src: float,
     Z_src: float,
-    R_obs: FloatArray,
-    Z_obs: FloatArray,
+    R_obs: AnyFloatArray,
+    Z_obs: AnyFloatArray,
 ) -> FloatArray:
     """Vectorised toroidal Green's function over observation grids."""
     mu0 = _MU0_SI

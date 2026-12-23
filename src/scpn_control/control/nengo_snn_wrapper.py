@@ -75,14 +75,17 @@ class _Lowpass:
     __slots__ = ("_decay", "_val")
 
     def __init__(self, tau: float, dt: float, n: int) -> None:
+        """Precompute the decay for ``n`` signals; a ``tau`` of zero or less passes the input through."""
         self._decay = np.exp(-dt / tau) if tau > 0 else 0.0
-        self._val = np.zeros(n)
+        self._val: AnyFloatArray = np.zeros(n)
 
     def step(self, x: AnyFloatArray) -> AnyFloatArray:
+        """Advance the filter by one ``dt`` with input ``x`` and return its state."""
         self._val = np.asarray(self._decay * self._val + (1.0 - self._decay) * x)
         return self._val
 
     def reset(self) -> None:
+        """Set the filter state to zero."""
         self._val[:] = 0.0
 
 
@@ -110,6 +113,7 @@ class _LIFPopulation:
         encoders: AnyFloatArray,
         dt: float,
     ) -> None:
+        """Derive gain and bias of every neuron from its maximum rate and intercept, at rest."""
         self.n = n
         self.tau_rc = tau_rc
         self.tau_ref = tau_ref
@@ -121,7 +125,7 @@ class _LIFPopulation:
         self.J_bias = 1.0 - self.alpha * intercepts
 
         self.voltage = np.zeros(n)
-        self.ref_time = np.zeros(n)
+        self.ref_time: AnyFloatArray = np.zeros(n)
 
     def step(self, x: float) -> AnyFloatArray:
         """One dt step. Returns spike rates (1/dt on spike, else 0)."""
@@ -134,7 +138,8 @@ class _LIFPopulation:
         self.ref_time[spiked] = self.tau_ref
         self.ref_time = np.asarray(np.maximum(self.ref_time - self.dt, 0.0))
 
-        return spiked.astype(np.float64) / self.dt
+        rates: AnyFloatArray = spiked.astype(np.float64) / self.dt
+        return rates
 
     def steady_rates(self, x_eval: AnyFloatArray) -> AnyFloatArray:
         """Analytic steady-state firing rates. Shape (n, len(x_eval))."""
@@ -145,6 +150,7 @@ class _LIFPopulation:
         return np.asarray(rates)
 
     def reset(self) -> None:
+        """Set all membrane voltages and refractory timers to zero."""
         self.voltage[:] = 0.0
         self.ref_time[:] = 0.0
 
@@ -173,16 +179,18 @@ class _Channel:
     """One control channel: error → gain·x → control → identity → output."""
 
     def __init__(self, cfg: NengoSNNConfig, rng: np.random.Generator) -> None:
+        """Draw both populations from ``rng`` and solve the gain, identity and probe decoders."""
         n, dt = cfg.n_neurons, cfg.dt
 
         def _make_pop() -> _LIFPopulation:
+            """Draw one population with random maximum rates, intercepts and encoder signs."""
             return _LIFPopulation(
                 n=n,
                 tau_rc=cfg.tau_mem,
                 tau_ref=0.002,
                 max_rates=rng.uniform(cfg.max_rate_hz * 0.5, cfg.max_rate_hz, n),
                 intercepts=rng.uniform(*cfg.intercept_range, n),
-                encoders=rng.choice([-1.0, 1.0], n),
+                encoders=rng.choice(np.array([-1.0, 1.0]), n),
                 dt=dt,
             )
 
@@ -202,6 +210,7 @@ class _Channel:
         self.probe_history: list[float] = []
 
     def step(self, x: float) -> float:
+        """Advance the channel by one timestep, record the error probe and return the output."""
         x_f = float(self.syn_in.step(np.array([x]))[0])
         err_spikes = self.error_pop.step(x_f)
         decoded_gain = float(self.D_gain @ err_spikes)
@@ -217,6 +226,7 @@ class _Channel:
         return out
 
     def reset(self) -> None:
+        """Reset both populations and all filters, and clear the probe history."""
         self.error_pop.reset()
         self.control_pop.reset()
         self.syn_in.reset()
@@ -242,11 +252,12 @@ class NengoSNNController:
     """
 
     def __init__(self, config: NengoSNNConfig | None = None) -> None:
+        """Build the network for ``config``, or for the default configuration."""
         self.cfg = config or NengoSNNConfig()
         self._channels: list[_Channel] = []
         self._built = False
         self._step_count = 0
-        self._last_output = np.zeros(self.cfg.n_channels)
+        self._last_output: AnyFloatArray = np.zeros(self.cfg.n_channels)
         self._output_history: list[AnyFloatArray] = []
         self._output_probe_filt = _Lowpass(0.01, self.cfg.dt, self.cfg.n_channels)
 
@@ -387,6 +398,7 @@ class NengoSNNControllerStub:
     """Backward-compat stub. No longer needed — controller always works."""
 
     def __init__(self, *_args: object, **_kwargs: object) -> None:
+        """Refuse construction with an ``ImportError`` that names the replacement."""
         raise ImportError(
             "NengoSNNControllerStub is deprecated. Use NengoSNNController directly — no external dependencies required."
         )

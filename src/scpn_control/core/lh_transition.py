@@ -54,6 +54,7 @@ _RYTER_LOW_DENS_FRAC: float = 0.4  # n_min / n_GW
 
 
 def _finite_scalar(name: str, value: float, *, positive: bool = False, nonnegative: bool = False) -> float:
+    """Return ``value`` as a float; refuse by name what is not finite or breaks the sign rule."""
     scalar = float(value)
     if not np.isfinite(scalar):
         raise ValueError(f"{name} must be finite")
@@ -65,6 +66,7 @@ def _finite_scalar(name: str, value: float, *, positive: bool = False, nonnegati
 
 
 def _ordered_heating_scan(name: str, values: AnyFloatArray) -> FloatArray:
+    """Return a heating scan as float64; it must be finite, non-negative and strictly increasing."""
     arr = np.asarray(values, dtype=float)
     if arr.ndim != 1 or arr.size == 0:
         raise ValueError(f"{name} must be a non-empty one-dimensional array")
@@ -113,6 +115,21 @@ class PredatorPreyModel:
         alpha3: float = _KD_ALPHA3,
         gamma_damp: float = _KD_GAMMA_DAMP,
     ):
+        """Keep the five rate coefficients, each finite and positive.
+
+        Parameters
+        ----------
+        gamma_L
+            Linear growth rate of the turbulence at the reference pressure.
+        alpha1
+            Nonlinear self-damping of the turbulence.
+        alpha2
+            Suppression of the turbulence by the zonal-flow shear.
+        alpha3
+            Drive of the zonal flow by the turbulence.
+        gamma_damp
+            Damping rate of the zonal flow.
+        """
         self.gamma_L = _finite_scalar("gamma_L", gamma_L, positive=True)
         self.alpha1 = _finite_scalar("alpha1", alpha1, positive=True)
         self.alpha2 = _finite_scalar("alpha2", alpha2, positive=True)
@@ -181,7 +198,8 @@ class PredatorPreyModel:
         tau_e = self.confinement_time(eps)
         d_p = Q_heating - p / tau_e
 
-        return np.maximum(state + np.array([d_eps, d_V, d_p]) * dt, 0.0)
+        updated: FloatArray = np.maximum(state + np.array([d_eps, d_V, d_p]) * dt, 0.0)
+        return updated
 
     def evolve(self, Q_heating: float, t_span: tuple[float, float], dt: float) -> PredatorPreyResult:
         """Integrate the predator-prey model over a time span.
@@ -243,6 +261,7 @@ class LHTrigger:
     """
 
     def __init__(self, model: PredatorPreyModel):
+        """Keep the predator-prey model that the trigger evaluates."""
         self.model = model
 
     def find_threshold(self, Q_range: AnyFloatArray) -> float:
@@ -339,6 +358,7 @@ class IPhaseDetector:
     """Detects I-phase limit-cycle oscillations in turbulence traces."""
 
     def __init__(self, window_size: int = 100):
+        """Set the number of samples in the window; it must be an integer above one."""
         if not isinstance(window_size, int) or window_size <= 1:
             raise ValueError("window_size must be an integer greater than one")
         self.window_size = window_size
@@ -387,6 +407,7 @@ class LHTransitionController:
     """
 
     def __init__(self, model: PredatorPreyModel, Q_target: float):
+        """Keep the model and the target heating power, and create the I-phase detector."""
         self.model = model
         self.Q_target = _finite_scalar("Q_target", Q_target, nonnegative=True)
         self.detector = IPhaseDetector()

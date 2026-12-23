@@ -116,7 +116,8 @@ def trapped_particle_damping(params: GKLocalParams) -> float:
 
 def gamma_0_flr(b: NDArray[np.float64]) -> NDArray[np.float64]:
     """Γ₀(b) = I₀(b)e^{-b} ≈ 1/(1+b).  Padé approximant, <5% error for b<3."""
-    return 1.0 / (1.0 + np.maximum(b, 0.0))
+    gamma_0: NDArray[np.float64] = 1.0 / (1.0 + np.maximum(b, 0.0))
+    return gamma_0
 
 
 def spectral_weight(
@@ -292,6 +293,11 @@ class TGLFNativeSolver(GKSolverBase):
     """
 
     def __init__(self, config: TGLFNativeConfig | None = None):
+        """Keep ``config`` or the default.
+
+        The SAT2 model needs the electron scales, so it switches ``multiscale``
+        on and sets eight electron-scale wavenumbers when none are configured.
+        """
         self.config = config or TGLFNativeConfig()
         if self.config.sat_model == "SAT2":
             self.config.multiscale = True

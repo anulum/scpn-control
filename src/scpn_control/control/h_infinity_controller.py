@@ -136,6 +136,24 @@ class HInfinityController:
         D21: npt.ArrayLike | None = None,
         enforce_robust_feasibility: bool = True,
     ) -> None:
+        """Validate the plant, synthesise the central controller and start it at rest.
+
+        Parameters
+        ----------
+        A, B1, B2, C1, C2
+            State, disturbance, control, performance and measurement matrices.
+        gamma
+            Closed-loop bound; None searches for a feasible near-infimum.
+        D12, D21
+            Normalised feedthrough matrices. Both are required.
+        enforce_robust_feasibility
+            Deprecated. False only warns.
+
+        Raises
+        ------
+        ValueError
+            If the plant violates the normalised contract or ``gamma`` is infeasible.
+        """
         self.A = self._as_matrix("A", A)
         if self.A.shape[0] != self.A.shape[1]:
             raise ValueError("A must be a finite square matrix.")
@@ -184,7 +202,7 @@ class HInfinityController:
         self.robust_feasible = True
 
         self.u_max = 1.0e8
-        self.state = np.zeros(self.n)
+        self.state: FloatArray = np.zeros(self.n)
         self._cached_dt = 0.0
         self._Ak_d: FloatArray = np.eye(self.n)
         self._Bk_d: FloatArray = np.zeros((self.n, self.l))
@@ -316,7 +334,7 @@ class HInfinityController:
             require_finite_array(name, matrix)
 
         closed_loop_state, _, _, _ = self._closed_loop_realization(Ak, Bk, Ck)
-        closed_loop_eigenvalues = np.asarray(np.linalg.eigvals(closed_loop_state))
+        closed_loop_eigenvalues = np.asarray(np.linalg.eigvals(closed_loop_state), dtype=np.complex128)
         if np.max(np.real(closed_loop_eigenvalues)) >= -_STABILITY_ATOL:
             raise ValueError("DGKF central controller does not internally stabilize the plant.")
 

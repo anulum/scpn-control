@@ -10,38 +10,40 @@
 
 from __future__ import annotations
 
+import itertools
 from typing import Any
 
 import numpy as np
 import numpy.typing as npt
+import pytest
 
 import scpn_control._typing as _typing
 
 
-def test_float_array_is_float64_ndarray() -> None:
-    """``FloatArray`` is the float64 ndarray specialisation used for outputs."""
-    assert _typing.FloatArray == npt.NDArray[np.float64]
+@pytest.mark.parametrize(
+    ("alias", "specialisation"),
+    [
+        pytest.param(_typing.FloatArray, npt.NDArray[np.float64], id="FloatArray"),
+        pytest.param(_typing.AnyFloatArray, npt.NDArray[np.floating[Any]], id="AnyFloatArray"),
+        pytest.param(_typing.AnyComplexArray, npt.NDArray[np.complexfloating[Any, Any]], id="AnyComplexArray"),
+        pytest.param(_typing.BoolArray, npt.NDArray[np.bool_], id="BoolArray"),
+        pytest.param(_typing.IndexArray, npt.NDArray[np.int_], id="IndexArray"),
+    ],
+)
+def test_alias_is_its_documented_specialisation(alias: object, specialisation: object) -> None:
+    """Outputs are float64, inputs any precision, masks boolean and indices platform integers."""
+    assert alias == specialisation
 
 
-def test_any_float_array_is_floating_ndarray() -> None:
-    """``AnyFloatArray`` is the any-precision floating ndarray for inputs."""
-    assert _typing.AnyFloatArray == npt.NDArray[np.floating[Any]]
-
-
-def test_any_complex_array_is_complexfloating_ndarray() -> None:
-    """``AnyComplexArray`` is the any-precision complex ndarray for μ-analysis inputs."""
-    assert _typing.AnyComplexArray == npt.NDArray[np.complexfloating[Any, Any]]
-
-
-def test_float_array_and_any_float_array_differ() -> None:
-    """The output and input aliases are distinct types at module boundaries."""
-    assert _typing.FloatArray != _typing.AnyFloatArray
-    assert _typing.AnyComplexArray != _typing.AnyFloatArray
+def test_aliases_are_distinct() -> None:
+    """No two aliases describe the same array type at a module boundary."""
+    aliases: list[object] = [getattr(_typing, name) for name in _typing.__all__]
+    assert all(first != second for first, second in itertools.combinations(aliases, 2))
 
 
 def test_all_exports_sorted_and_complete() -> None:
-    """``__all__`` lists all three aliases in sorted order."""
-    assert _typing.__all__ == ["AnyComplexArray", "AnyFloatArray", "FloatArray"]
+    """``__all__`` lists every alias in sorted order."""
+    assert _typing.__all__ == ["AnyComplexArray", "AnyFloatArray", "BoolArray", "FloatArray", "IndexArray"]
     assert _typing.__all__ == sorted(_typing.__all__)
 
 

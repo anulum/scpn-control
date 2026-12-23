@@ -22,7 +22,7 @@ from typing import Any
 
 import numpy as np
 
-from scpn_control._typing import AnyFloatArray, FloatArray
+from scpn_control._typing import AnyFloatArray, BoolArray, FloatArray
 
 try:
     import matplotlib.pyplot as plt
@@ -60,6 +60,7 @@ R_MIN = 0.8  # Minor Radius
 
 
 def _resolve_rng(seed: int, rng: np.random.Generator | None) -> np.random.Generator:
+    """Return ``rng`` when it is a NumPy generator, or a new generator from ``seed``."""
     if rng is not None:
         if not isinstance(rng, np.random.Generator):
             raise TypeError("rng must be a numpy.random.Generator when provided")
@@ -68,6 +69,7 @@ def _resolve_rng(seed: int, rng: np.random.Generator | None) -> np.random.Genera
 
 
 def _require_non_negative_finite(name: str, value: float) -> float:
+    """Return ``value`` as a float; refuse a non-finite or negative one by name."""
     scalar = float(value)
     if not np.isfinite(scalar) or scalar < 0.0:
         raise ValueError(f"{name} must be finite and >= 0.")
@@ -75,6 +77,7 @@ def _require_non_negative_finite(name: str, value: float) -> float:
 
 
 def _require_finite(name: str, value: float) -> float:
+    """Return ``value`` as a float; refuse a non-finite one by name."""
     scalar = float(value)
     if not np.isfinite(scalar):
         raise ValueError(f"{name} must be finite.")
@@ -82,6 +85,7 @@ def _require_finite(name: str, value: float) -> float:
 
 
 def _require_positive_float(name: str, value: float) -> float:
+    """Return ``value`` as a float; refuse a non-finite, zero or negative one by name."""
     scalar = float(value)
     if not np.isfinite(scalar) or scalar <= 0.0:
         raise ValueError(f"{name} must be finite and > 0.")
@@ -96,6 +100,7 @@ class TokamakTopology:
     """
 
     def __init__(self, size: int = GRID_SIZE) -> None:
+        """Create the normalised radius map, the plasma mask and the initial q-profile."""
         self.size = size
         # Create coordinate grid (centered)
         half = size // 2
@@ -122,7 +127,7 @@ class TokamakTopology:
         # Parabolic q-profile: q(r) = q0 + (qa-q0)*r^2
         self.q_map = mod_q0 + (mod_qa - mod_q0) * (self.r_map**2)
 
-    def get_rational_surfaces(self) -> FloatArray:
+    def get_rational_surfaces(self) -> BoolArray:
         """
         Return a boolean map of where magnetic islands are likely to form.
 
@@ -166,6 +171,19 @@ class Plasma2D:
         n_e: float = 1.0e20,
         Z_eff: float = 1.5,
     ) -> None:
+        """Start a plasma with zero temperature on ``topology``.
+
+        Parameters
+        ----------
+        topology
+            Magnetic topology with the radius map and the plasma mask.
+        gyro_surrogate
+            Optional turbulent-transport surrogate.
+        n_e
+            Electron density [m^-3], finite and not negative.
+        Z_eff
+            Effective charge, finite and not negative.
+        """
         self.topo = topology
         self.T = np.zeros((GRID_SIZE, GRID_SIZE))  # Temperature Map [keV]
         self.T_core_hist: list[float] = []
@@ -249,6 +267,7 @@ class SimpleNeuralNet:
         *,
         rng: np.random.Generator,
     ) -> None:
+        """Draw both weight matrices from ``rng``, scaled by their input size, with zero biases."""
         # Xavier Initialization
         self.W1 = rng.standard_normal((input_size, hidden_size)) * np.sqrt(1 / input_size)
         self.b1 = np.zeros((1, hidden_size))
@@ -651,6 +670,7 @@ def _run_digital_twin_history_snapshots(
     seed: int,
     **kwargs: Any,
 ) -> list[dict[str, object]]:
+    """Run the twin once for every step count, each time from the same seed."""
     if isinstance(history_steps, (str, bytes, bytearray)) or not isinstance(history_steps, Sequence):
         raise ValueError("history_steps must be a sequence of positive integers.")
     if len(history_steps) == 0:

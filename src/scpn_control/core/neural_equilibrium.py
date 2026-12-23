@@ -837,7 +837,7 @@ class NeuralEquilibriumAccelerator:
                 # momentum updates follow once all gradients are known. The GS
                 # residual above enters the reported loss, not the gradient.
                 delta = 2.0 * error / len(idx)
-                gradients: list[tuple[int, AnyFloatArray, AnyFloatArray]] = []
+                gradients: list[tuple[int, FloatArray, FloatArray]] = []
                 for i in range(len(self.mlp.weights) - 1, -1, -1):
                     grad_w = activations[i].T @ delta
                     grad_b = delta.sum(axis=0)

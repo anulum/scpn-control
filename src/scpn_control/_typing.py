@@ -35,6 +35,12 @@ Conventions
     real *or* complex matrix and normalises internally with
     ``numpy.asarray(..., dtype=complex)``.
 
+``BoolArray``
+    Use for masks, which select elements of another array.
+
+``IndexArray``
+    Use for integer positions that index another array.
+
 Shape typing
 ------------
 ``numpy.typing.NDArray`` is ``ndarray[tuple[int, ...], dtype[T]]`` (any number of
@@ -57,5 +63,7 @@ import numpy.typing as npt
 FloatArray: TypeAlias = npt.NDArray[np.float64]
 AnyFloatArray: TypeAlias = npt.NDArray[np.floating[Any]]
 AnyComplexArray: TypeAlias = npt.NDArray[np.complexfloating[Any, Any]]
+BoolArray: TypeAlias = npt.NDArray[np.bool_]
+IndexArray: TypeAlias = npt.NDArray[np.int_]
 
-__all__ = ["AnyComplexArray", "AnyFloatArray", "FloatArray"]
+__all__ = ["AnyComplexArray", "AnyFloatArray", "BoolArray", "FloatArray", "IndexArray"]

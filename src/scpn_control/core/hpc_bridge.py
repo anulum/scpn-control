@@ -70,6 +70,7 @@ class NativeSolverError(RuntimeError):
     """
 
     def __init__(self, operation: str, status: NativeSolverStatus) -> None:
+        """Keep the failed operation and the status that the native solver returned."""
         self.operation = operation
         self.status = status
         super().__init__(f"native solver {operation} failed: {status.name} ({int(status)})")
@@ -133,6 +134,7 @@ def _sanitize_convergence_params(
 
 
 def _is_relative_to(path: Path, root: Path) -> bool:
+    """Tell whether ``path`` lies at or below ``root``."""
     try:
         path.relative_to(root)
     except ValueError:
@@ -141,6 +143,7 @@ def _is_relative_to(path: Path, root: Path) -> bool:
 
 
 def _trusted_solver_roots() -> tuple[Path, Path]:
+    """Return the package directory and its ``bin`` folder."""
     here = Path(__file__).resolve().parent
     return here, here / "bin"
 
@@ -292,6 +295,11 @@ class HPCBridge:
     """
 
     def __init__(self, lib_path: str | None = None) -> None:
+        """Find, validate and load the solver library.
+
+        A library that the loader refuses leaves the bridge unavailable. A path
+        outside the trusted locations is refused before loading.
+        """
         self.lib: ctypes.CDLL | None = None
         self.solver_ptr: int | None = None
         self.loaded: bool = False
@@ -333,6 +341,7 @@ class HPCBridge:
             logger.debug("C++ accelerator unavailable: %s", exc)
 
     def _arm_cleanup_finalizer(self) -> None:
+        """Register the release of the native solver for when this bridge is collected."""
         self._cleanup_state = {
             "lib": self.lib,
             "solver_ptr": self.solver_ptr,
@@ -342,6 +351,7 @@ class HPCBridge:
         self._finalizer = weakref.finalize(self, _release_native_solver, self._cleanup_state)
 
     def _sync_cleanup_state(self) -> None:
+        """Copy the current library, pointer and symbol to the state the finaliser reads."""
         if not hasattr(self, "_cleanup_state"):
             return
         self._cleanup_state.update(
@@ -376,12 +386,15 @@ class HPCBridge:
             self.solver_ptr = None
 
     def __enter__(self) -> "HPCBridge":
+        """Return the bridge itself."""
         return self
 
     def __exit__(self, *exc: object) -> None:
+        """Release the native solver, also after an exception."""
         self.close()
 
     def _setup_signatures(self) -> None:
+        """Declare the C signatures and record which of the optional interfaces exist."""
         assert self.lib is not None
         v1_symbols = (
             "scpn_solver_create_v1",
@@ -827,6 +840,11 @@ class HPCBridge:
         return legacy_iterations_used, float(final_delta.value)
 
     def _prepare_inputs(self, j_phi: NDArray[np.float64]) -> tuple[NDArray[np.float64], tuple[int, int]] | None:
+        """Return ``j_phi`` as contiguous float64 with the expected shape.
+
+        Returns None when no native solver is ready. Refuses an array that is
+        empty, not two-dimensional, not finite or of another shape.
+        """
         if not self.loaded or self.solver_ptr is None:
             return None
 
@@ -837,10 +855,9 @@ class HPCBridge:
             raise ValueError("j_phi must be non-empty")
         if not np.all(np.isfinite(j_input)):
             raise ValueError("j_phi must contain only finite values")
-        expected_shape = (
-            getattr(self, "nz", j_input.shape[0]),
-            getattr(self, "nr", j_input.shape[-1]),
-        )
+        rows: int = j_input.shape[0]
+        columns: int = j_input.shape[-1]
+        expected_shape = (getattr(self, "nz", rows), getattr(self, "nr", columns))
         if tuple(j_input.shape) != tuple(expected_shape):
             raise ValueError(f"j_phi shape mismatch: expected {expected_shape}, received {tuple(j_input.shape)}")
         return j_input, expected_shape

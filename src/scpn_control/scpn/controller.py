@@ -209,6 +209,10 @@ class NeuroSymbolicController:
         runtime_safety_replay: CertificateReplayResult | None = None,
         deadline_monitor_strict: bool = False,
     ) -> None:
+        """Validate the artifact, admit the runtime and prepare the state and work arrays.
+
+        The class documentation describes the parameters.
+        """
         validate_artifact(artifact)
         self.artifact = artifact
         self.runtime_safety_certificate_payload: dict[str, Any] | None = None
@@ -514,10 +518,11 @@ class NeuroSymbolicController:
     @property
     def marking(self) -> list[float]:
         """Current Petri-net marking as a list of per-place token densities."""
-        return cast(list[float], self._marking.tolist())
+        return self._marking.tolist()
 
     @marking.setter
     def marking(self, values: Sequence[float]) -> None:
+        """Replace the marking; it must be finite with one value per place, clipped to [0, 1]."""
         arr = np.asarray(list(values), dtype=np.float64)
         if arr.shape != (self._nP,):
             raise ValueError(f"marking must have length {self._nP}, got {arr.size}")
@@ -801,11 +806,13 @@ class NeuroSymbolicController:
     def _normalise_observation(
         self, obs: ControllerObservation
     ) -> tuple[Mapping[str, float], dict[str, int | bool] | None]:
+        """Return the features of an observation and, for spike events, its admission report."""
         if isinstance(obs, AERControlObservation):
             return obs.to_feature_mapping(), obs.admission_report()
         return obs, None
 
     def _compute_feature_components(self, obs_map: Mapping[str, float]) -> tuple[FloatArray, FloatArray]:
+        """Read the observed axes by key and return their positive and negative errors."""
         if self._axis_count == 0:
             return self._empty, self._empty
 
@@ -819,6 +826,7 @@ class NeuroSymbolicController:
     def _compute_feature_components_vector(
         self, obs_vector: Sequence[float] | FloatArray
     ) -> tuple[FloatArray, FloatArray]:
+        """Return the positive and negative errors of an ordered observation vector."""
         if self._axis_count == 0:
             return self._empty, self._empty
 
@@ -837,6 +845,7 @@ class NeuroSymbolicController:
     def _build_feature_dict(
         self, obs_map: Mapping[str, float], pos_vals: FloatArray, neg_vals: FloatArray
     ) -> dict[str, float]:
+        """Name the error components and add the passthrough keys, clipped to [0, 1]."""
         feats: dict[str, float] = {}
         for i, key in enumerate(self._axis_pos_keys):
             feats[key] = float(pos_vals[i])
@@ -1021,6 +1030,11 @@ class NeuroSymbolicController:
         pending: FloatArray,
         cursor: int,
     ) -> tuple[FloatArray, int]:
+        """Return what fires now and the next cursor of the delay ring.
+
+        Delayed transitions are added to their later slot in ``pending``, which
+        is changed in place together with the slot that fires.
+        """
         desired = np.asarray(np.clip(desired_firing, 0.0, 1.0), dtype=np.float64)
         if self._max_delay_ticks <= 0:
             return desired, cursor
@@ -1042,6 +1056,7 @@ class NeuroSymbolicController:
         return fired_now, next_cursor
 
     def _dense_activations(self, marking: FloatArray) -> FloatArray:
+        """Return the input weights times the marking, on the selected backend."""
         if self._runtime_backend == "rust" and _HAS_RUST_SCPN_RUNTIME:
             assert _rust_dense_activations is not None
             out = _rust_dense_activations(self._W_in, marking)
@@ -1050,6 +1065,7 @@ class NeuroSymbolicController:
         return self._tmp_activations
 
     def _marking_update(self, marking: FloatArray, firing: FloatArray, out: FloatArray) -> FloatArray:
+        """Write the marking after consumption and production to ``out``, clipped to [0, 1]."""
         if self._runtime_backend == "rust" and _HAS_RUST_SCPN_RUNTIME:
             assert _rust_marking_update is not None
             rust_out = _rust_marking_update(marking, self._W_in, self._W_out, firing)
@@ -1065,12 +1081,14 @@ class NeuroSymbolicController:
         return out
 
     def _decode_actions(self, marking: FloatArray) -> dict[str, float]:
+        """Return the decoded actions by name."""
         actions = self._decode_actions_vector(marking)
         if actions.size == 0:
             return {}
         return {name: float(actions[i]) for i, name in enumerate(self._action_names)}
 
     def _decode_actions_vector(self, marking: FloatArray) -> FloatArray:
+        """Decode the marking to actions with gain, absolute limit and slew limit."""
         if self._action_count == 0:
             return self._empty
 
