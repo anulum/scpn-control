@@ -332,7 +332,7 @@ Both require Gymnasium >=1.2.3 and Stable-Baselines3 >=2.8.
 
 The Python test matrix installs the hash-pinned `requirements/ci-rl.txt` before
 its first Test step. This profile locks Gymnasium 1.4.0, Stable-Baselines3 2.9.2
-and PyTorch 2.16.0: Linux and Windows select the `+cpu` wheel from the official
+and PyTorch 2.15.0: Linux and Windows select the `+cpu` wheel from the official
 PyTorch CPU index; macOS selects the ARM64 wheel, which requires macOS >=14.
 The [runner image inventory](https://github.com/actions/runner-images#available-images)
 identifies the architecture behind the matrix's `macos-latest` label.

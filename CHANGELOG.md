@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-23 — PyTorch stays below 2.16, which removed TorchScript
+
+- The `ml`, `all` and `dev` extras admit `torch>=2.0,<2.16`, and the locks hold PyTorch 2.15.0. PyTorch 2.16 removed
+  `torch.jit.script`, which compiles the `torchscript` rollout; with it that backend raised an `AttributeError`.
+- Rust: thiserror 2.0.24 and z3 0.25.1.
+
 ### Fixed — 2026-12-23 — the changed-Rust check accepts a new toolchain
 
 - `tools/rust_source_checks.py` refused every change of the root `rust-toolchain.toml`, because no Cargo manifest stands
@@ -19,7 +25,7 @@
   typescript-eslint 8.77. The list of packages excluded from pnpm's minimum release age is gone. TypeScript stays
   6.0.3: typescript-eslint 8.77 needs a release below 6.1 and typedoc 0.28.20 needs 6.0.
 - Python locks for audit, build, docs, interoperability, lint, notebooks, pre-commit, releases, security, the Studio and
-  PyTorch are resolved again, with ruff 0.17.8, pip 26.3.1, PyYAML 6.0.5, JupyterLab 4.7.0 and PyTorch 2.16.0.
+  PyTorch are resolved again, with ruff 0.17.8, pip 26.3.1, PyYAML 6.0.5, JupyterLab 4.7.0 and PyTorch 2.15.0.
 - Actions, hooks and images: CodeQL 4.39.7, pre-commit-hooks 6.0.0, typos 1.53.0, mypy 2.5.0, OSV-Scanner 2.8.1,
   cargo-audit 0.23.0, cargo-deny 0.22.3, cargo-fuzz 0.13.2 (unpinned before), and new digests of the Semgrep and
   `python:3.12-slim` images. Python 3.12.16 runs the download history.

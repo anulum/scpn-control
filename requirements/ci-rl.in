@@ -15,5 +15,6 @@
 gymnasium==1.4.0; python_version >= '3.11' and python_version < '3.14'
 stable-baselines3==2.9.2; python_version >= '3.11' and python_version < '3.14'
 pandas==3.1.2; python_version >= '3.11' and python_version < '3.14'
-torch==2.16.0+cpu; sys_platform != 'darwin' and python_version >= '3.11' and python_version < '3.14'
-torch==2.16.0; sys_platform == 'darwin' and python_version >= '3.11' and python_version < '3.14'
+# 2.16 removed torch.jit.script, which the TorchScript rollout needs.
+torch==2.15.0+cpu; sys_platform != 'darwin' and python_version >= '3.11' and python_version < '3.14'
+torch==2.15.0; sys_platform == 'darwin' and python_version >= '3.11' and python_version < '3.14'
