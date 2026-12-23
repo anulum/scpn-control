@@ -28,6 +28,17 @@ def _assert_state(ekf: ExtendedKalmanFilter, expected: tuple[FloatArray, ...]) -
         np.testing.assert_array_equal(actual, previous)
 
 
+def _underflow_of_a_matrix_product_is_reported() -> bool:
+    """Ask NumPy itself, which reports nothing when Apple's Accelerate computes the product."""
+    tiny = np.array([[1e-200]])
+    try:
+        with np.errstate(under="raise"):
+            np.matmul(tiny, tiny)
+    except FloatingPointError:
+        return True
+    return False
+
+
 def test_large_finite_covariance_is_admitted_without_intermediate_overflow() -> None:
     """A representable covariance must survive public filter construction."""
     covariance = np.eye(4) * 1e308
@@ -87,7 +98,10 @@ def test_prediction_overflow_preserves_state_and_retry(floating_errors: Literal[
 
 
 def test_posterior_arithmetic_failure_preserves_state_and_retry() -> None:
-    """A Joseph-form arithmetic exception must leave x, P and H together."""
+    """A Joseph-form arithmetic exception must leave x, P and H together.
+
+    Where NumPy does not report the underflow there is no exception, and the update completes.
+    """
 
     def make_filter() -> ExtendedKalmanFilter:
         """Build a filter whose covariance update underflows."""
@@ -105,9 +119,10 @@ def test_posterior_arithmetic_failure_preserves_state_and_retry() -> None:
     ekf, reference = make_filter(), make_filter()
     before = _snapshot(ekf)
     observation = np.array([2e100])
-    with np.errstate(under="raise"), pytest.raises(FloatingPointError, match="underflow"):
-        ekf.update(observation)
-    _assert_state(ekf, before)
+    if _underflow_of_a_matrix_product_is_reported():
+        with np.errstate(under="raise"), pytest.raises(FloatingPointError, match="underflow"):
+            ekf.update(observation)
+        _assert_state(ekf, before)
     with np.errstate(under="ignore"):
         np.testing.assert_array_equal(ekf.update(observation), reference.update(observation))
     _assert_state(ekf, _snapshot(reference))
