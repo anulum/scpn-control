@@ -6,6 +6,8 @@
 
 - The `ml`, `all` and `dev` extras admit `torch>=2.0,<2.16`, and the locks hold PyTorch 2.15.0. PyTorch 2.16 removed
   `torch.jit.script`, which compiles the `torchscript` rollout; with it that backend raised an `AttributeError`.
+- The overflow test of the state estimator accepts both refusals. On macOS, NumPy reports no floating-point error of a
+  matrix product from Apple's Accelerate, and the covariance check refuses the result.
 - Rust: thiserror 2.0.24 and z3 0.25.1.
 
 ### Fixed — 2026-12-23 — the changed-Rust check accepts a new toolchain

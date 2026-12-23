@@ -18,10 +18,12 @@ from scpn_control.control.state_estimator import ExtendedKalmanFilter
 
 
 def _snapshot(ekf: ExtendedKalmanFilter) -> tuple[FloatArray, ...]:
+    """Copy the estimate and every matrix of the filter."""
     return tuple(value.copy() for value in (ekf.x, ekf.P, ekf.H, ekf.Q, ekf.R))
 
 
 def _assert_state(ekf: ExtendedKalmanFilter, expected: tuple[FloatArray, ...]) -> None:
+    """Require the estimate and the matrices to equal an earlier copy."""
     for actual, previous in zip((ekf.x, ekf.P, ekf.H, ekf.Q, ekf.R), expected, strict=True):
         np.testing.assert_array_equal(actual, previous)
 
@@ -59,6 +61,7 @@ def test_prediction_overflow_preserves_state_and_retry(floating_errors: Literal[
     factor = [1e200]
 
     def make_filter() -> ExtendedKalmanFilter:
+        """Build a filter whose process Jacobian is ``factor``."""
         return ExtendedKalmanFilter(
             np.array([1.0]),
             np.eye(1),
@@ -72,7 +75,9 @@ def test_prediction_overflow_preserves_state_and_retry(floating_errors: Literal[
 
     ekf, reference = make_filter(), make_filter()
     before = _snapshot(ekf)
-    error = ValueError if floating_errors == "ignore" else FloatingPointError
+    # NumPy reports no floating-point error of a matrix product that Apple's Accelerate computed.
+    # The covariance check then refuses the overflow.
+    error = ValueError if floating_errors == "ignore" else (FloatingPointError, ValueError)
     with np.errstate(over=floating_errors, invalid=floating_errors), pytest.raises(error):
         ekf.predict(1.0)
     _assert_state(ekf, before)
@@ -85,6 +90,7 @@ def test_posterior_arithmetic_failure_preserves_state_and_retry() -> None:
     """A Joseph-form arithmetic exception must leave x, P and H together."""
 
     def make_filter() -> ExtendedKalmanFilter:
+        """Build a filter whose covariance update underflows."""
         return ExtendedKalmanFilter(
             np.array([1.0]),
             np.eye(1),
@@ -115,6 +121,7 @@ def test_callback_failure_preserves_state_and_retry(operation: str, failure: str
     reject = [True]
 
     def callback(x: FloatArray) -> FloatArray:
+        """Change the argument in place, then fail while ``reject`` holds."""
         x += 0.25
         if reject[0]:
             if failure == "exception":
@@ -123,6 +130,7 @@ def test_callback_failure_preserves_state_and_retry(operation: str, failure: str
         return x
 
     def make_filter() -> ExtendedKalmanFilter:
+        """Build a filter that runs ``callback`` in the chosen operation."""
         return ExtendedKalmanFilter(
             np.array([1.0]),
             np.eye(1),
