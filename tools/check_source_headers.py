@@ -478,7 +478,8 @@ def header_finding(root: Path, path: Path) -> Finding | None:
 
     Notes
     -----
-    One leading shebang is accepted. ``splitlines`` accepts native newline
+    One leading shebang is accepted, and in a YAML file one leading ``---``,
+    which pnpm 12 needs as the first line of its lock. ``splitlines`` accepts native newline
     spellings; the six identity lines are exact. The final purpose must have
     the native prefix/closing syntax and nonblank text. Later file content is
     ignored. This read follows native path/symlink behaviour without containment,
@@ -488,8 +489,9 @@ def header_finding(root: Path, path: Path) -> Finding | None:
         lines = (root / path).read_text(encoding="utf-8").splitlines()
     except UnicodeDecodeError:
         return Finding(str(path), "non_utf8_enforced", "enforced file is not UTF-8 text")
-    offset = 1 if lines and lines[0].startswith("#!") else 0
     suffix = path.suffix.casefold()
+    first = lines[0] if lines else ""
+    offset = 1 if first.startswith("#!") or (first == "---" and suffix in {".yaml", ".yml"}) else 0
     if suffix == ".lean":
         actual = lines[offset : offset + 9]
         expected = expected_header(path, "<purpose>")

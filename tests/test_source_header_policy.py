@@ -123,6 +123,39 @@ def test_exact_headers_accept_directive_and_reject_identity_drift(tmp_path: Path
     assert finding.category == "header_mismatch"
 
 
+@pytest.mark.parametrize(
+    ("relative", "first", "accepted"),
+    [
+        (Path("lock.yaml"), "---", True),
+        (Path("lock.yml"), "---", True),
+        (Path("lock.yaml"), "--- # lock", False),
+        (Path("lock.yaml"), "---\n---", False),
+        (Path("probe.toml"), "---", False),
+        (Path("probe.py"), "---", False),
+    ],
+)
+def test_only_yaml_may_open_with_a_document_marker(tmp_path: Path, relative: Path, first: str, accepted: bool) -> None:
+    """One ``---`` may stand before the header of a YAML file and of no other file.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Isolated physical policy/source allocation outside the checkout.
+    relative : Path
+        File name whose suffix selects the format.
+    first : str
+        Text written before the header.
+    accepted : bool
+        Whether the gate accepts the file.
+    """
+    header = check_source_headers.expected_header(relative, "Lock of a package manager.")
+    (tmp_path / relative).write_text("\n".join([first, *header, "key: value", ""]), encoding="utf-8")
+    finding = check_source_headers.header_finding(tmp_path, relative)
+    assert (finding is None) is accepted
+    if finding is not None:
+        assert finding.category == "header_mismatch"
+
+
 @pytest.mark.parametrize("relative", [Path("probe.lean"), Path("probe.html"), Path("probe.rs")])
 def test_format_native_headers_are_accepted(tmp_path: Path, relative: Path) -> None:
     """Lean, HTML, and slash-comment source headers retain native syntax.
