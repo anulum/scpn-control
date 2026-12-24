@@ -1440,6 +1440,6 @@
     "tests/test_z3_model_checking_paths.py": "b75df61b4e373410c6cbae62f835fd26329ac00d8d7e3213c935b971131f5c77"
   },
   "source_fingerprint_protocol": "sha256-utf8-universal-newlines-v1",
-  "origin_revision": "778c96bd574635cb346de1589ff4f7dfa6afee01",
+  "origin_revision": "009d0cdecb3f4364c4db9000812c8ac55b9d3636",
   "note": "Measured ceiling. Lower it by documenting code; never raise it."
 }
