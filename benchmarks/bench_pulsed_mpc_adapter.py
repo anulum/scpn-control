@@ -5,10 +5,13 @@
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Pulsed-shot MPC adapter benchmark harness.
+"""Benchmark the pulsed-shot MPC adapter in Python and through the PyO3 controller."""
+
 from __future__ import annotations
 
 import argparse
 import hashlib
+import importlib
 import json
 import os
 import platform
@@ -16,7 +19,7 @@ import statistics
 import sys
 import time
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +36,7 @@ from scpn_control.control.pulsed_scenario_scheduler_v2 import (
 
 
 def _json_default(value: object) -> object:
+    """Convert NumPy values for the JSON encoder and refuse every other type."""
     if isinstance(value, np.generic):
         return value.item()
     if isinstance(value, np.ndarray):
@@ -41,11 +45,13 @@ def _json_default(value: object) -> object:
 
 
 def _sha256_payload(payload: dict[str, Any]) -> str:
+    """Return the SHA-256 digest of the canonical JSON form."""
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=_json_default).encode()
     return hashlib.sha256(encoded).hexdigest()
 
 
 def _affinity() -> list[int] | None:
+    """Return the CPUs this process may use, or nothing where the platform does not tell."""
     try:
         return sorted(os.sched_getaffinity(0))
     except AttributeError:
@@ -53,6 +59,7 @@ def _affinity() -> list[int] | None:
 
 
 def _loadavg() -> tuple[float, float, float] | None:
+    """Return the load averages of the host, or nothing where the platform does not tell."""
     try:
         return os.getloadavg()
     except (AttributeError, OSError):
@@ -60,6 +67,7 @@ def _loadavg() -> tuple[float, float, float] | None:
 
 
 def _stats(samples_ns: list[int]) -> dict[str, float | int]:
+    """Return count, mean, median, p95, p99 and extremes in microseconds."""
     ordered = sorted(samples_ns)
     n = len(ordered)
     if n == 0:
@@ -76,6 +84,7 @@ def _stats(samples_ns: list[int]) -> dict[str, float | int]:
 
 
 def _measure(fn: Callable[[], Any], *, steps: int, warmup: int) -> dict[str, Any]:
+    """Time ``steps`` calls after the warm-up and keep the last result."""
     for _ in range(warmup):
         fn()
     timings: list[int] = []
@@ -88,6 +97,7 @@ def _measure(fn: Callable[[], Any], *, steps: int, warmup: int) -> dict[str, Any
 
 
 def _normalise_result(value: Any) -> Any:
+    """Convert tuples, mappings and NumPy values to plain JSON values."""
     if isinstance(value, tuple):
         return [_normalise_result(item) for item in value]
     if isinstance(value, np.ndarray):
@@ -100,6 +110,7 @@ def _normalise_result(value: Any) -> Any:
 
 
 def _scheduler(state: PulsedScenarioState) -> PulsedScenarioScheduler:
+    """Return a scheduler that already stands in ``state``."""
     scheduler = PulsedScenarioScheduler(
         PulsedScenarioSpec(
             min_precharge_energy_J=5.0,
@@ -121,6 +132,7 @@ def _scheduler(state: PulsedScenarioState) -> PulsedScenarioScheduler:
 
 
 def _bank(*, initial_voltage_V: float, resistance_ohm: float) -> CapacitorBank:
+    """Return a small bank with the given charge and series resistance."""
     return CapacitorBank(
         CapacitorBankSpec(
             capacitance_F=1.0,
@@ -134,12 +146,14 @@ def _bank(*, initial_voltage_V: float, resistance_ohm: float) -> CapacitorBank:
 
 
 def _mpc() -> ModelPredictiveController:
+    """Return a two-coil controller with a known linear surrogate."""
     surrogate = NeuralSurrogate(n_coils=2, n_state=2, verbose=False)
     surrogate.B[:, :] = np.array([[0.1, 0.0], [0.0, 0.1]], dtype=np.float64)
     return ModelPredictiveController(surrogate, np.array([6.0, 0.0], dtype=np.float64))
 
 
 def _python_cases() -> dict[str, Callable[[], Any]]:
+    """Return the masked, the feasible and the infeasible decision in Python."""
     state = np.array([5.0, 1.0], dtype=np.float64)
     ref = np.array([6.0, 0.0], dtype=np.float64)
     non_burn = PulsedShotMPCAdapter(
@@ -181,8 +195,9 @@ def _python_cases() -> dict[str, Callable[[], Any]]:
 
 
 def _rust_cases() -> tuple[dict[str, Callable[[], Any]], str | None]:
+    """Return the decisions of the PyO3 controller, or say why there are none."""
     try:
-        import scpn_control_rs  # type: ignore[import-not-found]
+        scpn_control_rs = importlib.import_module("scpn_control_rs")
     except ImportError as exc:
         return {}, f"optional PyO3 extension unavailable: {exc}"
 
@@ -227,11 +242,13 @@ def _rust_cases() -> tuple[dict[str, Callable[[], Any]], str | None]:
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    """Write the sorted JSON report and create its folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, sort_keys=True, default=_json_default) + "\n", encoding="utf-8")
 
 
 def _write_markdown(path: Path, payload: dict[str, Any]) -> None:
+    """Write the Markdown report and create its folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     rows = [
         "| Case | Samples | Mean us | Median us | p95 us | p99 us |",
@@ -247,8 +264,8 @@ def _write_markdown(path: Path, payload: dict[str, Any]) -> None:
         [
             "<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->",
             "<!-- Commercial license available -->",
-            "<!-- © Concepts 1996–2026 Miroslav Šotek. All rights reserved. -->",
-            "<!-- © Code 2020–2026 Miroslav Šotek. All rights reserved. -->",
+            f"<!-- © Concepts 1996–{str(payload['generated_utc'])[:4]} Miroslav Šotek. All rights reserved. -->",
+            f"<!-- © Code 2020–{str(payload['generated_utc'])[:4]} Miroslav Šotek. All rights reserved. -->",
             "<!-- ORCID: 0009-0009-3560-0851 -->",
             "<!-- Contact: www.anulum.li | protoscience@anulum.li -->",
             "<!-- SCPN Control — Pulsed-shot MPC adapter benchmark report. -->",
@@ -282,6 +299,7 @@ def _write_markdown(path: Path, payload: dict[str, Any]) -> None:
 
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
+    """Measure every available case and return the sealed report."""
     if args.steps < 1:
         raise ValueError("--steps must be >= 1")
     if args.warmup < 0:
@@ -300,7 +318,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "schema_version": "scpn-control.pulsed-mpc-adapter-benchmark.v1.1",
         "campaign_id": os.environ.get("SCPN_BENCHMARK_CAMPAIGN_ID"),
-        "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "command": " ".join(sys.argv),
         "evidence_class": args.evidence_class,
         "production_claim_allowed": False,
@@ -322,6 +340,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def main() -> None:
+    """Run the benchmark, write the requested reports and print the result."""
     parser = argparse.ArgumentParser(description="Benchmark the pulsed-shot MPC adapter.")
     parser.add_argument("--steps", type=int, default=2000)
     parser.add_argument("--warmup", type=int, default=200)

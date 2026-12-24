@@ -5,6 +5,9 @@
 // ORCID: 0009-0009-3560-0851
 // Contact: www.anulum.li | protoscience@anulum.li
 // SCPN Control — Rust multi-shot campaign benchmark harness.
+
+//! Time a pulsed campaign of complete shots.
+
 use control_control::capacitor_bank::CapacitorBankSpec;
 use control_control::multi_shot_campaign::{
     CampaignShotPlan, CampaignShotSample, MultiShotCampaignOrchestrator,
@@ -19,22 +22,26 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
+/// Return the argument that follows `name`.
 fn arg_value(args: &[String], name: &str) -> Option<String> {
     args.windows(2)
         .find(|window| window[0] == name)
         .map(|window| window[1].clone())
 }
 
+/// Return the count after `name`, or `default` without it.
 fn parse_usize(args: &[String], name: &str, default: usize) -> usize {
     arg_value(args, name)
         .map(|value| value.parse::<usize>().expect("usize argument"))
         .unwrap_or(default)
 }
 
+/// Return the path after `name`, if there is one.
 fn parse_path(args: &[String], name: &str) -> Option<PathBuf> {
     arg_value(args, name).map(PathBuf::from)
 }
 
+/// Return the text of a file without outer blanks, if it has any.
 fn read_trimmed(path: &str) -> Option<String> {
     fs::read_to_string(path)
         .ok()
@@ -42,6 +49,7 @@ fn read_trimmed(path: &str) -> Option<String> {
         .filter(|value| !value.is_empty())
 }
 
+/// Return the CPUs this process may use, or `unavailable`.
 fn cpu_affinity() -> String {
     fs::read_to_string("/proc/self/status")
         .ok()
@@ -56,10 +64,12 @@ fn cpu_affinity() -> String {
         .unwrap_or_else(|| "unavailable".to_string())
 }
 
+/// Return the load line of the kernel, or `unavailable`.
 fn loadavg() -> String {
     read_trimmed("/proc/loadavg").unwrap_or_else(|| "unavailable".to_string())
 }
 
+/// Return the thresholds of the pulsed scheduler.
 fn scheduler_spec() -> PulsedScenarioSpec {
     PulsedScenarioSpec::new(
         100.0, 2.0e6, 0.01, 0.002, 1.0e3, 2.0e6, 1.0e3, 40.0, 0.95, 20.0, 1.0e3, 0.0,
@@ -67,10 +77,12 @@ fn scheduler_spec() -> PulsedScenarioSpec {
     .expect("valid scheduler spec")
 }
 
+/// Return the capacitor bank that powers every shot.
 fn bank_spec() -> CapacitorBankSpec {
     CapacitorBankSpec::new(100e-6, 100e-6, 0.5, 10_000.0, 20.0).expect("valid bank spec")
 }
 
+/// Return the plasma telemetry of one sample.
 fn plasma(
     coil_current_a: f64,
     temperature_ev: f64,
@@ -90,10 +102,12 @@ fn plasma(
     .expect("valid plasma")
 }
 
+/// Return the bank telemetry of one sample.
 fn bank(voltage_v: f64, energy_j: f64) -> CapacitorBankTelemetry {
     CapacitorBankTelemetry::new(voltage_v, 10_000.0, energy_j).expect("valid bank")
 }
 
+/// Return the admission digest that belongs to one shot.
 fn admission_digest(label: &str) -> String {
     let mut hasher = Sha256::new();
     hasher.update(b"scpn-control.multi-shot-campaign.benchmark");
@@ -102,6 +116,7 @@ fn admission_digest(label: &str) -> String {
     control_control::to_hex(&hasher.finalize())
 }
 
+/// Return one sample of a shot.
 fn sample(
     t_s: f64,
     plasma: PulsedPlasmaTelemetry,
@@ -110,6 +125,7 @@ fn sample(
     CampaignShotSample::new(t_s, plasma, bank).expect("valid sample")
 }
 
+/// Return a shot whose samples pass through every scheduler state.
 fn complete_shot(shot_id: &str) -> CampaignShotPlan {
     CampaignShotPlan::new(
         shot_id,
@@ -163,6 +179,7 @@ fn complete_shot(shot_id: &str) -> CampaignShotPlan {
     .expect("valid admission digest")
 }
 
+/// Return count, mean, median, p95, p99 and extremes in microseconds.
 fn stats(samples_ns: &[u128]) -> Value {
     let mut ordered = samples_ns.to_vec();
     ordered.sort_unstable();
@@ -179,6 +196,7 @@ fn stats(samples_ns: &[u128]) -> Value {
     })
 }
 
+/// Write the JSON report and create its folder.
 fn write_json(path: &PathBuf, payload: &Value) {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).expect("create report directory");
@@ -186,17 +204,23 @@ fn write_json(path: &PathBuf, payload: &Value) {
     fs::write(path, serde_json::to_string_pretty(payload).unwrap() + "\n").expect("write JSON");
 }
 
+/// Write the Markdown report and create its folder.
 fn write_markdown(path: &PathBuf, payload: &Value) {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).expect("create report directory");
     }
     let stats = &payload["result"]["stats"];
     let context = &payload["context"];
+    let year = control_control::utc_year(
+        payload["generated_unix_s"]
+            .as_u64()
+            .expect("generation time"),
+    );
     let body = format!(
         "<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->\n\
 <!-- Commercial license available -->\n\
-<!-- © Concepts 1996–2026 Miroslav Šotek. All rights reserved. -->\n\
-<!-- © Code 2020–2026 Miroslav Šotek. All rights reserved. -->\n\
+<!-- © Concepts 1996–{year} Miroslav Šotek. All rights reserved. -->\n\
+<!-- © Code 2020–{year} Miroslav Šotek. All rights reserved. -->\n\
 <!-- ORCID: 0009-0009-3560-0851 -->\n\
 <!-- Contact: www.anulum.li | protoscience@anulum.li -->\n\
 <!-- SCPN Control — Rust multi-shot campaign benchmark report. -->\n\n\
@@ -220,6 +244,7 @@ Payload SHA-256: `{}`\n",
     fs::write(path, body).expect("write Markdown");
 }
 
+/// Run the benchmark, write the requested reports and print the result.
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.iter().any(|arg| arg == "--help" || arg == "-h") {

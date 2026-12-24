@@ -20,6 +20,7 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 
 from scpn_control.benchmark_records import require_recorded_campaign
@@ -37,6 +38,7 @@ DEFAULT_JSON = PROJECT_ROOT / "validation" / "reports" / "aer_observation_soft_i
 
 
 def main() -> None:
+    """Measure both decoder paths and write the JSON and Markdown reports."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json-out", type=Path, default=DEFAULT_JSON)
     parser.add_argument("--md-out", type=Path)
@@ -76,10 +78,12 @@ def main() -> None:
 
 
 def _events() -> list[SpikeEvent]:
+    """Return 256 spikes of 64 neurons, one every 100 ns."""
     return [SpikeEvent(neuron_id=idx % 64, timestamp_ns=idx * 100) for idx in range(256)]
 
 
 def _python_bench(iterations: int, warmup: int) -> dict[str, dict[str, float]]:
+    """Time the three Python decoders and the two admission reports."""
     events = _events()
     admission_buffer = SpikeBuffer(capacity=len(events))
     admission_buffer.extend(events)
@@ -99,12 +103,14 @@ def _python_bench(iterations: int, warmup: int) -> dict[str, dict[str, float]]:
 
 
 def _admission_push_report(events: list[SpikeEvent]) -> dict[str, int | bool]:
+    """Fill a new buffer and return its admission report."""
     buffer = SpikeBuffer(capacity=len(events))
     buffer.extend(events)
     return buffer.admission_report()
 
 
 def _rust_bench(iterations: int, warmup: int) -> dict[str, object]:
+    """Build and run the Rust decoders, or say why they were skipped."""
     if shutil.which("cargo") is None:
         return {"skipped": True, "reason": "cargo not found"}
     with tempfile.TemporaryDirectory(prefix="scpn_aer_bench_") as tmp:
@@ -134,10 +140,12 @@ def _rust_bench(iterations: int, warmup: int) -> dict[str, object]:
             capture_output=True,
             timeout=180,
         )
-    return json.loads(completed.stdout)
+    result: dict[str, object] = json.loads(completed.stdout)
+    return result
 
 
 def _measure(n: int, fn: Callable[[], object]) -> list[int]:
+    """Call ``fn`` ``n`` times and return the nanoseconds of every call."""
     samples: list[int] = []
     for _ in range(n):
         t0 = time.perf_counter_ns()
@@ -147,6 +155,7 @@ def _measure(n: int, fn: Callable[[], object]) -> list[int]:
 
 
 def _stats(samples: list[int]) -> dict[str, float]:
+    """Return count, mean, median, p95, p99 and extremes in nanoseconds."""
     sorted_samples = sorted(samples)
     return {
         "n": float(len(samples)),
@@ -162,6 +171,7 @@ def _stats(samples: list[int]) -> dict[str, float]:
 def _host(
     load_before: tuple[float, float, float] | None, load_after: tuple[float, float, float] | None
 ) -> dict[str, object]:
+    """Describe the host, its load around the run and the Rust toolchain."""
     return {
         "platform": platform.platform(),
         "python": platform.python_version(),
@@ -176,6 +186,7 @@ def _host(
 
 
 def _loadavg() -> tuple[float, float, float] | None:
+    """Return the load averages of the host, or nothing where the platform does not tell."""
     try:
         return os.getloadavg()
     except (AttributeError, OSError):
@@ -183,11 +194,13 @@ def _loadavg() -> tuple[float, float, float] | None:
 
 
 def _governor() -> str | None:
+    """Return the frequency governor of the first CPU, if the kernel shows one."""
     path = Path("/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor")
     return path.read_text(encoding="utf-8").strip() if path.exists() else None
 
 
 def _version(cmd: list[str]) -> str | None:
+    """Return the version line of a command, or nothing if it is absent."""
     if shutil.which(cmd[0]) is None:
         return None
     completed = subprocess.run(cmd, check=False, text=True, capture_output=True, timeout=10)
@@ -195,12 +208,14 @@ def _version(cmd: list[str]) -> str | None:
 
 
 def _markdown(report: dict[str, object], json_path: Path) -> str:
+    """Render the report; its ownership lines state the current UTC year."""
+    year = datetime.now(UTC).year
     return "\n".join(
         [
             "<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->",
             "<!-- Commercial license available -->",
-            "<!-- © Concepts 1996–2026 Miroslav Šotek. All rights reserved. -->",
-            "<!-- © Code 2020–2026 Miroslav Šotek. All rights reserved. -->",
+            f"<!-- © Concepts 1996–{year} Miroslav Šotek. All rights reserved. -->",
+            f"<!-- © Code 2020–{year} Miroslav Šotek. All rights reserved. -->",
             "<!-- ORCID: 0009-0009-3560-0851 -->",
             "<!-- Contact: www.anulum.li | protoscience@anulum.li -->",
             "<!-- SCPN Control — AER observation benchmark report. -->",

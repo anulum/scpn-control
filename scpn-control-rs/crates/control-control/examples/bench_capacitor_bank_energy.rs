@@ -5,6 +5,9 @@
 // ORCID: 0009-0009-3560-0851
 // Contact: www.anulum.li | protoscience@anulum.li
 // SCPN Control — Rust capacitor-bank energy ledger benchmark harness.
+
+//! Time the energy ledger of a capacitor-bank discharge.
+
 use control_control::capacitor_bank::{CapacitorBank, CapacitorBankSpec, PulseSpec, PulseWaveform};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -13,32 +16,38 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
+/// Return the argument that follows `name`.
 fn arg_value(args: &[String], name: &str) -> Option<String> {
     args.windows(2)
         .find(|window| window[0] == name)
         .map(|window| window[1].clone())
 }
 
+/// Return the count after `name`, or `default` without it.
 fn parse_usize(args: &[String], name: &str, default: usize) -> usize {
     arg_value(args, name)
         .map(|value| value.parse::<usize>().expect("usize argument"))
         .unwrap_or(default)
 }
 
+/// Return the number after `name`, or `default` without it.
 fn parse_f64(args: &[String], name: &str, default: f64) -> f64 {
     arg_value(args, name)
         .map(|value| value.parse::<f64>().expect("f64 argument"))
         .unwrap_or(default)
 }
 
+/// Return the path after `name`, if there is one.
 fn parse_path(args: &[String], name: &str) -> Option<PathBuf> {
     arg_value(args, name).map(PathBuf::from)
 }
 
+/// Return the bank that every sample discharges.
 fn spec() -> CapacitorBankSpec {
     CapacitorBankSpec::new(100e-6, 100e-6, 0.5, 10_000.0, 20.0).expect("valid bank spec")
 }
 
+/// Discharge a fresh bank and return its energy ledger.
 fn run_once(discharge_steps: usize, dt_s: f64) -> Value {
     let mut bank = CapacitorBank::new(spec(), 5_000.0, 12.0).expect("valid bank");
     let pulse = PulseSpec::new(
@@ -63,6 +72,7 @@ fn run_once(discharge_steps: usize, dt_s: f64) -> Value {
     })
 }
 
+/// Return count, mean, median, p95, p99 and extremes in microseconds.
 fn stats(samples_ns: &[u128]) -> Value {
     let mut ordered = samples_ns.to_vec();
     ordered.sort_unstable();
@@ -79,12 +89,14 @@ fn stats(samples_ns: &[u128]) -> Value {
     })
 }
 
+/// Return the load line of the kernel, where it has one.
 fn proc_loadavg() -> Option<String> {
     fs::read_to_string("/proc/loadavg")
         .ok()
         .map(|value| value.trim().to_string())
 }
 
+/// Return the CPUs this process may use, where the kernel tells.
 fn proc_cpu_affinity() -> Option<String> {
     fs::read_to_string("/proc/self/status")
         .ok()
@@ -96,6 +108,7 @@ fn proc_cpu_affinity() -> Option<String> {
         })
 }
 
+/// Return the SHA-256 digest of the encoded report.
 fn payload_sha256(payload: &Value) -> String {
     let encoded = serde_json::to_vec(payload).expect("payload encodes");
     let mut hasher = Sha256::new();
@@ -103,17 +116,23 @@ fn payload_sha256(payload: &Value) -> String {
     control_control::to_hex(&hasher.finalize())
 }
 
+/// Write the Markdown report and create its folder.
 fn write_markdown(path: PathBuf, payload: &Value) {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).expect("report directory");
     }
     let stats = &payload["result"]["stats"];
     let report = &payload["result"]["last_report"];
+    let year = control_control::utc_year(
+        payload["generated_unix_seconds"]
+            .as_u64()
+            .expect("generation time"),
+    );
     let body = format!(
         "<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->\n\
 <!-- Commercial license available -->\n\
-<!-- © Concepts 1996–2026 Miroslav Šotek. All rights reserved. -->\n\
-<!-- © Code 2020–2026 Miroslav Šotek. All rights reserved. -->\n\
+<!-- © Concepts 1996–{year} Miroslav Šotek. All rights reserved. -->\n\
+<!-- © Code 2020–{year} Miroslav Šotek. All rights reserved. -->\n\
 <!-- ORCID: 0009-0009-3560-0851 -->\n\
 <!-- Contact: www.anulum.li | protoscience@anulum.li -->\n\
 <!-- SCPN Control — Rust capacitor-bank energy ledger benchmark report. -->\n\n\
@@ -155,6 +174,7 @@ fn write_markdown(path: PathBuf, payload: &Value) {
     fs::write(path, body).expect("markdown report");
 }
 
+/// Run the benchmark, write the requested reports and print the result.
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.iter().any(|arg| arg == "--help" || arg == "-h") {

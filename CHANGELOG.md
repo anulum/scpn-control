@@ -7,7 +7,8 @@
 - `tools/check_source_headers.py` knew the end year 2026 only, so it would have refused every file written after the
   turn of the year. It now accepts each year from 2026 to the current one in UTC, the same in both ownership lines, and
   refuses a year that has not begun. An unchanged file keeps its year. `expected_header` takes the year as an option.
-- A fuzz report states the year in which it was made. The capability manifest keeps its year until its content changes.
+- Reports of the fuzz campaign and of nine benchmark commands state the year in which they were made; the Rust commands
+  take it from the new `control_control::utc_year`. The capability manifest keeps its year until its content changes.
 - The manifest of an MDSplus acquisition gave 1998 as the first year. It gives 1996 like every other file.
 
 ### Fixed — 2026-12-23 — PyTorch stays below 2.16, which removed TorchScript

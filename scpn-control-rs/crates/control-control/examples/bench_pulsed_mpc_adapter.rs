@@ -5,6 +5,9 @@
 // ORCID: 0009-0009-3560-0851
 // Contact: www.anulum.li | protoscience@anulum.li
 // SCPN Control — Rust pulsed-shot MPC adapter benchmark harness.
+
+//! Time the pulsed-shot decisions of the model predictive controller.
+
 use control_control::mpc::{MPController, NeuralSurrogate};
 use ndarray::{array, Array1, Array2};
 use serde_json::{json, Value};
@@ -14,28 +17,33 @@ use std::fs;
 use std::path::PathBuf;
 use std::time::{Instant, SystemTime, UNIX_EPOCH};
 
+/// Return a two-coil controller with a known linear surrogate.
 fn controller() -> MPController {
     let b = Array2::from_shape_vec((2, 2), vec![0.1, 0.0, 0.0, 0.1]).unwrap();
     let model = NeuralSurrogate::new(b);
     MPController::new(model, array![6.0, 0.0]).expect("valid MPC")
 }
 
+/// Return the argument that follows `name`.
 fn arg_value(args: &[String], name: &str) -> Option<String> {
     args.windows(2)
         .find(|window| window[0] == name)
         .map(|window| window[1].clone())
 }
 
+/// Return the count after `name`, or `default` without it.
 fn parse_usize(args: &[String], name: &str, default: usize) -> usize {
     arg_value(args, name)
         .map(|value| value.parse::<usize>().expect("usize argument"))
         .unwrap_or(default)
 }
 
+/// Return the path after `name`, if there is one.
 fn parse_path(args: &[String], name: &str) -> Option<PathBuf> {
     arg_value(args, name).map(PathBuf::from)
 }
 
+/// Return count, mean, median, p95, p99 and extremes in microseconds.
 fn stats(samples_ns: &[u128]) -> Value {
     let mut ordered = samples_ns.to_vec();
     ordered.sort_unstable();
@@ -57,6 +65,7 @@ fn stats(samples_ns: &[u128]) -> Value {
     })
 }
 
+/// Time `steps` calls after the warm-up and keep the last result.
 fn measure<F>(steps: usize, warmup: usize, mut f: F) -> Value
 where
     F: FnMut() -> Value,
@@ -77,6 +86,7 @@ where
     })
 }
 
+/// Return an action and its decision as JSON.
 fn decision_to_json(
     action: &Array1<f64>,
     decision: &control_control::mpc::PulsedMpcDecision,
@@ -102,6 +112,7 @@ fn decision_to_json(
     })
 }
 
+/// Write the Markdown report and create its folder.
 fn write_markdown(path: &PathBuf, payload: &Value) {
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).expect("create report directory");
@@ -123,11 +134,16 @@ fn write_markdown(path: &PathBuf, payload: &Value) {
             stats["p99_us"].as_f64().unwrap()
         ));
     }
+    let year = control_control::utc_year(
+        payload["generated_unix_s"]
+            .as_u64()
+            .expect("generation time"),
+    );
     let body = format!(
         "<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->\n\
 <!-- Commercial license available -->\n\
-<!-- © Concepts 1996–2026 Miroslav Šotek. All rights reserved. -->\n\
-<!-- © Code 2020–2026 Miroslav Šotek. All rights reserved. -->\n\
+<!-- © Concepts 1996–{year} Miroslav Šotek. All rights reserved. -->\n\
+<!-- © Code 2020–{year} Miroslav Šotek. All rights reserved. -->\n\
 <!-- ORCID: 0009-0009-3560-0851 -->\n\
 <!-- Contact: www.anulum.li | protoscience@anulum.li -->\n\
 <!-- SCPN Control — Rust pulsed-shot MPC adapter benchmark report. -->\n\n\
@@ -151,6 +167,7 @@ Payload SHA-256: `{}`\n",
     fs::write(path, body).expect("write Markdown report");
 }
 
+/// Run the benchmark, write the requested reports and print the result.
 fn main() {
     let args: Vec<String> = env::args().collect();
     if args.iter().any(|arg| arg == "--help" || arg == "-h") {

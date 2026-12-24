@@ -8,11 +8,11 @@
 | Public API exports | 51 |
 | Python control/physics modules | 287 |
 | Python public classes | 601 |
-| Rust source files | 67 |
+| Rust source files | 68 |
 | Rust PyO3 exports | 39 |
 | Validation scripts | 275 |
 | Optional extras | 25 |
-| Python test files | 903 |
+| Python test files | 904 |
 | Public documentation pages | 82 |
 | GitHub Actions workflows | 26 |
 

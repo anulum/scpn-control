@@ -5,6 +5,7 @@
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Runtime Admission Benchmark
+"""Benchmark the runtime admission probe."""
 
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ from scpn_control.core.runtime_admission import RuntimeAdmissionRequest, collect
 
 
 def _percentile(values: list[int], q: float) -> float:
+    """Return the nearest-rank quantile ``q`` in microseconds, 0 without values."""
     if not values:
         return 0.0
     ordered = sorted(values)
@@ -32,6 +34,7 @@ def _percentile(values: list[int], q: float) -> float:
 
 
 def _measure(fn: Callable[[], object], iterations: int, warmup: int) -> dict[str, float | int]:
+    """Time ``iterations`` calls after the warm-up, in microseconds."""
     for _ in range(warmup):
         fn()
     samples: list[int] = []
@@ -51,18 +54,21 @@ def _measure(fn: Callable[[], object], iterations: int, warmup: int) -> dict[str
 
 
 def _affinity() -> list[int] | None:
+    """Return the CPUs this process may use, or nothing where the platform does not tell."""
     if hasattr(os, "sched_getaffinity"):
         return sorted(os.sched_getaffinity(0))
     return None
 
 
 def _loadavg() -> list[float | str]:
+    """Return the load averages of the host, or the word ``unavailable``."""
     if hasattr(os, "getloadavg"):
         return list(os.getloadavg())
     return ["unavailable"]
 
 
 def _payload_digest(payload: dict[str, object]) -> str:
+    """Return the SHA-256 digest of the report with an empty digest field."""
     unsigned = dict(payload)
     unsigned["payload_sha256"] = ""
     canonical = json.dumps(unsigned, sort_keys=True, separators=(",", ":")).encode()
@@ -70,6 +76,7 @@ def _payload_digest(payload: dict[str, object]) -> str:
 
 
 def _write_markdown(path: Path, payload: dict[str, object]) -> None:
+    """Write the Markdown report."""
     stats = payload["stats"]
     assert isinstance(stats, dict)
     context = payload["context"]
@@ -77,8 +84,8 @@ def _write_markdown(path: Path, payload: dict[str, object]) -> None:
     lines = [
         "<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->",
         "<!-- Commercial license available -->",
-        "<!-- © Concepts 1996–2026 Miroslav Šotek. All rights reserved. -->",
-        "<!-- © Code 2020–2026 Miroslav Šotek. All rights reserved. -->",
+        f"<!-- © Concepts 1996–{str(payload['generated_utc'])[:4]} Miroslav Šotek. All rights reserved. -->",
+        f"<!-- © Code 2020–{str(payload['generated_utc'])[:4]} Miroslav Šotek. All rights reserved. -->",
         "<!-- ORCID: 0009-0009-3560-0851 -->",
         "<!-- Contact: www.anulum.li | protoscience@anulum.li -->",
         "<!-- SCPN Control — Runtime admission benchmark report. -->",
@@ -104,6 +111,7 @@ def _write_markdown(path: Path, payload: dict[str, object]) -> None:
 
 
 def main() -> None:
+    """Measure the admission probe and write the requested reports."""
     parser = argparse.ArgumentParser(description="Benchmark runtime admission probe overhead")
     parser.add_argument("--iterations", type=int, default=500)
     parser.add_argument("--warmup", type=int, default=50)
@@ -137,6 +145,7 @@ def main() -> None:
     last_report: dict[str, object] = {}
 
     def run_probe() -> dict[str, object]:
+        """Probe once and keep the report for the payload."""
         nonlocal last_report
         last_report = collect_runtime_admission(request)
         return last_report

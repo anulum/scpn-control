@@ -20,7 +20,7 @@ import subprocess
 import sys
 import time
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -47,6 +47,7 @@ EXPECTED_STATES = [
 
 
 def _spec() -> PulsedScenarioSpec:
+    """Return the thresholds of the pulsed scheduler."""
     return PulsedScenarioSpec(
         min_precharge_energy_J=100.0,
         ramp_current_A=2.0e6,
@@ -64,6 +65,7 @@ def _spec() -> PulsedScenarioSpec:
 
 
 def _plasma(values: tuple[float, float, float, float, float, float]) -> PulsedPlasmaTelemetry:
+    """Name the six plasma readings of one row."""
     return PulsedPlasmaTelemetry(
         coil_current_A=values[0],
         temperature_eV=values[1],
@@ -75,10 +77,12 @@ def _plasma(values: tuple[float, float, float, float, float, float]) -> PulsedPl
 
 
 def _bank(voltage: float, energy: float) -> CapacitorBankTelemetry:
+    """Return the bank telemetry of one row."""
     return CapacitorBankTelemetry(voltage_V=voltage, voltage_max_V=10_000.0, energy_J=energy)
 
 
 def _campaign() -> tuple[tuple[float, PulsedPlasmaTelemetry, CapacitorBankTelemetry], ...]:
+    """Return eight samples that pass through every scheduler state."""
     rows = (
         (0.0, (0.0, 10.0, 0.02, 0.01, 0.0, 0.0), 9800.0, 200.0),
         (1.0e-3, (2.5e6, 10.0, 0.02, 0.01, 0.0, 0.0), 9800.0, 200.0),
@@ -93,6 +97,7 @@ def _campaign() -> tuple[tuple[float, PulsedPlasmaTelemetry, CapacitorBankTeleme
 
 
 def _run_python_campaign() -> list[str]:
+    """Run the campaign once and refuse another sequence of states."""
     scheduler = PulsedScenarioScheduler(_spec())
     states = [scheduler.step(t_s, plasma, bank).state.value for t_s, plasma, bank in _campaign()]
     if states != EXPECTED_STATES or scheduler.state.value != "idle" or len(scheduler.audit_log) != 8:
@@ -101,6 +106,7 @@ def _run_python_campaign() -> list[str]:
 
 
 def _stats(samples_ns: list[int]) -> dict[str, float | int]:
+    """Return count, mean, median, p95, p99 and extremes in microseconds."""
     ordered = sorted(samples_ns)
     count = len(ordered)
     return {
@@ -115,6 +121,7 @@ def _stats(samples_ns: list[int]) -> dict[str, float | int]:
 
 
 def _measure(fn: Callable[[], list[str]], *, iterations: int, warmup: int) -> dict[str, object]:
+    """Time ``iterations`` campaigns after the warm-up and keep the last states."""
     for _ in range(warmup):
         fn()
     samples: list[int] = []
@@ -127,6 +134,7 @@ def _measure(fn: Callable[[], list[str]], *, iterations: int, warmup: int) -> di
 
 
 def _rust_command(iterations: int, warmup: int) -> list[str]:
+    """Return the command that builds and runs the Rust benchmark."""
     return [
         "cargo",
         "run",
@@ -147,6 +155,7 @@ def _rust_command(iterations: int, warmup: int) -> list[str]:
 
 
 def _run_rust(iterations: int, warmup: int) -> dict[str, object]:
+    """Run the Rust benchmark and refuse another sequence of states."""
     command = _rust_command(iterations, warmup)
     completed = subprocess.run(command, cwd=ROOT, check=True, text=True, capture_output=True, timeout=300)
     payload: object = json.loads(completed.stdout)
@@ -158,16 +167,19 @@ def _run_rust(iterations: int, warmup: int) -> dict[str, object]:
 
 
 def _loadavg() -> tuple[float, float, float] | None:
+    """Return the load averages of the host, or nothing where the platform does not tell."""
     getloadavg = getattr(os, "getloadavg", None)
     if getloadavg is None:
         return None
     try:
-        return getloadavg()
+        one, five, fifteen = getloadavg()
     except OSError:
         return None
+    return one, five, fifteen
 
 
 def _affinity() -> list[int] | None:
+    """Return the CPUs this process may use, or nothing where the platform does not tell."""
     try:
         return sorted(os.sched_getaffinity(0))
     except AttributeError:
@@ -175,7 +187,8 @@ def _affinity() -> list[int] | None:
 
 
 def _utc_now() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    """Return the current UTC time to the second."""
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def run(*, iterations: int, warmup: int, include_rust: bool = True) -> dict[str, Any]:
@@ -226,6 +239,7 @@ def run(*, iterations: int, warmup: int, include_rust: bool = True) -> dict[str,
 
 
 def _write_markdown(path: Path, payload: dict[str, Any]) -> None:
+    """Write the Markdown report and create its folder."""
     python_stats = payload["python_result"]["stats"]
     rust_result = payload["rust_result"]
     rows = [
@@ -258,8 +272,8 @@ def _write_markdown(path: Path, payload: dict[str, Any]) -> None:
         [
             "<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->",
             "<!-- Commercial license available -->",
-            "<!-- © Concepts 1996–2026 Miroslav Šotek. All rights reserved. -->",
-            "<!-- © Code 2020–2026 Miroslav Šotek. All rights reserved. -->",
+            f"<!-- © Concepts 1996–{str(payload['generated_utc'])[:4]} Miroslav Šotek. All rights reserved. -->",
+            f"<!-- © Code 2020–{str(payload['generated_utc'])[:4]} Miroslav Šotek. All rights reserved. -->",
             "<!-- ORCID: 0009-0009-3560-0851 -->",
             "<!-- Contact: www.anulum.li | protoscience@anulum.li -->",
             "<!-- SCPN Control — Pulsed-scenario scheduler benchmark report. -->",

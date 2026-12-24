@@ -5,6 +5,8 @@
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Capacitor-bank energy ledger benchmark harness.
+"""Benchmark the energy ledger of a capacitor-bank discharge in Python and Rust."""
+
 from __future__ import annotations
 
 import argparse
@@ -14,7 +16,7 @@ import os
 import platform
 import statistics
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -23,6 +25,7 @@ from scpn_control.control.capacitor_bank_state import CapacitorBank, CapacitorBa
 
 
 def _affinity() -> list[int] | None:
+    """Return the CPUs this process may use, or nothing where the platform does not tell."""
     try:
         return sorted(os.sched_getaffinity(0))
     except AttributeError:
@@ -30,6 +33,7 @@ def _affinity() -> list[int] | None:
 
 
 def _loadavg() -> tuple[float, float, float] | None:
+    """Return the load averages of the host, or nothing where the platform does not tell."""
     try:
         return os.getloadavg()
     except (AttributeError, OSError):
@@ -37,6 +41,7 @@ def _loadavg() -> tuple[float, float, float] | None:
 
 
 def _stats(samples_ns: list[int]) -> dict[str, float | int]:
+    """Return count, mean, median, p95, p99 and extremes in microseconds."""
     ordered = sorted(samples_ns)
     n = len(ordered)
     if n == 0:
@@ -53,11 +58,13 @@ def _stats(samples_ns: list[int]) -> dict[str, float | int]:
 
 
 def _sha256_payload(payload: dict[str, Any]) -> str:
+    """Return the SHA-256 digest of the canonical JSON form."""
     encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
     return hashlib.sha256(encoded).hexdigest()
 
 
 def _spec() -> CapacitorBankSpec:
+    """Return the bank that both languages discharge."""
     return CapacitorBankSpec(
         capacitance_F=100e-6,
         inductance_H=100e-6,
@@ -74,6 +81,7 @@ _PEAK_CURRENT_A = 500.0
 
 
 def _run_python(*, discharge_steps: int, dt_s: float) -> dict[str, float | bool | str]:
+    """Discharge a fresh Python bank and return its energy ledger."""
     bank = CapacitorBank(_spec(), initial_voltage_V=_INITIAL_VOLTAGE_V, initial_current_A=_INITIAL_CURRENT_A)
     report = bank.discharge(
         PulseSpec(peak_current_A=_PEAK_CURRENT_A, duration_s=discharge_steps * dt_s, waveform="half_sine"),
@@ -94,6 +102,7 @@ def _run_python(*, discharge_steps: int, dt_s: float) -> dict[str, float | bool 
 
 
 def _load_rust_backend() -> Any:
+    """Return the extension if it is installed with the capacitor-bank model."""
     try:
         import scpn_control_rs as rust
     except ImportError:
@@ -102,6 +111,7 @@ def _load_rust_backend() -> Any:
 
 
 def _run_rust(rust: Any, *, discharge_steps: int, dt_s: float) -> dict[str, float | bool | str]:
+    """Discharge a fresh Rust bank and return its energy ledger."""
     bank = rust.PyCapacitorBankModel(*_SPEC_ARGS, _INITIAL_VOLTAGE_V, _INITIAL_CURRENT_A)
     report = bank.discharge(_PEAK_CURRENT_A, discharge_steps * dt_s, "half_sine", dt_s, discharge_steps)
     return {
@@ -118,6 +128,7 @@ def _run_rust(rust: Any, *, discharge_steps: int, dt_s: float) -> dict[str, floa
 
 
 def _measure_backend(run_once: Any, *, steps: int, warmup: int) -> dict[str, Any]:
+    """Time ``steps`` discharges after the warm-up and keep the last ledger."""
     for _ in range(warmup):
         run_once()
     samples: list[int] = []
@@ -130,6 +141,7 @@ def _measure_backend(run_once: Any, *, steps: int, warmup: int) -> dict[str, Any
 
 
 def _cross_language_parity(python_report: dict[str, Any], rust_report: dict[str, Any]) -> dict[str, float]:
+    """Return the largest relative difference of three ledger energies."""
     keys = ("energy_delivered_J", "resistive_loss_J", "load_energy_J")
     worst = 0.0
     for key in keys:
@@ -141,6 +153,7 @@ def _cross_language_parity(python_report: dict[str, Any], rust_report: dict[str,
 
 
 def _measure(*, steps: int, warmup: int, discharge_steps: int, dt_s: float) -> dict[str, Any]:
+    """Measure Python and, if it is installed, Rust, with speed-up and parity."""
     python_result = _measure_backend(
         lambda: _run_python(discharge_steps=discharge_steps, dt_s=dt_s), steps=steps, warmup=warmup
     )
@@ -172,11 +185,13 @@ def _measure(*, steps: int, warmup: int, discharge_steps: int, dt_s: float) -> d
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    """Write the sorted JSON report and create its folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
 
 def _language_rows(languages: dict[str, Any]) -> list[str]:
+    """Return one table row per language, also for an absent one."""
     rows: list[str] = []
     for name in ("python", "rust"):
         backend = languages.get(name)
@@ -192,6 +207,7 @@ def _language_rows(languages: dict[str, Any]) -> list[str]:
 
 
 def _comparison_lines(languages: dict[str, Any]) -> list[str]:
+    """Return speed-up and parity, or say that the Rust path was absent."""
     speedup = languages.get("rust_speedup_vs_python")
     parity = languages.get("cross_language_parity")
     if speedup is None or parity is None:
@@ -204,15 +220,15 @@ def _comparison_lines(languages: dict[str, Any]) -> list[str]:
 
 
 def _write_markdown(path: Path, payload: dict[str, Any]) -> None:
+    """Write the Markdown report and create its folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    stats = payload["result"]["stats"]
     report = payload["result"]["last_report"]
     body = "\n".join(
         [
             "<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->",
             "<!-- Commercial license available -->",
-            "<!-- © Concepts 1996–2026 Miroslav Šotek. All rights reserved. -->",
-            "<!-- © Code 2020–2026 Miroslav Šotek. All rights reserved. -->",
+            f"<!-- © Concepts 1996–{str(payload['generated_utc'])[:4]} Miroslav Šotek. All rights reserved. -->",
+            f"<!-- © Code 2020–{str(payload['generated_utc'])[:4]} Miroslav Šotek. All rights reserved. -->",
             "<!-- ORCID: 0009-0009-3560-0851 -->",
             "<!-- Contact: www.anulum.li | protoscience@anulum.li -->",
             "<!-- SCPN Control — Capacitor-bank energy ledger benchmark report. -->",
@@ -248,6 +264,7 @@ def _write_markdown(path: Path, payload: dict[str, Any]) -> None:
 
 
 def main() -> int:
+    """Run the benchmark; without an output path the report goes to standard output."""
     parser = argparse.ArgumentParser(description="Benchmark capacitor-bank RLC energy ledger admission.")
     parser.add_argument("--steps", type=int, default=500)
     parser.add_argument("--warmup", type=int, default=50)
@@ -267,7 +284,7 @@ def main() -> int:
     payload: dict[str, Any] = {
         "schema_version": "scpn-control.capacitor-bank-energy-benchmark.v1",
         "campaign_id": os.environ.get("SCPN_BENCHMARK_CAMPAIGN_ID"),
-        "generated_utc": datetime.now(timezone.utc).isoformat(),
+        "generated_utc": datetime.now(UTC).isoformat(),
         "evidence_class": args.evidence_class,
         "production_claim_allowed": False,
         "settings": {

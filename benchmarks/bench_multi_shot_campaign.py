@@ -5,6 +5,8 @@
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Multi-shot campaign benchmark harness.
+"""Benchmark a two-shot pulsed campaign in Python and through the PyO3 bridge."""
+
 from __future__ import annotations
 
 import argparse
@@ -17,7 +19,7 @@ import statistics
 import sys
 import time
 from collections.abc import Callable
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -34,6 +36,7 @@ from scpn_control.control.pulsed_scenario_scheduler_v2 import (
 
 
 def _scheduler_spec() -> PulsedScenarioSpec:
+    """Return the thresholds of the pulsed scheduler."""
     return PulsedScenarioSpec(
         min_precharge_energy_J=100.0,
         ramp_current_A=2.0e6,
@@ -51,6 +54,7 @@ def _scheduler_spec() -> PulsedScenarioSpec:
 
 
 def _bank_spec() -> CapacitorBankSpec:
+    """Return the capacitor bank that powers every shot."""
     return CapacitorBankSpec(
         capacitance_F=100e-6,
         inductance_H=100e-6,
@@ -61,6 +65,7 @@ def _bank_spec() -> CapacitorBankSpec:
 
 
 def _plasma(values: tuple[float, float, float, float, float, float]) -> PulsedPlasmaTelemetry:
+    """Name the six plasma readings of one row."""
     return PulsedPlasmaTelemetry(
         coil_current_A=values[0],
         temperature_eV=values[1],
@@ -72,14 +77,17 @@ def _plasma(values: tuple[float, float, float, float, float, float]) -> PulsedPl
 
 
 def _bank(voltage_V: float, energy_J: float) -> CapacitorBankTelemetry:
+    """Return the bank telemetry of one row."""
     return CapacitorBankTelemetry(voltage_V=voltage_V, voltage_max_V=10_000.0, energy_J=energy_J)
 
 
 def _admission_digest(label: str) -> str:
+    """Return the admission digest that belongs to one shot."""
     return hashlib.sha256(f"scpn-control.multi-shot-campaign.benchmark:{label}".encode()).hexdigest()
 
 
 def _complete_shot(shot_id: str) -> CampaignShotPlan:
+    """Return a shot whose eight samples pass through every scheduler state."""
     rows = (
         (0.0, (0.0, 10.0, 0.02, 0.01, 0.0, 0.0), 9800.0, 200.0),
         (1.0e-3, (2.5e6, 10.0, 0.02, 0.01, 0.0, 0.0), 9800.0, 200.0),
@@ -102,16 +110,19 @@ def _complete_shot(shot_id: str) -> CampaignShotPlan:
 
 
 def _orchestrator() -> MultiShotCampaignOrchestrator:
+    """Return a new campaign orchestrator."""
     return MultiShotCampaignOrchestrator("campaign-a", _scheduler_spec(), _bank_spec())
 
 
 def _json_default(value: object) -> object:
+    """Convert NumPy scalars for the JSON encoder and refuse every other type."""
     if isinstance(value, np.generic):
         return value.item()
     raise TypeError(f"object of type {type(value).__name__} is not JSON serialisable")
 
 
 def _stats(samples_ns: list[int]) -> dict[str, float | int]:
+    """Return count, mean, median, p95, p99 and extremes in microseconds."""
     ordered = sorted(samples_ns)
     n = len(ordered)
     return {
@@ -126,6 +137,7 @@ def _stats(samples_ns: list[int]) -> dict[str, float | int]:
 
 
 def _measure(fn: Callable[[], Any], *, steps: int, warmup: int) -> dict[str, Any]:
+    """Time ``steps`` campaigns after the warm-up and keep the counts of the last one."""
     for _ in range(warmup):
         fn()
     samples: list[int] = []
@@ -142,6 +154,7 @@ def _measure(fn: Callable[[], Any], *, steps: int, warmup: int) -> dict[str, Any
 
 
 def _pyo3_measurement(shots: list[CampaignShotPlan], *, steps: int, warmup: int) -> tuple[dict[str, Any] | None, str]:
+    """Measure the PyO3 bridge, or say why it could not run."""
     try:
         scpn_control_rs = importlib.import_module("scpn_control_rs")
     except ImportError:
@@ -216,6 +229,7 @@ def _pyo3_measurement(shots: list[CampaignShotPlan], *, steps: int, warmup: int)
 
 
 def _loadavg() -> tuple[float, float, float] | None:
+    """Return the load averages of the host, or nothing where the platform does not tell."""
     try:
         return os.getloadavg()
     except (AttributeError, OSError):
@@ -223,6 +237,7 @@ def _loadavg() -> tuple[float, float, float] | None:
 
 
 def _affinity() -> list[int] | None:
+    """Return the CPUs this process may use, or nothing where the platform does not tell."""
     try:
         return sorted(os.sched_getaffinity(0))
     except AttributeError:
@@ -230,11 +245,13 @@ def _affinity() -> list[int] | None:
 
 
 def _write_json(path: Path, payload: dict[str, Any]) -> None:
+    """Write the sorted JSON report and create its folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(payload, indent=2, sort_keys=True, default=_json_default) + "\n", encoding="utf-8")
 
 
 def _write_markdown(path: Path, payload: dict[str, Any]) -> None:
+    """Write the Markdown report and create its folder."""
     path.parent.mkdir(parents=True, exist_ok=True)
     stats = payload["result"]["stats"]
     rows = [
@@ -267,8 +284,8 @@ def _write_markdown(path: Path, payload: dict[str, Any]) -> None:
         [
             "<!-- SPDX-License-Identifier: AGPL-3.0-or-later -->",
             "<!-- Commercial license available -->",
-            "<!-- © Concepts 1996–2026 Miroslav Šotek. All rights reserved. -->",
-            "<!-- © Code 2020–2026 Miroslav Šotek. All rights reserved. -->",
+            f"<!-- © Concepts 1996–{str(payload['generated_utc'])[:4]} Miroslav Šotek. All rights reserved. -->",
+            f"<!-- © Code 2020–{str(payload['generated_utc'])[:4]} Miroslav Šotek. All rights reserved. -->",
             "<!-- ORCID: 0009-0009-3560-0851 -->",
             "<!-- Contact: www.anulum.li | protoscience@anulum.li -->",
             "<!-- SCPN Control — Multi-shot campaign benchmark report. -->",
@@ -300,6 +317,7 @@ def _write_markdown(path: Path, payload: dict[str, Any]) -> None:
 
 
 def run(args: argparse.Namespace) -> dict[str, Any]:
+    """Measure both surfaces and return the sealed report."""
     if args.steps < 1:
         raise ValueError("--steps must be >= 1")
     if args.warmup < 0:
@@ -311,7 +329,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     payload: dict[str, Any] = {
         "schema_version": "scpn-control.multi-shot-campaign-benchmark.v1.1",
         "campaign_id": os.environ.get("SCPN_BENCHMARK_CAMPAIGN_ID"),
-        "generated_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "generated_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "command": " ".join(sys.argv),
         "evidence_class": args.evidence_class,
         "production_claim_allowed": False,
@@ -337,6 +355,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
 
 
 def main() -> None:
+    """Run the benchmark, write the requested reports and print the result."""
     parser = argparse.ArgumentParser(description="Benchmark the multi-shot campaign orchestrator.")
     parser.add_argument("--steps", type=int, default=2000)
     parser.add_argument("--warmup", type=int, default=200)
