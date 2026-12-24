@@ -11,6 +11,6 @@ nbconvert
 # Notebook 7.6.3 fixes PYSEC-2026-4112 and requires JupyterLab >=4.6.4.
 notebook==7.7.0
 jupyterlab==4.7.0
-jupyter-server>=2.21.0,<3
+jupyter-server>=2.21.3,<3
 setuptools==84.2.1
-soupsieve>=4.0,<5
+soupsieve>=4.1.6,<5

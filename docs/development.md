@@ -1212,12 +1212,11 @@ fuzz workspace. Audit findings and registry/database failures fail the required
 CI gate. The audit-policy tests pin these commands and reject unowned committed
 locks; introducing another lock requires adding its audit ownership.
 
-Install the `mast-acquisition` extra in a separate environment from `all`,
-`dev`, `mast-data` and `fusion`. Acquisition uses Zarr 3 and NumPy 2; the
-older MAST data profiles use Zarr 2, and FUSION requires NumPy below 2. The
-`tool.uv.conflicts` declaration preserves these separate resolutions in
-`uv.lock`; selecting incompatible extras together is refused. This does not
-change an existing installed environment or admit acquired data for training.
+The `mast-acquisition`, `mast-data`, `all`, `dev` and `fusion` extras resolve
+together: acquisition and conversion use Zarr 3.5 and NumPy 2, and FUSION 4.1
+admits NumPy 2. Zarr is installed on Python 3.12 or later only, because Zarr below
+3.5 and numcodecs below 0.18 have published faults that a crafted store can use,
+and the repaired releases do not support Python 3.11.
 
 ## PyPI download history
 

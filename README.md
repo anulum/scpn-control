@@ -254,10 +254,10 @@ scpn-control benchmark --n-bench 5000
 ```
 
 FAIR-MAST level2 acquisition runs from a source checkout with the
-`mast-acquisition` extra in a separate environment. It supplies Zarr 3 and the
-anonymous S3 provider. The `mast-data`, `all` and `dev` extras use the Zarr 2
-conversion profile; install these profiles in separate environments. See the
-[acquisition API and commands](docs/api.md#mast-native-source-acquisition).
+`mast-acquisition` extra, which adds the anonymous S3 provider to Zarr 3. Both
+MAST extras need Python 3.12 or later to read a store: the repaired releases of
+Zarr and numcodecs do not support Python 3.11, where the extras leave them out.
+See the [acquisition API and commands](docs/api.md#mast-native-source-acquisition).
 
 For development (editable install):
 

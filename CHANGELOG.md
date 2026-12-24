@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Security — 2026-12-24 — the declared ranges start at repaired releases
+
+- `mast-data`, `mast-acquisition`, `all` and `dev` ask for Zarr 3.5 or later, which brings numcodecs 0.18 or later.
+  Update an environment that reads stores of others. The old range admitted numcodecs 0.15.1, with which a store that
+  names the pickle codec ran code when it was read. The locks held 0.15.2, which refused that codec, but numcodecs up to
+  0.17.1 reads and writes outside its memory when it decodes a crafted chunk.
+- The repaired releases need Python 3.12. On Python 3.11 the extras leave Zarr out: MAST stores cannot be read there.
+- The MAST extras can be installed together and beside `fusion`; the `tool.uv.conflicts` table is gone.
+- Lowest releases of other packages: `pydantic` 2.14.2; `torch` 2.15 for `ml`; `streamlit` 1.54 for `dashboard`;
+  `websockets` 17.4 for `ws`; `mkdocs-material` 9.8.3 and `pymdown-extensions` 14.0 for `docs`; `setuptools` 84.2.1 for
+  the build. The locks held repaired releases of all of them.
+- The notebook lock holds httpx2 and httpcore2 2.18.2, which repair two denials of service by a server.
+
 ### Fixed — 2026-12-24 — headers carry the year of the last change
 
 - `tools/check_source_headers.py` knew the end year 2026 only, so it would have refused every file written after the
@@ -13,7 +26,7 @@
 
 ### Fixed — 2026-12-23 — PyTorch stays below 2.16, which removed TorchScript
 
-- The `ml`, `all` and `dev` extras admit `torch>=2.0,<2.16`, and the locks hold PyTorch 2.15.0. PyTorch 2.16 removed
+- The `ml`, `all` and `dev` extras admit PyTorch before 2.16, and the locks hold 2.15.0. PyTorch 2.16 removed
   `torch.jit.script`, which compiles the `torchscript` rollout; with it that backend raised an `AttributeError`.
 - The overflow test of the state estimator accepts both refusals. On macOS, NumPy reports no floating-point error of a
   matrix product from Apple's Accelerate, and the covariance check refuses the result.

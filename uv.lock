@@ -12,19 +12,6 @@ resolution-markers = [
     "python_full_version < '3.12' and sys_platform == 'emscripten'",
     "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
-conflicts = [[
-    { package = "scpn-control", extra = "all" },
-    { package = "scpn-control", extra = "mast-acquisition" },
-], [
-    { package = "scpn-control", extra = "dev" },
-    { package = "scpn-control", extra = "mast-acquisition" },
-], [
-    { package = "scpn-control", extra = "mast-acquisition" },
-    { package = "scpn-control", extra = "mast-data" },
-], [
-    { package = "scpn-control", extra = "fusion" },
-    { package = "scpn-control", extra = "mast-acquisition" },
-]]
 
 [[package]]
 name = "aiobotocore"
@@ -203,15 +190,6 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/a1/98/7e457a3b014976887a050561955c0b76e1e7e2d6e27b78ecef2ef80518f2/anyio-4.16.0.tar.gz", hash = "sha256:59bb03251907983d1603d27c3087ddb1e93299ea2163adcdba37899a4fb12ffb", size = 310971, upload-time = "2026-11-01T11:20:07.282Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/a9/16/7757fb84c819accc7d7e9af5291b261e4abb8627ee040f99e7d35ef2457a/anyio-4.16.0-py3-none-any.whl", hash = "sha256:c66ae634e0b8228396b801741beb3294326d4b6102f7bba4041c0dfb58c29026", size = 134521, upload-time = "2026-11-01T11:20:05.59Z" },
-]
-
-[[package]]
-name = "asciitree"
-version = "1.0.0"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/f0/0f/c9686d87934dbbd59d9dee7fbcd98d0e9c8f44e0c5d4965a5bd2f4385865/asciitree-1.0.0.tar.gz", hash = "sha256:0c396808c13cab27b60cbe402b99ef37fa681c6b59d337a008719efa201cdd07", size = 4940, upload-time = "2026-10-25T17:50:11.174Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/3b/6a/6683d280e053ab42276234ba73e648ce0db8dce40adc5d409e7e27aaa037/asciitree-1.0.0-py3-none-any.whl", hash = "sha256:4ec3e9dbf093e4b52577325071c11c669ad6fb180a78f168962d35b535d3f430", size = 5255, upload-time = "2026-10-25T17:50:10.284Z" },
 ]
 
 [[package]]
@@ -860,43 +838,6 @@ wheels = [
 ]
 
 [[package]]
-name = "deprecated"
-version = "1.3.1"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "wrapt", marker = "python_full_version < '3.12'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/49/85/12f0a49a7c4ffb70572b6c2ef13c90c88fd190debda93b23f026b25f9634/deprecated-1.3.1.tar.gz", hash = "sha256:b1b50e0ff0c1fddaa5708a2c6b0a6588bb09b892825ab2b214ac9ea9d92a5223", size = 2932523, upload-time = "2025-10-30T08:19:02.757Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/84/d0/205d54408c08b13550c733c4b85429e7ead111c7f0014309637425520a9a/deprecated-1.3.1-py2.py3-none-any.whl", hash = "sha256:597bfef186b6f60181535a29fbe44865ce137a5079f295b479886c82729d5f3f", size = 11298, upload-time = "2025-10-30T08:19:00.758Z" },
-]
-
-[[package]]
-name = "deprecated"
-version = "3.0.1"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "wrapt", marker = "python_full_version >= '3.12'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/61/46/f6958cdfa8a801fc845e981a8a958dba2e74a386b026a8fd5cae58423f1f/deprecated-3.0.1.tar.gz", hash = "sha256:2f5a9fecc9961e26462846cf1e57f73a612b1d0b79c27dceeed8de647beadcee", size = 1074378, upload-time = "2026-10-30T11:15:39.954Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/82/f0/07de837adfa09d592747b82fd74316e88285d2d7057551f30e4b5ef81bd8/deprecated-3.0.1-py3-none-any.whl", hash = "sha256:eda314c115e8bc0fe52b90a6869e19240ac3cedb7449adfdba5981cf9ef693e1", size = 22191, upload-time = "2026-10-30T11:15:38.08Z" },
-]
-
-[[package]]
 name = "distlib"
 version = "0.4.5"
 source = { registry = "https://pypi.org/simple" }
@@ -933,15 +874,6 @@ source = { registry = "https://pypi.org/simple" }
 sdist = { url = "https://files.pythonhosted.org/packages/ec/91/14397890dde30adc4bee6462158933806207bc5dd10d7b4d09d5c33845cf/farama_notifications-0.0.6.tar.gz", hash = "sha256:b19acac4bb41d76e59e03394b5dd165f4761c86fa327f56307a35cbee3b60158", size = 2517, upload-time = "2026-04-24T08:43:57.603Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/7c/f0/21f81892e4ed10f4ec3ef2e7cf8635fb76e7c0907c55d0da66be50094760/farama_notifications-0.0.6-py3-none-any.whl", hash = "sha256:f84839188efa1ce5bb361c2a84881b2dc2c0d0d7fb661ff00421820170930935", size = 2897, upload-time = "2026-04-24T08:43:56.785Z" },
-]
-
-[[package]]
-name = "fasteners"
-version = "0.20"
-source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/2d/18/7881a99ba5244bfc82f06017316ffe93217dbbbcfa52b887caa1d4f2a6d3/fasteners-0.20.tar.gz", hash = "sha256:55dce8792a41b56f727ba6e123fcaee77fd87e638a6863cec00007bfea84c8d8", size = 25087, upload-time = "2025-08-11T10:19:37.785Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/51/ac/e5d886f892666d2d1e5cb8c1a41146e1d79ae8896477b1153a21711d3b44/fasteners-0.20-py3-none-any.whl", hash = "sha256:9422c40d1e350e4259f509fb2e608d6bc43c0136f79a00db1b49046029d0b3b7", size = 18702, upload-time = "2025-08-11T10:19:35.716Z" },
 ]
 
 [[package]]
@@ -1422,25 +1354,14 @@ wheels = [
 name = "jax"
 version = "0.7.2"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
 dependencies = [
-    { name = "jaxlib", version = "0.7.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion' or extra != 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "ml-dtypes", marker = "extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion' or extra != 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "opt-einsum", marker = "extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion' or extra != 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "jaxlib" },
+    { name = "ml-dtypes" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "opt-einsum" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/8f/e7/1e8e8af59b7659c83dc07dfa1dc23bc13551e5ef89bdef19ced044a497fc/jax-0.7.2.tar.gz", hash = "sha256:71a42b964bc6d52e819311429e6c0f5742e2a4650226dab1a1dd26fd986ca70d", size = 2434085, upload-time = "2025-09-16T16:48:53.108Z" }
 wheels = [
@@ -1448,70 +1369,15 @@ wheels = [
 ]
 
 [[package]]
-name = "jax"
-version = "0.10.2"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "jaxlib", version = "0.10.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "ml-dtypes", marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "opt-einsum", marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/d2/73/eb91d98fcadfa2cbcfdd4e417ab116e47eb20882acc5ee678e47c35d6b57/jax-0.10.2.tar.gz", hash = "sha256:bf77428a8c2e6904c4f46d5ab12aa5cfc6cad2179f07f7e4c0fc75ac86ef0639", size = 2775110, upload-time = "2026-06-17T23:44:57.818Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/89/82/5ab5211079a151b6f661529369c0c8e98ec64cabf5c0cf22a0a05af124d8/jax-0.10.2-py3-none-any.whl", hash = "sha256:724d73c4678d8b06f6a6ab4db1b8a2fea8cd4f1e2c2564f99601634ec7b8d1c6", size = 3219515, upload-time = "2026-06-17T23:42:41.259Z" },
-]
-
-[[package]]
-name = "jax"
-version = "0.12.2"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "jaxlib", version = "0.12.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "ml-dtypes", marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "opt-einsum", marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/c7/17/73938bbd1ae081daa431384a0d27a110e0b01fc960876699b1474c3c23e5/jax-0.12.2.tar.gz", hash = "sha256:b5c403f8c7daecf5e8d5a7ded3b8bf855321c6014a86c1d258501690dc152608", size = 3282627, upload-time = "2026-12-21T10:17:46.477Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/fa/51/26b9546c25a222febbb00288c3fcb5919ec12ac237cdeb8bd160404c145f/jax-0.12.2-py3-none-any.whl", hash = "sha256:5c9eb73a69fc0a5df30f81fa9f1b53e8299148a2fb47ccb22447554097951d1f", size = 3739490, upload-time = "2026-12-21T10:14:51.531Z" },
-]
-
-[[package]]
 name = "jaxlib"
 version = "0.7.2"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
 dependencies = [
-    { name = "ml-dtypes", marker = "extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion' or extra != 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "ml-dtypes" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 wheels = [
     { url = "https://files.pythonhosted.org/packages/55/fe/41e1df8a02acdc12472b2922e41495cf0a9b805f5fd1f163c9aaf81b30df/jaxlib-0.7.2-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:9fbf90afce30e34eba2ea929a506f5907bdd4062358122de499ce9e671a0ba1f", size = 53550443, upload-time = "2025-09-16T16:49:04.061Z" },
@@ -1529,65 +1395,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/5e/da/79ab9f3d34b3ea6b30dacdb3415afd6a9d8160a8bdb48ed581192e80fb5c/jaxlib-0.7.2-cp313-cp313t-macosx_11_0_arm64.whl", hash = "sha256:3ba65706622ba6b8cd33be51d2b8a3619ac4023faa18de67158ae6c67dc7097f", size = 53649187, upload-time = "2025-09-16T16:49:43.817Z" },
     { url = "https://files.pythonhosted.org/packages/87/0f/b39c008ef8015dcfafee04a5f575546a8111d0b9baee027fee2c89f40549/jaxlib-0.7.2-cp313-cp313t-manylinux_2_27_aarch64.whl", hash = "sha256:a1427c5f61c52d792fc55678cdc005ad9889ecd61e12dd312494e3daa71ce58d", size = 71654672, upload-time = "2025-09-16T16:49:46.82Z" },
     { url = "https://files.pythonhosted.org/packages/f2/7e/883e9bc1198f64a45505c0d83d013a1a068265c0f8c53ba7b28c874562f9/jaxlib-0.7.2-cp313-cp313t-manylinux_2_27_x86_64.whl", hash = "sha256:4803d42c9019f7650da15db32dde6f17cd49279da72000878b045e31524e2cda", size = 78265965, upload-time = "2025-09-16T16:49:50.484Z" },
-]
-
-[[package]]
-name = "jaxlib"
-version = "0.10.2"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "ml-dtypes", marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-]
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b2/2c/7038fc73154307389631b5b2dbe5ac529e1918eecc19a27e6644ad114bbf/jaxlib-0.10.2-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:5a98873fc867623b81f2bee15d554b8edd6588a183d01fa50d21b1e3db96ff2b", size = 61429039, upload-time = "2026-06-17T23:43:44.858Z" },
-    { url = "https://files.pythonhosted.org/packages/66/c6/d69a0a33046f84930b89387861c061996d5207671b35080898679ca9960a/jaxlib-0.10.2-cp311-cp311-manylinux_2_27_aarch64.whl", hash = "sha256:d44565dcfd1b4f60f76d911c6512118a8a4fc764bdef92663fecb8bfccd54f23", size = 81079180, upload-time = "2026-06-17T23:43:48.245Z" },
-    { url = "https://files.pythonhosted.org/packages/e2/27/fb54e3265c0ffcb687f93e9fb761c589acebbe958c3fed1b2c74c3f0e782/jaxlib-0.10.2-cp311-cp311-manylinux_2_27_x86_64.whl", hash = "sha256:1faca3c5d4662cb4a6130a68105d68bb520764817e165d6eebfd6786c0d1f30f", size = 85448560, upload-time = "2026-06-17T23:43:51.724Z" },
-    { url = "https://files.pythonhosted.org/packages/21/bc/31fbb3d892c3cb97c73af9226eca63d60d8e224017145bdb6871d1d24da6/jaxlib-0.10.2-cp311-cp311-win_amd64.whl", hash = "sha256:e7a9214e6b0b9e0825d905573d1bbf2253c20e9d7464a63e085b60519975553f", size = 65867603, upload-time = "2026-06-17T23:43:54.939Z" },
-    { url = "https://files.pythonhosted.org/packages/ca/93/ee9cc8743191544f65d26ab7eeb82d65968fe60905662d1a5554d056654b/jaxlib-0.10.2-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:47bb7c011515ea862be7e8313f40f9c56cbec09dc98a0fcb5016785fcd454c01", size = 61434612, upload-time = "2026-06-17T23:43:57.808Z" },
-    { url = "https://files.pythonhosted.org/packages/11/06/8cc36021bf74d617c312eeed94c280282bb1bcbb32b63f2a42b10ae41575/jaxlib-0.10.2-cp312-cp312-manylinux_2_27_aarch64.whl", hash = "sha256:53b72977ae582c03a9e8e1cdee1efbf8ebc1418270965b0e69eade57acf40331", size = 81085366, upload-time = "2026-06-17T23:44:01.067Z" },
-    { url = "https://files.pythonhosted.org/packages/48/17/38b718af2353dba7753300871e83fbb64a88a772e12727ae27373ab675ce/jaxlib-0.10.2-cp312-cp312-manylinux_2_27_x86_64.whl", hash = "sha256:fe88ec443714c4379968b6c109f9fa617c7ad19b802828e4d7bf861cd66da4b7", size = 85467828, upload-time = "2026-06-17T23:44:04.238Z" },
-    { url = "https://files.pythonhosted.org/packages/b4/c2/d41d13826ebdfe62e56cd87ba70fab3bb9fcbea4a6c9086739a91667e5bf/jaxlib-0.10.2-cp312-cp312-win_amd64.whl", hash = "sha256:4b08f5fbc596b83f76308181863996f93d901d1f09cfd4e130a65c1998e1b371", size = 65900139, upload-time = "2026-06-17T23:44:07.476Z" },
-    { url = "https://files.pythonhosted.org/packages/c2/68/eaa4cebe253359196a8e80a33b242959e27d8d2a6ae3d09339f21da2acb8/jaxlib-0.10.2-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:4df530afa354a22dc1747a5d560640450cbb895d49889338a3f58c76a4c76c8e", size = 61434805, upload-time = "2026-06-17T23:44:10.511Z" },
-    { url = "https://files.pythonhosted.org/packages/25/c1/4b884ea5962b6beb3c0f93742db54246bbf8b3274e48b0aca47908e454be/jaxlib-0.10.2-cp313-cp313-manylinux_2_27_aarch64.whl", hash = "sha256:45b28b0238697ab74bbcf20411aafb6db42acc31836cc2fd711e5cf056bf9556", size = 81084260, upload-time = "2026-06-17T23:44:14.065Z" },
-    { url = "https://files.pythonhosted.org/packages/36/ac/4ee28c65861605945223145fbcd3c9362ec2255ddf7d917574e205548c82/jaxlib-0.10.2-cp313-cp313-manylinux_2_27_x86_64.whl", hash = "sha256:9e4818b4a8756fd3918766ca2aa5342125809f4f08a6fe46026d4386e7c23644", size = 85467706, upload-time = "2026-06-17T23:44:17.471Z" },
-    { url = "https://files.pythonhosted.org/packages/79/54/9918b0f77a25a1299818c0610305ca2bea38ed90584f4489b60357e2dd39/jaxlib-0.10.2-cp313-cp313-win_amd64.whl", hash = "sha256:c75d6f1df1c9cff08e110b4a21c79560fdc502f4288972d6b117d25dafd44352", size = 65897894, upload-time = "2026-06-17T23:44:21.153Z" },
-    { url = "https://files.pythonhosted.org/packages/56/5b/70df11da52a8b1a826184cccc05a3fec8aed76058a980021873fba3069cb/jaxlib-0.10.2-cp313-cp313t-macosx_11_0_arm64.whl", hash = "sha256:4c202d8ff7c1f3b5049dbd8f1e30e52759cd4e0a5835f0b3c7ae076a05818e28", size = 61564746, upload-time = "2026-06-17T23:44:24.421Z" },
-    { url = "https://files.pythonhosted.org/packages/23/5c/184a648ea5db6c8b1a08fc5784c157b4c557255e009fb56091393df3c6de/jaxlib-0.10.2-cp313-cp313t-manylinux_2_27_aarch64.whl", hash = "sha256:b7b029bb95d981566750475b9719a9d6b66ed5dd2748851667899b6cfe075299", size = 81204888, upload-time = "2026-06-17T23:44:27.57Z" },
-    { url = "https://files.pythonhosted.org/packages/6c/5c/539596a55265711d74147913278bcdc38412980be7d74d9c9d860297c486/jaxlib-0.10.2-cp313-cp313t-manylinux_2_27_x86_64.whl", hash = "sha256:e8b126097d609b0c6e6786e89f6dd6978adc02ebd5f63a1c61293fbac7821305", size = 85583810, upload-time = "2026-06-17T23:44:30.962Z" },
-]
-
-[[package]]
-name = "jaxlib"
-version = "0.12.2"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "ml-dtypes", marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-]
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/54/f9/5e611ae26c8053eeb6dd9e1728eefd4a13feb55a71a2a951d389b13c52a5/jaxlib-0.12.2-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:1a1a5e6062f1d9e2946f853beb75fd065ad5d75d166a03e3a0e6cc890838586a", size = 58063530, upload-time = "2026-12-21T10:16:16.806Z" },
-    { url = "https://files.pythonhosted.org/packages/4d/4d/026a2cbbf50bd95da178bd337f36dd42f036d36ea4f5109485006cb98c67/jaxlib-0.12.2-cp312-cp312-manylinux_2_27_aarch64.whl", hash = "sha256:59dd1bd6cc5a776a7ac3f80f93db3d960f2bc3c54b263511621732da27d41507", size = 78481868, upload-time = "2026-12-21T10:16:21.245Z" },
-    { url = "https://files.pythonhosted.org/packages/cf/86/2ee4195b411e66a1e38f3df808876a20842026698cbb389201047d73ab06/jaxlib-0.12.2-cp312-cp312-manylinux_2_27_x86_64.whl", hash = "sha256:02954632e47ea21f273ce14dede115f6fdf98917612369aaa0c029c23c601468", size = 83289004, upload-time = "2026-12-21T10:16:25.55Z" },
-    { url = "https://files.pythonhosted.org/packages/82/0d/2e974db2f2a567e4bff68afb129cdbb70864a5abc0a97e2526509cbe7914/jaxlib-0.12.2-cp312-cp312-win_amd64.whl", hash = "sha256:55cb7781ed582f27250e94a96a4271c6c91c8ccf1d63f67bc6cdec9b1f17077a", size = 69832885, upload-time = "2026-12-21T10:16:30.148Z" },
-    { url = "https://files.pythonhosted.org/packages/04/1f/d727aa8417952326e5af9f5306d294449b9e85511a53c6c52e6012057149/jaxlib-0.12.2-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:966fde3bd2b28d4b3a82208e4b536a48d431c926f9460bcdb2c16e385828c0d5", size = 58062949, upload-time = "2026-12-21T10:16:33.997Z" },
-    { url = "https://files.pythonhosted.org/packages/80/a2/c0dffeae124eb2ddce7a778c9256ee2b30e5b4b73cd17290e1a865ce2fb6/jaxlib-0.12.2-cp313-cp313-manylinux_2_27_aarch64.whl", hash = "sha256:e8458d38a6afb57598c70d0d06f0eec9ec45ca08d9a19d8c06adc42da589cef3", size = 78480465, upload-time = "2026-12-21T10:16:38.161Z" },
-    { url = "https://files.pythonhosted.org/packages/db/03/52c9fb726078e58101292b38fa0cf63b044fb599a6f966a89d0adcba5b80/jaxlib-0.12.2-cp313-cp313-manylinux_2_27_x86_64.whl", hash = "sha256:9273a785feed76a353d21e40f7514577a08a41a00e33b4dc7a4741e4ff293d96", size = 83289273, upload-time = "2026-12-21T10:16:42.529Z" },
-    { url = "https://files.pythonhosted.org/packages/b3/8d/5f4dd62f8b7bfc436e6a4a1a0b894fdb620dd7fe66b833b9b50fd9d63ed0/jaxlib-0.12.2-cp313-cp313-win_amd64.whl", hash = "sha256:e199f47c42e8e5053b9d2c52500c2dd786efc9ab554003adb3f27ed4a95ef75e", size = 69832302, upload-time = "2026-12-21T10:16:46.538Z" },
 ]
 
 [[package]]
@@ -2322,101 +2129,25 @@ wheels = [
 
 [[package]]
 name = "numcodecs"
-version = "0.15.2"
+version = "0.18.0"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
 dependencies = [
-    { name = "deprecated", version = "1.3.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "deprecated", version = "3.0.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "packaging" },
+    { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/af/00/518589a9a53ff34640cb03dde5b1d6e16a798e0eaf5a8ea2465f4b4bae35/numcodecs-0.15.2.tar.gz", hash = "sha256:6addf2f278d7a22253b1f7b485c3f144bda395adbd6842a0e01ae0a32356daaa", size = 6279071, upload-time = "2026-10-20T19:26:19.115Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7c/7d/661df06738878622e0a6c97462496f8d698d45bfc4db599d6e0849986cc8/numcodecs-0.18.0.tar.gz", hash = "sha256:bcb219b6adf54bfe01040bdcd80005c002070cc250e851e0e5e5a8640c468ab5", size = 6838153, upload-time = "2026-12-23T20:27:42.074Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/02/b2/2cc39882d095f84ab0c47cb1c9766fc646ddf667a9aa7aaea973887d2ed5/numcodecs-0.15.2-cp311-cp311-macosx_10_9_x86_64.whl", hash = "sha256:02a5345de3a92a7b8eda5dd1c0e1cbcaecc0f18a1e5d71f5fe80e91652392455", size = 1629399, upload-time = "2026-10-20T19:26:00.296Z" },
-    { url = "https://files.pythonhosted.org/packages/19/97/578bfe8086ab9227401e9df23de1237f6d73d4b7cf2a7a0a35cf44f55ce4/numcodecs-0.15.2-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:b391c1a52041b94c80e2a6bf324ba5a2a9d208d727e1d306affdf3869d12d0e8", size = 1173913, upload-time = "2026-10-20T19:26:02.121Z" },
-    { url = "https://files.pythonhosted.org/packages/d5/e3/db35977349b5d986a1d23b97cacd50d627d875b30040b0aedbc1e7f11522/numcodecs-0.15.2-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:e2e5040ad1cd5b33487d6f8631893dcc166104b9fa8d133a4609c3727e33cb51", size = 9053288, upload-time = "2026-10-20T19:26:03.677Z" },
-    { url = "https://files.pythonhosted.org/packages/83/04/cd7d67a780fecd1ec22255a1ab49aafa28c67d60a6b53120f7e1203dda3b/numcodecs-0.15.2-cp311-cp311-win_amd64.whl", hash = "sha256:0f7af806e4ab213db2c26c3cb588b044b9d131f4a392805c5491bd6e91f9ba58", size = 851409, upload-time = "2026-10-20T19:26:05.668Z" },
-    { url = "https://files.pythonhosted.org/packages/64/c8/c481098460834304566956096d0f238bc7affe6431d6644807252ccb74dd/numcodecs-0.15.2-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:770a82f9f4aad16f9428e07f6ba5326a890dd923ddddb53211a7015cde9edad4", size = 1661800, upload-time = "2026-10-20T19:26:06.881Z" },
-    { url = "https://files.pythonhosted.org/packages/ee/59/79deae260da14d871744a6987aa9e402bf5d00ec6c6bd8a764bfb4e9932b/numcodecs-0.15.2-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:fe01c37935d2e31f33336d6fd252b521472fecf6585e7d807644ae5072684cda", size = 1167524, upload-time = "2026-10-20T19:26:08.142Z" },
-    { url = "https://files.pythonhosted.org/packages/c6/f4/83fd6bb6619319294da377552b15ccd403792f33aaf3f17d0d985e107032/numcodecs-0.15.2-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:0735bfb42908cc2a563559ef29c069b2ba3c7642779b990e03f768798813f1ba", size = 9030015, upload-time = "2026-10-20T19:26:09.593Z" },
-    { url = "https://files.pythonhosted.org/packages/a3/3f/260e6760310edff87a47494bf4cb4343a9e48eebea063c55e9f154930b59/numcodecs-0.15.2-cp312-cp312-win_amd64.whl", hash = "sha256:39a125df58666bf58a5926c5733defaddeebe8ed2db6b1bd646f0712c5f6d8c5", size = 847919, upload-time = "2026-10-20T19:26:11.601Z" },
-    { url = "https://files.pythonhosted.org/packages/7c/df/6f5d2936889087b19ac2a9f0386ccb0011f9eccf22bd2b086c77a34d199e/numcodecs-0.15.2-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:6bdab7226fd0985672e9dd887ca5331baea94a6f94c4b40c55879a80dd2a6de1", size = 1658528, upload-time = "2026-10-20T19:26:13.008Z" },
-    { url = "https://files.pythonhosted.org/packages/85/6b/6ef3129928164ac7b18efbe064c48dc3d4420326641e47577608775f544c/numcodecs-0.15.2-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:3a5f2c16ad86a3ec5ba5722c355ed873de8d2a2603265a611ed11881e354f600", size = 1164301, upload-time = "2026-10-20T19:26:14.272Z" },
-    { url = "https://files.pythonhosted.org/packages/02/d7/ffafab0532f62b02cbc90c3ad9c3a58921770b0d0e6a18a1028c51d4d6f9/numcodecs-0.15.2-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:cc93eb4f34eab02074b18f3cee698d36e0fde3cd5c6e2f8c56bdedd792fcc155", size = 8976354, upload-time = "2026-10-20T19:26:15.773Z" },
-    { url = "https://files.pythonhosted.org/packages/8b/ff/904fb9a49fd78801d8f57c19f2193785e8dc242c0f077baf7949f65384a7/numcodecs-0.15.2-cp313-cp313-win_amd64.whl", hash = "sha256:b1c684e0c2113a06cf29263a4311c6f86c710ece72d0729a355bbdb2220e2328", size = 843902, upload-time = "2026-10-20T19:26:17.447Z" },
-]
-
-[[package]]
-name = "numcodecs"
-version = "0.16.6"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "typing-extensions", marker = "python_full_version < '3.12'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/f9/03/c82563fffd81245a5b0239be8ff7743b30fe35d044080261458ae3c6aee5/numcodecs-0.16.6.tar.gz", hash = "sha256:5e446928af7c40b4dc8f51e960b4c9fb14f617846577d2fcf35ae2f92738f00f", size = 6288989, upload-time = "2026-10-20T19:42:43.925Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/e1/14/a962963a85357410969621a1a56ed026c70dfc3836949eec415bae7f7ecf/numcodecs-0.16.6-cp311-cp311-macosx_10_13_x86_64.whl", hash = "sha256:0916f0852500dd68fe2698682d490edaf08fc673b9bc992183a4e81aad25e322", size = 1634935, upload-time = "2026-10-20T19:42:11.706Z" },
-    { url = "https://files.pythonhosted.org/packages/dc/ba/e5bd5a0812d320e370d153243775476378d12eface499e9b4a2bde9bc207/numcodecs-0.16.6-cp311-cp311-macosx_11_0_arm64.whl", hash = "sha256:73df0384f20ecd662fea6da2a08933ea8885d74e3c4e5916819292c5c38c0dca", size = 1179199, upload-time = "2026-10-20T19:42:13.251Z" },
-    { url = "https://files.pythonhosted.org/packages/06/87/3e2bf32adab8aa9337cfd450b789b0f8de4b24d0cba76748e109a628effe/numcodecs-0.16.6-cp311-cp311-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b30f1533255c32aea337ef2c0b8cf14772f1d490cfb023ce4cdb80deedea4bd2", size = 8743497, upload-time = "2026-10-20T19:42:14.847Z" },
-    { url = "https://files.pythonhosted.org/packages/47/31/ff9f1bac85fa145710d1744423222d67a8d23c2bad332c4f04664732c291/numcodecs-0.16.6-cp311-cp311-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b271f5d7ebe079b0c2914cad256153d92b3a271de534c3d4220692e82daf870d", size = 9349451, upload-time = "2026-10-20T19:42:16.684Z" },
-    { url = "https://files.pythonhosted.org/packages/81/ed/b1b224c3aabc24121fe247e341bab6f65c75e225936d37fbe9fb56edaec6/numcodecs-0.16.6-cp311-cp311-win_amd64.whl", hash = "sha256:e3e18c7dfe96c8c28411dc45a723c872c85ea4a6fcd9c214ed55e9bc9eec6ba6", size = 844468, upload-time = "2026-10-20T19:42:18.96Z" },
-    { url = "https://files.pythonhosted.org/packages/53/02/26a65f7639089b378b79713340d59aa7f691f21ff9e1e44918da8dc36833/numcodecs-0.16.6-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:3ff7c380b40e855ae8caf6c19c368f1c43bf75dcac876445286320bd9fce7753", size = 1666738, upload-time = "2026-10-20T19:42:20.352Z" },
-    { url = "https://files.pythonhosted.org/packages/10/c9/1ca1e577f54851126dd1652ec8352ffddef30b9b5eb4ffbade149b12eb6e/numcodecs-0.16.6-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:524278af1f81cdf4d47b4300650458096822bbdf073c8b3417fa10147e1f73d9", size = 1174596, upload-time = "2026-10-20T19:42:21.968Z" },
-    { url = "https://files.pythonhosted.org/packages/a0/31/96be58c5acc480ba389b8c37f66d688e86e9e694aad8a275a455c9a1b296/numcodecs-0.16.6-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:58a02c60f9e4497f7a2c9653f58e8884fd2b7bf5b86ea205f965e363d495ecfd", size = 8710129, upload-time = "2026-10-20T19:42:23.403Z" },
-    { url = "https://files.pythonhosted.org/packages/e0/13/01081ae906ae7574289818b08f076ab6663d220f0283b46837962a50ce0f/numcodecs-0.16.6-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:609fd6f5ab1dd27fcde21d3e2bbf7e05846d5d5fdd23cf34e02375278a44252f", size = 9346139, upload-time = "2026-10-20T19:42:25.563Z" },
-    { url = "https://files.pythonhosted.org/packages/de/d1/5639161aa9524b609d9ce9088bd691ec228a027b141ffc5a88faebc686d2/numcodecs-0.16.6-cp312-cp312-win_amd64.whl", hash = "sha256:c9492c7d79674aac222cb11aba7d48de8b95a2dabadeab501ffe61c124aee664", size = 841956, upload-time = "2026-10-20T19:42:27.243Z" },
-    { url = "https://files.pythonhosted.org/packages/c4/2a/829aada6ab1df933a7ebe2693ce6c243a4c4bbbe3040dca175e39005ee31/numcodecs-0.16.6-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:e3b113eecf5509b116982ab7f30a8c861b158045f0702234322bad7bfdeab728", size = 1665051, upload-time = "2026-10-20T19:42:28.451Z" },
-    { url = "https://files.pythonhosted.org/packages/8e/87/48fa19e087df8a1a1bd6157c345bef0cdc1133c0fe927219fd43b21cc8f2/numcodecs-0.16.6-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:e7e41920099df1aec14d6112e3e1ab028b2451b9ed92e33163510667bfa2e384", size = 1172068, upload-time = "2026-10-20T19:42:29.77Z" },
-    { url = "https://files.pythonhosted.org/packages/af/16/670283fc6aeccace1ed426fe223e73e4dba42ae714efad70e75f004942ad/numcodecs-0.16.6-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:0ea78370626cdf1436a9d1fa0984a4f7a227a0dc643abbbc2d1558e6d4afafeb", size = 8659446, upload-time = "2026-10-20T19:42:31.073Z" },
-    { url = "https://files.pythonhosted.org/packages/fe/4e/0088e3a9a8e1c466a8c8500aa90f613f9aa418b79d303008f6b2e8a641ba/numcodecs-0.16.6-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:a063fbac0403e8609a649c5fd716d05c8ac3f2fed0aa19d03c0d0ab2194a9527", size = 9301961, upload-time = "2026-10-20T19:42:32.904Z" },
-    { url = "https://files.pythonhosted.org/packages/9e/73/875f008f7e4d8ac5e65a90222e27c14ea4e062192d5452a15e7d266beeb5/numcodecs-0.16.6-cp313-cp313-win_amd64.whl", hash = "sha256:40ed58a808c8a629391be8918ea251a884715deaf077d1618327429adf06c2f4", size = 838867, upload-time = "2026-10-20T19:42:34.603Z" },
-]
-
-[[package]]
-name = "numcodecs"
-version = "0.17.1"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "typing-extensions", marker = "python_full_version >= '3.12'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/a6/f7/7fd3a5066fd07a1541b7937f3f9db73552f48b28a819470c5c00a0c3e472/numcodecs-0.17.1.tar.gz", hash = "sha256:5069dc01b0087c6135cbb3b043707aaf927c992fcd325248d15d907c51dd3747", size = 6290108, upload-time = "2026-10-20T19:37:58.903Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/83/42/3e48ae17b5810f4972140344d86d951c6620ff618901e4e84cb007c5e5e6/numcodecs-0.17.1-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:7cc861d98827e92f93d3ff5b796ec6ee6785efadd44d721496b49e2609365457", size = 1172442, upload-time = "2026-10-20T19:37:28.792Z" },
-    { url = "https://files.pythonhosted.org/packages/95/e0/338a68d002397fa896581ff3c8af6ca8c6cba259cda4da2496084b1b1785/numcodecs-0.17.1-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:d639064acc8f38184e763a5bfe6b5376361c3a79583c67a86a57424629a247c8", size = 979779, upload-time = "2026-10-20T19:37:30.651Z" },
-    { url = "https://files.pythonhosted.org/packages/73/72/ca2c75596fe84eba628510595d0b32395205ebf450870f07311adb9cd3e9/numcodecs-0.17.1-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:bfa4d91bacec65232d02402efb82ad08e8c49298e5358d03fe205691ffcca397", size = 1385001, upload-time = "2026-10-20T19:37:32.092Z" },
-    { url = "https://files.pythonhosted.org/packages/76/c7/e6b131d0240345bc523873b9f16b22aaca8319abdf0acef4247ccffb3cea/numcodecs-0.17.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8e3c08f6f4074eb92b3312efbf293afbbae5697d6b9d009435671a3a18e22ba5", size = 1437783, upload-time = "2026-10-20T19:37:33.861Z" },
-    { url = "https://files.pythonhosted.org/packages/8c/80/1fa323d38f42002bc3beb18ec3c5d1eecc8c3c703f497a9f0ea6ddf8e512/numcodecs-0.17.1-cp312-cp312-win_amd64.whl", hash = "sha256:f65d08e20e16430dfb2a21e6a1298b09f98a0ca08a2a9e7aec25a81e4b98b7e5", size = 1497112, upload-time = "2026-10-20T19:37:35.912Z" },
-    { url = "https://files.pythonhosted.org/packages/80/01/325b1b78c4602f808e4733e9f88ae4b3f15813c98c9a44d46d799e543bb9/numcodecs-0.17.1-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:6ca56ab612dbdfffa69c24ad510eaf3cdd794b40dd47144f96f7e0c890fd712c", size = 1171680, upload-time = "2026-10-20T19:37:37.23Z" },
-    { url = "https://files.pythonhosted.org/packages/fe/3c/b5350ec12911abfcc69f87113e00ee01beecda4d8550fa081e6a840a73be/numcodecs-0.17.1-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:0eca3c1c135890911971f6f31e66c9dbfdb28af780c8a53aeadb160478553cd8", size = 976932, upload-time = "2026-10-20T19:37:38.588Z" },
-    { url = "https://files.pythonhosted.org/packages/61/3e/59c7ba952edf8e822d76b6b7933c93e7eb5edb11e273162a338c4bcf6985/numcodecs-0.17.1-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:fed686b607d9c1afde8cd0b17d808e29d9a7c8d4ff2c12478456198f57b21e91", size = 1380146, upload-time = "2026-10-20T19:37:39.895Z" },
-    { url = "https://files.pythonhosted.org/packages/fb/66/d7ed1f3cf2acdd7066c79e5fbb4a71df275860df4e1951d4209c8a4bf446/numcodecs-0.17.1-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:3a67976c03dd62e1b6a5e938c61f643673a6a9a37e17800eca99d1a7ea3c89e2", size = 1431354, upload-time = "2026-10-20T19:37:41.298Z" },
-    { url = "https://files.pythonhosted.org/packages/26/80/ab38a26d5633da6c9217bfb04cc38025371d1e785fd6484aed56dd9a6f37/numcodecs-0.17.1-cp313-cp313-win_amd64.whl", hash = "sha256:a5cc666eba758ae20798c6bb1ce406d68db60e3fe0d65aa67e00d130aa1d00f0", size = 1493578, upload-time = "2026-10-20T19:37:42.997Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/67/67895d32e3db89d2c1dc2e2482ce609e99e70d2ace465e777f31ce688b82/numcodecs-0.18.0-cp312-cp312-macosx_10_13_x86_64.whl", hash = "sha256:f4d7c906cc2a106d75d5ed6846aee5116396466031f9e0265661dfce413b9713", size = 1209748, upload-time = "2026-12-23T20:27:04.766Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/c5/0263816076b6a3fa694e2f134e001e0a0195648baca6024e0f2db9830f8f/numcodecs-0.18.0-cp312-cp312-macosx_11_0_arm64.whl", hash = "sha256:da4589452129184ecb84a64542c6c0c408413c5c7e6839fc477f5f3e19e72e52", size = 1050291, upload-time = "2026-12-23T20:27:06.206Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/e4/0948dd69c7668810a47ebc05defcdfb8f44511f3c2fe80b6afacfc19f541/numcodecs-0.18.0-cp312-cp312-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:e1f40560e728782b08f7a03d1004b6f8ccd3db957acc9bbe2459be96e6311741", size = 1429524, upload-time = "2026-12-23T20:27:07.379Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/42/8bd166db98dcda0d657cd7ffc0463171eeb593486ef7c9c7e18c3edf65fc/numcodecs-0.18.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:fd96dace7439aa96d85728af6101ff42069189d9d1b3670e258e30d96d2f814c", size = 1480893, upload-time = "2026-12-23T20:27:08.537Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/cc/543d0ed11f3ebfd7cf63474d0706499a833dc1533d19e12eef5cc4ca3bfb/numcodecs-0.18.0-cp312-cp312-win_amd64.whl", hash = "sha256:802fda47a58bb4c1666959d67b565ab677eebb6848052660dd757d9c57386d3d", size = 1542184, upload-time = "2026-12-23T20:27:09.717Z" },
+    { url = "https://files.pythonhosted.org/packages/27/d8/815173a6d8ccdd51ac6e27b36ac6f6bf56682a501ddf0934123285dd228a/numcodecs-0.18.0-cp313-cp313-macosx_10_13_x86_64.whl", hash = "sha256:681b2fd399e0d49d3d3d65264023807a6e127dbb9641dd4cd72a8579e5143f6e", size = 1208968, upload-time = "2026-12-23T20:27:10.984Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/10/debfa111d9486b6e7be793a7f87d914cdf097f162a1d1e43aea6b3569f76/numcodecs-0.18.0-cp313-cp313-macosx_11_0_arm64.whl", hash = "sha256:8435c7f5512482d2cfacb11dca8f234430f65b398c2e43dce1868bdc9ad35f62", size = 1048021, upload-time = "2026-12-23T20:27:12.025Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/ec/95aa4a8eafbbbc3c339750e699da3c5a2fd1573baebede4b466b02dd7eba/numcodecs-0.18.0-cp313-cp313-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:6dcab8cdfbec3d8d09ce9cea7b73bb6b4dc20ee6cc11c38411e84218a55135f7", size = 1423955, upload-time = "2026-12-23T20:27:13.101Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/e6/6e73f30ccb4e891797b751c02f9c36830229f115085b0e471b58ed31f904/numcodecs-0.18.0-cp313-cp313-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:575ed928e7defe3e04f73725ea3baf7b617a3a05543da31a4bfbb438b8103b14", size = 1475294, upload-time = "2026-12-23T20:27:14.342Z" },
+    { url = "https://files.pythonhosted.org/packages/80/94/ee17400b46ce9d890459b65c8cc26a1432c2a0a4c5585bd28fdabcef6536/numcodecs-0.18.0-cp313-cp313-win_amd64.whl", hash = "sha256:b00891e1a37e9cab2cfa5be771a6558e49b4c2f9892756b910eb8785b3cd2222", size = 1533911, upload-time = "2026-12-23T20:27:15.348Z" },
 ]
 
 [[package]]
@@ -2693,9 +2424,8 @@ dependencies = [
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "setuptools" },
     { name = "uncertainties" },
-    { name = "xarray", version = "2026.7.0", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion' or extra != 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "xarray", version = "2026.12.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "xarray", version = "2026.12.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a0/82/3dc4b9e80746539f51c6d6afbaab02c4f8ce6fe8fc996079d14f6d864cd8/omas-0.95.2.tar.gz", hash = "sha256:7663711f5a7aa9405e11dab15013c99302789371bb91a3111740a1a96d4215b2", size = 29493330, upload-time = "2026-03-03T17:37:50.056Z" }
 wheels = [
@@ -3222,7 +2952,7 @@ name = "pytest-cov"
 version = "7.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "coverage", marker = "extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion' or extra != 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "coverage" },
     { name = "pluggy" },
     { name = "pytest" },
 ]
@@ -3602,21 +3332,22 @@ all = [
     { name = "freegs" },
     { name = "gymnasium" },
     { name = "h5py" },
-    { name = "imas-python", extra = ["netcdf"], marker = "extra == 'extra-12-scpn-control-all' or (extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "jax", version = "0.7.2", source = { registry = "https://pypi.org/simple" } },
-    { name = "jaxlib", version = "0.7.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "imas-python", extra = ["netcdf"] },
+    { name = "jax" },
+    { name = "jaxlib" },
     { name = "matplotlib" },
     { name = "mdsthin" },
     { name = "omas" },
     { name = "optuna" },
-    { name = "scpn-fusion", extra = ["ml"], marker = "extra == 'extra-12-scpn-control-all' or (extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "scpn-fusion", extra = ["ml"] },
     { name = "stable-baselines3" },
     { name = "streamlit" },
     { name = "torch" },
     { name = "websockets" },
-    { name = "xarray", version = "2026.7.0", source = { registry = "https://pypi.org/simple" } },
+    { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "xarray", version = "2026.12.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "z3-solver" },
-    { name = "zarr", version = "2.18.7", source = { registry = "https://pypi.org/simple" } },
+    { name = "zarr", marker = "python_full_version >= '3.12'" },
 ]
 benchmark = [
     { name = "freegs" },
@@ -3642,9 +3373,10 @@ dev = [
     { name = "torch" },
     { name = "types-jsonschema" },
     { name = "types-pyyaml" },
-    { name = "xarray", version = "2026.7.0", source = { registry = "https://pypi.org/simple" } },
+    { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "xarray", version = "2026.12.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "z3-solver" },
-    { name = "zarr", version = "2.18.7", source = { registry = "https://pypi.org/simple" } },
+    { name = "zarr", marker = "python_full_version >= '3.12'" },
 ]
 docs = [
     { name = "mkdocs" },
@@ -3659,7 +3391,7 @@ formal = [
     { name = "z3-solver" },
 ]
 fusion = [
-    { name = "scpn-fusion", extra = ["ml"], marker = "extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion' or extra != 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "scpn-fusion", extra = ["ml"] },
 ]
 fusion-data = [
     { name = "imas-python", extra = ["netcdf"] },
@@ -3672,24 +3404,20 @@ imas = [
     { name = "imas-python", extra = ["netcdf"] },
 ]
 jax = [
-    { name = "jax", version = "0.7.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion' or extra != 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "jax", version = "0.10.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "jax", version = "0.12.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "jaxlib", version = "0.7.2", source = { registry = "https://pypi.org/simple" }, marker = "extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion' or extra != 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "jaxlib", version = "0.10.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "jaxlib", version = "0.12.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "jax" },
+    { name = "jaxlib" },
 ]
 mast-acquisition = [
     { name = "fsspec" },
     { name = "s3fs" },
-    { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "xarray", version = "2026.12.0", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "zarr", version = "3.1.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "zarr", version = "3.4.2", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "xarray", version = "2026.12.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "zarr", marker = "python_full_version >= '3.12'" },
 ]
 mast-data = [
-    { name = "xarray", version = "2026.7.0", source = { registry = "https://pypi.org/simple" } },
-    { name = "zarr", version = "2.18.7", source = { registry = "https://pypi.org/simple" } },
+    { name = "xarray", version = "2026.9.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "xarray", version = "2026.12.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "zarr", marker = "python_full_version >= '3.12'" },
 ]
 ml = [
     { name = "torch" },
@@ -3748,7 +3476,7 @@ requires-dist = [
     { name = "mdsthin", marker = "extra == 'all'", specifier = ">=1.6.3" },
     { name = "mdsthin", marker = "extra == 'facility'", specifier = ">=1.6.3" },
     { name = "mkdocs", marker = "extra == 'docs'", specifier = ">=1.6.1,<2" },
-    { name = "mkdocs-material", marker = "extra == 'docs'", specifier = ">=9.7.7,<10" },
+    { name = "mkdocs-material", marker = "extra == 'docs'", specifier = ">=9.8.3,<10" },
     { name = "mkdocstrings", extras = ["python"], marker = "extra == 'docs'", specifier = ">=0.27" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.10" },
     { name = "numpy", specifier = ">=1.24" },
@@ -3760,8 +3488,8 @@ requires-dist = [
     { name = "osqp", specifier = ">=0.6" },
     { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=4.0" },
     { name = "pre-commit", marker = "extra == 'precommit'", specifier = ">=4.0" },
-    { name = "pydantic", specifier = ">=2.0" },
-    { name = "pymdown-extensions", marker = "extra == 'docs'", specifier = ">=10.0" },
+    { name = "pydantic", specifier = ">=2.14.2" },
+    { name = "pymdown-extensions", marker = "extra == 'docs'", specifier = ">=14.0" },
     { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0" },
     { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=5.0" },
     { name = "pyyaml", marker = "extra == 'dev'", specifier = ">=6.0.3,<7" },
@@ -3776,27 +3504,27 @@ requires-dist = [
     { name = "stable-baselines3", marker = "extra == 'all'", specifier = ">=2.8" },
     { name = "stable-baselines3", marker = "extra == 'dev'", specifier = ">=2.8" },
     { name = "stable-baselines3", marker = "extra == 'rl'", specifier = ">=2.8" },
-    { name = "streamlit", marker = "extra == 'all'", specifier = ">=1.20" },
-    { name = "streamlit", marker = "extra == 'dashboard'", specifier = ">=1.20" },
-    { name = "streamlit", marker = "extra == 'dev'", specifier = ">=1.20" },
-    { name = "torch", marker = "extra == 'all'", specifier = ">=2.0,<2.16" },
-    { name = "torch", marker = "extra == 'dev'", specifier = ">=2.0,<2.16" },
-    { name = "torch", marker = "extra == 'ml'", specifier = ">=2.0,<2.16" },
+    { name = "streamlit", marker = "extra == 'all'", specifier = ">=1.54" },
+    { name = "streamlit", marker = "extra == 'dashboard'", specifier = ">=1.54" },
+    { name = "streamlit", marker = "extra == 'dev'", specifier = ">=1.54" },
+    { name = "torch", marker = "extra == 'all'", specifier = ">=2.15,<2.16" },
+    { name = "torch", marker = "extra == 'dev'", specifier = ">=2.15,<2.16" },
+    { name = "torch", marker = "extra == 'ml'", specifier = ">=2.15,<2.16" },
     { name = "types-jsonschema", marker = "extra == 'dev'", specifier = ">=4.26" },
     { name = "types-pyyaml", marker = "extra == 'dev'", specifier = ">=6.0.12" },
-    { name = "websockets", marker = "extra == 'all'", specifier = ">=12.0" },
-    { name = "websockets", marker = "extra == 'ws'", specifier = ">=12.0" },
-    { name = "xarray", marker = "extra == 'all'", specifier = ">=2024.7,<2026.9" },
-    { name = "xarray", marker = "extra == 'dev'", specifier = ">=2024.7,<2026.9" },
+    { name = "websockets", marker = "extra == 'all'", specifier = ">=17.4" },
+    { name = "websockets", marker = "extra == 'ws'", specifier = ">=17.4" },
+    { name = "xarray", marker = "extra == 'all'", specifier = ">=2026.9,<2027" },
+    { name = "xarray", marker = "extra == 'dev'", specifier = ">=2026.9,<2027" },
     { name = "xarray", marker = "extra == 'mast-acquisition'", specifier = ">=2026.9,<2027" },
-    { name = "xarray", marker = "extra == 'mast-data'", specifier = ">=2024.7,<2026.9" },
+    { name = "xarray", marker = "extra == 'mast-data'", specifier = ">=2026.9,<2027" },
     { name = "z3-solver", marker = "extra == 'all'", specifier = ">=4.12" },
     { name = "z3-solver", marker = "extra == 'dev'", specifier = ">=4.12" },
     { name = "z3-solver", marker = "extra == 'formal'", specifier = ">=4.12" },
-    { name = "zarr", marker = "extra == 'all'", specifier = ">=2.18.7,<3" },
-    { name = "zarr", marker = "extra == 'dev'", specifier = ">=2.18.7,<3" },
-    { name = "zarr", marker = "extra == 'mast-acquisition'", specifier = ">=3.1.6,<4" },
-    { name = "zarr", marker = "extra == 'mast-data'", specifier = ">=2.18.7,<3" },
+    { name = "zarr", marker = "python_full_version >= '3.12' and extra == 'all'", specifier = ">=3.5,<4" },
+    { name = "zarr", marker = "python_full_version >= '3.12' and extra == 'dev'", specifier = ">=3.5,<4" },
+    { name = "zarr", marker = "python_full_version >= '3.12' and extra == 'mast-acquisition'", specifier = ">=3.5,<4" },
+    { name = "zarr", marker = "python_full_version >= '3.12' and extra == 'mast-data'", specifier = ">=3.5,<4" },
 ]
 provides-extras = ["viz", "dashboard", "hdf5", "ws", "formal", "ml", "facility", "jax", "fusion", "imas", "omas", "fusion-data", "mast-data", "mast-acquisition", "neuro", "studio", "nengo", "loihi", "rl", "tuning", "benchmark", "docs", "precommit", "all", "dev"]
 
@@ -3807,13 +3535,13 @@ source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
     { name = "matplotlib" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pandas" },
     { name = "pydantic" },
     { name = "requests" },
-    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "scipy", version = "1.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/3a/19/617888ab98ea0758f25e5eec70a563e9b1169e7c76cf5baa940ef43620a8/scpn_fusion-4.1.0.tar.gz", hash = "sha256:f3ddf6ab05c6e0b77b0a6eb31a60d25fdff55cef84273c56ff2d18bb37c89ce2", size = 17126376, upload-time = "2026-11-12T15:32:43.567Z" }
 wheels = [
@@ -3822,8 +3550,8 @@ wheels = [
 
 [package.optional-dependencies]
 ml = [
-    { name = "jax", version = "0.7.2", source = { registry = "https://pypi.org/simple" } },
-    { name = "jaxlib", version = "0.7.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "jax" },
+    { name = "jaxlib" },
 ]
 
 [[package]]
@@ -4368,32 +4096,6 @@ wheels = [
 
 [[package]]
 name = "xarray"
-version = "2026.7.0"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "packaging", marker = "extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion' or extra != 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "pandas", marker = "extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion' or extra != 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-data'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/ea/96/3f7bdd00e505ec3698903415b30135024703e017b28c6b61f98da3193b0d/xarray-2026.7.0.tar.gz", hash = "sha256:361b495928fdbf5b58d0969bb6775339019da5e93ca74d61ddf4eb5edd6ce604", size = 3145348, upload-time = "2026-07-09T17:38:26.515Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/57/5b/28365212062939d213802e5e5fe855cdb231e1c2a93254ba1690066504e3/xarray-2026.7.0-py3-none-any.whl", hash = "sha256:bf9dd130b93806dc78e90c1b7ac24851b31557b888674c53622235691cf21824", size = 1426778, upload-time = "2026-07-09T17:38:24.224Z" },
-]
-
-[[package]]
-name = "xarray"
 version = "2026.9.0"
 source = { registry = "https://pypi.org/simple" }
 resolution-markers = [
@@ -4402,9 +4104,9 @@ resolution-markers = [
     "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "packaging", marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "pandas", marker = "(python_full_version < '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" } },
+    { name = "packaging" },
+    { name = "pandas" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ff/f5/781c70b234f54e0401f4f7c4427a7486da38d50dbb138c7d7c55144b3d86/xarray-2026.9.0.tar.gz", hash = "sha256:6abc69694c22fa1f0fb2f357ff4e41d88beb4477ed71091f944b7dbf67ed54fe", size = 3176922, upload-time = "2026-09-29T23:06:25.807Z" }
 wheels = [
@@ -4424,9 +4126,9 @@ resolution-markers = [
     "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
 ]
 dependencies = [
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "packaging", marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "pandas", marker = "(python_full_version >= '3.12' or extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "packaging" },
+    { name = "pandas" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a2/b7/ab70e74ea8f2f54e3234b0cd55da6d08c7a9fc631bca6af16dd4650819b1/xarray-2026.12.0.tar.gz", hash = "sha256:1daa1b3e66faf64499048192d11c5e636e76c20ffa396ff25d9cad93232a3e89", size = 3289150, upload-time = "2026-12-03T09:11:46.294Z" }
 wheels = [
@@ -4609,75 +4311,18 @@ wheels = [
 
 [[package]]
 name = "zarr"
-version = "2.18.7"
+version = "3.5.0"
 source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
 dependencies = [
-    { name = "asciitree" },
-    { name = "fasteners", marker = "sys_platform != 'emscripten'" },
-    { name = "numcodecs", version = "0.15.2", source = { registry = "https://pypi.org/simple" } },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12' and extra != 'extra-12-scpn-control-mast-acquisition' or (extra == 'extra-12-scpn-control-all' or extra == 'extra-12-scpn-control-dev' or extra == 'extra-12-scpn-control-fusion') and extra == 'extra-12-scpn-control-mast-acquisition' or extra == 'extra-12-scpn-control-mast-acquisition' and extra == 'extra-12-scpn-control-mast-data'" },
+    { name = "donfig" },
+    { name = "google-crc32c" },
+    { name = "msgspec" },
+    { name = "numcodecs" },
+    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" } },
+    { name = "packaging" },
+    { name = "typing-extensions" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/da/1d/01cf9e3ab2d85190278efc3fca9f68563de35ae30ee59e7640e3af98abe3/zarr-2.18.7.tar.gz", hash = "sha256:b2b8f66f14dac4af66b180d2338819981b981f70e196c9a66e6bfaa9e59572f5", size = 3604558, upload-time = "2025-04-09T07:59:28.482Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/7d/bc/7f7e36dc8c4eb768cea0f234f190623fd3370a1483524301eed82170827d/zarr-3.5.0.tar.gz", hash = "sha256:253a8f901a9447c48a33108bdd82159c33b5ec0fba398f1e693f387653076477", size = 1040884, upload-time = "2026-12-23T21:42:14.798Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5e/d8/9ffd8c237b3559945bb52103cf0eed64ea098f7b7f573f8d2962ef27b4b2/zarr-2.18.7-py3-none-any.whl", hash = "sha256:ac3dc4033e9ae4e9d7b5e27c97ea3eaf1003cc0a07f010bd83d5134bf8c4b223", size = 211273, upload-time = "2025-04-09T07:59:27.039Z" },
-]
-
-[[package]]
-name = "zarr"
-version = "3.1.6"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version < '3.12' and sys_platform == 'win32'",
-    "python_full_version < '3.12' and sys_platform == 'emscripten'",
-    "python_full_version < '3.12' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "donfig", marker = "python_full_version < '3.12'" },
-    { name = "google-crc32c", marker = "python_full_version < '3.12'" },
-    { name = "numcodecs", version = "0.16.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
-    { name = "packaging", marker = "python_full_version < '3.12'" },
-    { name = "typing-extensions", marker = "python_full_version < '3.12'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/31/5a/b8a0cf39a14c770c30bd1f2d120c54000c8cd9e84e8e79f38d9a7ce58071/zarr-3.1.6.tar.gz", hash = "sha256:d95e72cbea4b90e9a70679468b8266400331756232576ae2b43400ac5108d0eb", size = 386531, upload-time = "2026-03-23T17:25:18.748Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/de/7c/ba8ca8cbe9dbef8e83a95fc208fed8e6686c98b4719aaa0aa7f3d31fe390/zarr-3.1.6-py3-none-any.whl", hash = "sha256:b5a82c5079d1c3d4ee8f06746fa3b9a98a7d804300fa3f4be154362a33e1207e", size = 295655, upload-time = "2026-03-23T17:25:17.189Z" },
-]
-
-[[package]]
-name = "zarr"
-version = "3.4.2"
-source = { registry = "https://pypi.org/simple" }
-resolution-markers = [
-    "python_full_version >= '3.13' and sys_platform == 'win32'",
-    "python_full_version >= '3.13' and sys_platform == 'emscripten'",
-    "python_full_version >= '3.13' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'win32'",
-    "python_full_version == '3.12.*' and sys_platform == 'emscripten'",
-    "python_full_version == '3.12.*' and sys_platform != 'emscripten' and sys_platform != 'win32'",
-]
-dependencies = [
-    { name = "donfig", marker = "python_full_version >= '3.12'" },
-    { name = "google-crc32c", marker = "python_full_version >= '3.12'" },
-    { name = "msgspec", marker = "python_full_version >= '3.12'" },
-    { name = "numcodecs", version = "0.17.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "numpy", version = "2.5.5", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "packaging", marker = "python_full_version >= '3.12'" },
-    { name = "typing-extensions", marker = "python_full_version >= '3.12'" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/de/cc/6667f7b90476aea8ee201f4f2f3bfec7d0032389b77afe02f0ed3d2e3d33/zarr-3.4.2.tar.gz", hash = "sha256:645d64f292f457120fc0ca18dbe38f665b4c21aaea38a2a88b5eead8f06f3d28", size = 943610, upload-time = "2026-10-27T15:31:09.825Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/8b/19/56f6907c420c54c7c81a648a266bd047882515fd5182ad432d5e6ca2d545/zarr-3.4.2-py3-none-any.whl", hash = "sha256:a21530a931ac3123b4a4aa17146d11eb9ace227733650d5efbebbbfe38053428", size = 410801, upload-time = "2026-10-27T15:31:08.148Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/c9/bf9b559a06eb9e608b68e7d78ad2a0f3910b0e3896156a8e47b1e3b4ac68/zarr-3.5.0-py3-none-any.whl", hash = "sha256:6f527e4277619efc3633ee88927020254e1ae0d82cace93696c8a87f6a6b590a", size = 437821, upload-time = "2026-12-23T21:42:13.227Z" },
 ]

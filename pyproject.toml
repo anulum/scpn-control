@@ -6,7 +6,7 @@
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Python project metadata.
 [build-system]
-requires = ["setuptools==84.0.0", "wheel==0.48.0"]
+requires = ["setuptools==84.2.1", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -35,18 +35,10 @@ dependencies = [
     "scipy>=1.10",
     "osqp>=0.6",
     "click>=8.0",
-    "pydantic>=2.0",
+    "pydantic>=2.14.2",
     "scpn-phase-orchestrator>=1.6.0,<1.7",
 ]
 requires-python = ">=3.11.5,<3.14"
-
-[tool.uv]
-conflicts = [
-    [{extra = "mast-acquisition"}, {extra = "all"}],
-    [{extra = "mast-acquisition"}, {extra = "dev"}],
-    [{extra = "mast-acquisition"}, {extra = "mast-data"}],
-    [{extra = "mast-acquisition"}, {extra = "fusion"}],
-]
 
 [project.urls]
 Homepage = "https://github.com/anulum/scpn-control"
@@ -58,21 +50,22 @@ Changelog = "https://github.com/anulum/scpn-control/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 viz = ["matplotlib>=3.5"]
-dashboard = ["streamlit>=1.20", "matplotlib>=3.5"]
+dashboard = ["streamlit>=1.54", "matplotlib>=3.5"]
 hdf5 = ["h5py>=3.0"]
-ws = ["websockets>=12.0"]
+ws = ["websockets>=17.4"]
 formal = ["z3-solver>=4.12"]
-ml = ["torch>=2.0,<2.16"]  # 2.16 removed torch.jit.script, which the TorchScript rollout needs
+ml = ["torch>=2.15,<2.16"]  # 2.16 removed torch.jit.script, which the TorchScript rollout needs
 facility = ["mdsthin>=1.6.3"]
 jax = ["jax>=0.4.20", "jaxlib>=0.4.20"]
 fusion = ["scpn-fusion[ml]>=4.1,<5.0"]  # FUSION-owned IDA free-boundary solver facade; FUSION's ml extra brings the JAX range it supports
 imas = ["imas-python[netcdf]>=2.3,<3"]
 omas = ["omas>=0.95,<1"]
 fusion-data = ["imas-python[netcdf]>=2.3,<3", "omas>=0.95,<1"]
-mast-data = ["xarray>=2024.7,<2026.9", "zarr>=2.18.7,<3"]
+# Security floor for Zarr and the numcodecs it brings; the repaired releases need Python 3.12.
+mast-data = ["xarray>=2026.9,<2027", "zarr>=3.5,<4; python_version >= '3.12'"]
 mast-acquisition = [
     "xarray>=2026.9,<2027",
-    "zarr>=3.1.6,<4",
+    "zarr>=3.5,<4; python_version >= '3.12'",
     "fsspec>=2026.9,<2027",
     "s3fs>=2026.9,<2027",
 ]
@@ -85,19 +78,19 @@ tuning = ["optuna>=3.0"]  # Bayesian gain tuning (scpn_control.control.controlle
 benchmark = ["freegs>=0.6"]
 docs = [
     "mkdocs>=1.6.1,<2",
-    "mkdocs-material>=9.7.7,<10",
+    "mkdocs-material>=9.8.3,<10",
     "mkdocstrings[python]>=0.27",
-    "pymdown-extensions>=10.0",
+    "pymdown-extensions>=14.0",
 ]
 precommit = ["pre-commit>=4.0"]
 all = [
-    "xarray>=2024.7,<2026.9",
-    "zarr>=2.18.7,<3",
+    "xarray>=2026.9,<2027",
+    "zarr>=3.5,<4; python_version >= '3.12'",
     "matplotlib>=3.5",
-    "streamlit>=1.20",
+    "streamlit>=1.54",
     "h5py>=3.0",
-    "websockets>=12.0",
-    "torch>=2.0,<2.16",
+    "websockets>=17.4",
+    "torch>=2.15,<2.16",
     "mdsthin>=1.6.3",
     "jax>=0.4.20",
     "jaxlib>=0.4.20",
@@ -111,8 +104,8 @@ all = [
     "omas>=0.95,<1",
 ]
 dev = [
-    "xarray>=2024.7,<2026.9",
-    "zarr>=2.18.7,<3",
+    "xarray>=2026.9,<2027",
+    "zarr>=3.5,<4; python_version >= '3.12'",
     "pytest>=7.0",
     "pytest-cov>=5.0",
     "hypothesis>=6.0",
@@ -121,8 +114,8 @@ dev = [
     "ruff>=0.4",
     "bandit>=1.7",
     "matplotlib>=3.5",
-    "streamlit>=1.20",
-    "torch>=2.0,<2.16",
+    "streamlit>=1.54",
+    "torch>=2.15,<2.16",
     "stable-baselines3>=2.8",
     "gymnasium>=1.2.3",
     "pre-commit>=4.0",

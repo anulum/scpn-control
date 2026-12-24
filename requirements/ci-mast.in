@@ -7,5 +7,6 @@
 # SCPN Control — Real MAST Zarr conversion test dependencies.
 
 -c ci-deps.txt
-xarray>=2024.7,<2026.9
-zarr>=2.18.7,<3
+# The repaired releases of zarr and numcodecs need Python 3.12.
+xarray>=2026.9,<2027
+zarr>=3.5,<4; python_version >= '3.12'

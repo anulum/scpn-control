@@ -7463,13 +7463,13 @@ historical source-module names remain explicit reexports. The report's fixed
 policy. Caller-supplied native adapters, matching digests, successful software
 checks and a complete report do not authenticate original data or admit training.
 The retained DEFUSE access/range text is historical policy rather than a current
-network observation. Install the `mast-acquisition` extra in a separate source
-checkout environment for Zarr 3, xarray, fsspec and s3fs. The `mast-data`, `all`
-and `dev` extras constrain Zarr 2 for the captured-store conversion profile and
-cannot be combined with `mast-acquisition` in one environment. Package resolution
-selects a Zarr release compatible with the supported Python interpreter; recent
-Zarr releases require NumPy 2. Installation does not establish live source
-availability or scientific training admission.
+network observation. Install the `mast-acquisition` extra in a source checkout on
+Python 3.12 or later for Zarr 3.5, xarray, fsspec and s3fs. The `mast-data`, `all`
+and `dev` extras bring the same Zarr and xarray for the captured-store conversion,
+so one environment can hold them all. On Python 3.11 the extras leave Zarr out,
+because the repaired releases of Zarr and numcodecs do not support it.
+Installation does not establish live source availability or scientific training
+admission.
 
 ```python
 from validation.acquire_mast_disruption_shots import parse_shots, SourceGenerationPin
