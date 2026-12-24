@@ -15,6 +15,7 @@ import re
 import subprocess
 import sys
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -376,6 +377,19 @@ _SPDX_TAG = "SPDX-License-" + "Identifier:"
 LICENCE = "AGPL-3.0-or-later"
 
 
+def _end_year(text: str, concepts: str, code: str) -> int:
+    """Return the end year that both ownership lines in ``text`` share.
+
+    A file carries the year of its last change. So every year from 2026 to the
+    current one is right, and a year that has not begun is not.
+    """
+    years = [re.findall(re.escape(line).replace("YEAR", r"(\d{4})"), text) for line in (concepts, code)]
+    assert len(years[0]) == 1 and years[0] == years[1], years
+    year = int(years[0][0])
+    assert 2026 <= year <= datetime.now(UTC).year
+    return year
+
+
 def _split_license_notice() -> tuple[str, list[str]]:
     """Return the LICENSE text with the FSF placeholder restored, and the project notice lines."""
     text = (ROOT / "LICENSE").read_text(encoding="utf-8")
@@ -390,12 +404,12 @@ def test_root_license_is_the_standard_agpl_text_with_this_project_notice() -> No
 
     assert hashlib.sha256(standard.encode("utf-8")).hexdigest() == FSF_AGPL_SHA256
     assert notice[0].startswith("    SCPN Control — ")
-    for line in (
-        "© Concepts 1996–2026 Miroslav Šotek. All rights reserved.",
-        "© Code 2020–2026 Miroslav Šotek. All rights reserved.",
-        f"{_SPDX_TAG} {LICENCE}",
-    ):
-        assert f"    {line}" in notice
+    assert _end_year(
+        "\n".join(notice),
+        "    © Concepts 1996–YEAR Miroslav Šotek. All rights reserved.",
+        "    © Code 2020–YEAR Miroslav Šotek. All rights reserved.",
+    )
+    assert f"    {_SPDX_TAG} {LICENCE}" in notice
     for other_project in ("Fusion", "Quantum", "Phase Orchestrator", "Studio"):
         assert all(other_project not in line for line in notice)
 
@@ -416,8 +430,7 @@ def test_licence_is_declared_identically_on_every_metadata_surface() -> None:
     for manifest in cargo_manifests:
         cargo = tomllib.loads(manifest.read_text(encoding="utf-8"))
         assert cargo["package"]["license"] == LICENCE, manifest
-    assert "© Concepts 1996–2026 Miroslav Šotek." in notice
-    assert "© Code 2020–2026 Miroslav Šotek." in notice
+    assert _end_year(notice, "© Concepts 1996–YEAR Miroslav Šotek.", "© Code 2020–YEAR Miroslav Šotek.")
 
 
 def test_tracked_files_use_valid_spdx_lines_and_the_canonical_start_year() -> None:

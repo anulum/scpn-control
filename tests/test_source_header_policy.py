@@ -14,6 +14,7 @@ import json
 import subprocess
 import sys
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -121,6 +122,76 @@ def test_exact_headers_accept_directive_and_reject_identity_drift(tmp_path: Path
     finding = check_source_headers.header_finding(tmp_path, relative)
     assert finding is not None
     assert finding.category == "header_mismatch"
+
+
+@pytest.mark.parametrize("relative", [Path("probe.py"), Path("probe.lean"), Path("probe.html"), Path("probe.rs")])
+@pytest.mark.parametrize(
+    ("concepts", "code", "checked_in", "accepted"),
+    [
+        (2026, 2026, 2026, True),
+        (2026, 2026, 2027, True),
+        (2027, 2027, 2027, True),
+        (2027, 2027, 2028, True),
+        (2027, 2027, 2026, False),
+        (2025, 2025, 2027, False),
+        (2027, 2026, 2027, False),
+        (2026, 2027, 2027, False),
+    ],
+)
+def test_a_header_states_the_year_of_the_last_change(
+    tmp_path: Path, relative: Path, concepts: int, code: int, checked_in: int, accepted: bool
+) -> None:
+    """Both lines state one year from 2026 to the year of the check, never a later one.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Isolated physical policy/source allocation outside the checkout.
+    relative : Path
+        File name whose suffix selects the format.
+    concepts, code : int
+        End years written into the two ownership lines.
+    checked_in : int
+        Year of the check.
+    accepted : bool
+        Whether the gate accepts the file.
+    """
+    written = [
+        first if "© Concepts" in first else second
+        for first, second in zip(
+            check_source_headers.expected_header(relative, "Year probe.", year=concepts),
+            check_source_headers.expected_header(relative, "Year probe.", year=code),
+            strict=True,
+        )
+    ]
+    (tmp_path / relative).write_text("\n".join([*written, ""]), encoding="utf-8")
+
+    finding = check_source_headers.header_finding(tmp_path, relative, current_year=checked_in)
+
+    assert (finding is None) is accepted
+    if finding is not None:
+        assert finding.category == "header_mismatch"
+
+
+def test_the_command_judges_by_the_current_year(tmp_path: Path) -> None:
+    """Without a stated year the rendered header and the check use the UTC year.
+
+    Parameters
+    ----------
+    tmp_path : Path
+        Isolated physical policy/source allocation outside the checkout.
+    """
+    relative = Path("probe.py")
+    before = datetime.now(UTC).year
+    rendered = check_source_headers.expected_header(relative, "Year probe.")
+    after = datetime.now(UTC).year
+    assert rendered[2] in {f"# © Concepts 1996–{year} Miroslav Šotek. All rights reserved." for year in (before, after)}
+
+    (tmp_path / relative).write_text("\n".join([*rendered, ""]), encoding="utf-8")
+    assert check_source_headers.header_finding(tmp_path, relative) is None
+    early = check_source_headers.expected_header(relative, "Year probe.", year=after + 1)
+    (tmp_path / relative).write_text("\n".join([*early, ""]), encoding="utf-8")
+    assert check_source_headers.header_finding(tmp_path, relative) is not None
 
 
 @pytest.mark.parametrize(

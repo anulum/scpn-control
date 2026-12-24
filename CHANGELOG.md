@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-24 — headers carry the year of the last change
+
+- `tools/check_source_headers.py` knew the end year 2026 only, so it would have refused every file written after the
+  turn of the year. It now accepts each year from 2026 to the current one in UTC, the same in both ownership lines, and
+  refuses a year that has not begun. An unchanged file keeps its year. `expected_header` takes the year as an option.
+- A fuzz report states the year in which it was made. The capability manifest keeps its year until its content changes.
+- The manifest of an MDSplus acquisition gave 1998 as the first year. It gives 1996 like every other file.
+
 ### Fixed — 2026-12-23 — PyTorch stays below 2.16, which removed TorchScript
 
 - The `ml`, `all` and `dev` extras admit `torch>=2.0,<2.16`, and the locks hold PyTorch 2.15.0. PyTorch 2.16 removed

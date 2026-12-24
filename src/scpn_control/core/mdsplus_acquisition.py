@@ -134,7 +134,7 @@ def acquire_mdsplus_shot(
     dataset_id = f"{tree.lower()}-{int(shot)}-mdsplus"
     manifest = {
         "spdx_license_id": "AGPL-3.0-or-later",
-        "copyright": "Copyright (C) 1998-2026 Miroslav Sotek. All rights reserved.",
+        "copyright": f"Copyright (C) 1996-{datetime.now(UTC).year} Miroslav Sotek. All rights reserved.",
         "contact": "www.anulum.li | protoscience@anulum.li",
         "orcid": "https://orcid.org/0009-0009-3560-0851",
         "schema_version": "1.0",

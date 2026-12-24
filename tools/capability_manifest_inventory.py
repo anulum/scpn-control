@@ -16,8 +16,10 @@ scientific accuracy, benchmark performance, test success or publication.
 from __future__ import annotations
 
 import ast
+import json
 import re
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -252,12 +254,6 @@ def build_manifest(repo_root: Path | str | None = None) -> dict[str, Any]:
     manifest = {
         "$schema": config["schema_version"],
         "spdx_license_identifier": "AGPL-3.0-or-later",
-        "copyright": {
-            "concepts": "© Concepts 1996–2026 Miroslav Šotek. All rights reserved.",
-            "code": "© Code 2020–2026 Miroslav Šotek. All rights reserved.",
-            "orcid": "0009-0009-3560-0851",
-            "contact": "www.anulum.li | protoscience@anulum.li",
-        },
         "project": project_metadata,
         "python": {
             "source_roots": list(paths["source_roots"]),
@@ -289,7 +285,51 @@ def build_manifest(repo_root: Path | str | None = None) -> dict[str, Any]:
         },
     }
     validate_manifest(manifest)
+    snapshot = repo_root / paths["json_output"]
+    manifest["copyright"] = ownership(ownership_year(snapshot, manifest, datetime.now(UTC).year))
     return manifest
+
+
+def ownership(year: int) -> dict[str, str]:
+    """Return the ownership block of an inventory last changed in ``year``."""
+    return {
+        "concepts": f"© Concepts 1996–{year} Miroslav Šotek. All rights reserved.",
+        "code": f"© Code 2020–{year} Miroslav Šotek. All rights reserved.",
+        "orcid": "0009-0009-3560-0851",
+        "contact": "www.anulum.li | protoscience@anulum.li",
+    }
+
+
+def ownership_year(snapshot: Path, inventory: dict[str, Any], current_year: int) -> int:
+    """Return the end year of an inventory: the year in which its content last changed.
+
+    Parameters
+    ----------
+    snapshot
+        Published JSON inventory; it may be absent.
+    inventory
+        Fresh inventory without its ownership block.
+    current_year
+        Year of the comparison.
+
+    Returns
+    -------
+    int
+        The year stated by the snapshot if the snapshot records the same
+        inventory with a year from 2026 to ``current_year``. Otherwise
+        ``current_year``: the snapshot is absent, unreadable as JSON or stale.
+        So the turn of the year alone never makes a snapshot stale.
+    """
+    if not snapshot.is_file():
+        return current_year
+    try:
+        published = json.loads(snapshot.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return current_year
+    for year in range(2026, current_year):
+        if published == {**inventory, "copyright": ownership(year)}:
+            return year
+    return current_year
 
 
 def validate_manifest(manifest: dict[str, Any]) -> None:

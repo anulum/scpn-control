@@ -1,15 +1,15 @@
 {
-  "total": 5214,
+  "total": 5196,
   "scope": [
     "tests",
     "tools",
     "validation"
   ],
   "by_code": {
-    "D100": 98,
-    "D101": 510,
-    "D102": 1895,
-    "D103": 2646,
+    "D100": 97,
+    "D101": 508,
+    "D102": 1893,
+    "D103": 2633,
     "D200": 6,
     "D205": 47,
     "D400": 3,
@@ -691,12 +691,6 @@
     "tests/test_marfe_onset_validation.py": {
       "D103": 21
     },
-    "tests/test_mdsplus_acquisition.py": {
-      "D100": 1,
-      "D101": 2,
-      "D102": 2,
-      "D103": 13
-    },
     "tests/test_mesh_convergence.py": {
       "D205": 1
     },
@@ -1329,7 +1323,6 @@
     "tests/test_lyapunov_guard.py": "33bef7b96756e8781639e43cbd803c4085edc9ff81072ed03ad4d29f70265c14",
     "tests/test_marfe.py": "797df4193f9f3f2146c4433d9b9f21866dbfd9a9b144ef0f83ae7ec22903c6fa",
     "tests/test_marfe_onset_validation.py": "2bf6012470eaaef46f72d1e58295205a4a36fb2b76ebcf2ad56afdcb1769614d",
-    "tests/test_mdsplus_acquisition.py": "f313b85de2f16de5c18e27b5b340f568f579750b5a72b81beac3ab6cc8d93d23",
     "tests/test_mesh_convergence.py": "c41ad21c190a0f8026429c3ab2013013862af6febd279abcd1c260c4f6231932",
     "tests/test_mhd_stability_validation.py": "c3f3cfd4efe6078ed63154539e94a970de0ddf68cee95a38155322a0231219e5",
     "tests/test_mms_convergence.py": "e95b420b4d002a2473b4d5e29bd72b4e2dfb17d2e9e5c5e949a816b3bdceff60",

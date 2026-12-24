@@ -6980,13 +6980,17 @@ names and sorts native paths.
 `("unclassified", "")`, using enforced precedence and then exemption order.
 Classification performs no I/O, root resolution or policy revalidation.
 
-`expected_header(path: Path, purpose: str) -> list[str]` renders the six exact
-identity fields and a purpose. Lean uses a nine-line block; HTML uses seven
+`identity_lines(year: int) -> tuple[str, ...]` returns the six identity fields of
+a file last changed in that year.
+`expected_header(path: Path, purpose: str, *, year: int | None = None) -> list[str]`
+renders them and a purpose; without a year it takes the current one in UTC. Lean uses a nine-line block; HTML uses seven
 individual comments; C/C++/JavaScript/Rust/TypeScript use slash comments;
 other suffixes use hash comments. The renderer does not validate the purpose.
-`header_finding(root: Path, path: Path) -> Finding | None` reads current UTF-8
-bytes, accepts one leading shebang, one leading `---` in YAML and native newline spellings, and requires
-exact identity plus nonblank purpose with native closing syntax. Later content
+`header_finding(root: Path, path: Path, *, current_year: int | None = None) -> Finding | None`
+reads current UTF-8 bytes, accepts one leading shebang, one leading `---` in YAML and native newline spellings, and requires
+exact identity plus nonblank purpose with native closing syntax. A file carries
+the year of its last change: both ownership lines state the same end year, from
+2026 to the current one, and an unchanged file keeps its year. Later content
 is ignored. Invalid text produces `header_mismatch`; non-UTF-8 source content
 produces `non_utf8_enforced`; native file errors propagate.
 

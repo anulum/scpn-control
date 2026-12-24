@@ -17,24 +17,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tomllib
 from collections import Counter
 from dataclasses import dataclass
+from datetime import UTC, datetime
 from pathlib import Path, PurePosixPath
 from typing import Final, TypedDict
 
 ROOT: Final = Path(__file__).resolve().parents[1]
 DEFAULT_POLICY: Final = ROOT / "tools/source_header_policy.toml"
-EXPECTED: Final = (
-    "SPDX-License-Identifier: AGPL-3.0-or-later",
-    "Commercial license available",
-    "© Concepts 1996–2026 Miroslav Šotek. All rights reserved.",
-    "© Code 2020–2026 Miroslav Šotek. All rights reserved.",
-    "ORCID: 0009-0009-3560-0851",
-    "Contact: www.anulum.li | protoscience@anulum.li",
-)
+FIRST_END_YEAR: Final = 2026
+"""End year of the headers written before the year became part of the rule."""
 SLASH_SUFFIXES: Final = frozenset({".cpp", ".h", ".js", ".mjs", ".rs", ".ts", ".tsx"})
 
 
@@ -422,7 +418,31 @@ def classify(path: Path, policy: Policy) -> tuple[str, str]:
     return "unclassified", ""
 
 
-def expected_header(path: Path, purpose: str) -> list[str]:
+def identity_lines(year: int) -> tuple[str, ...]:
+    """Return the six identity lines of a file last changed in ``year``.
+
+    Parameters
+    ----------
+    year : int
+        End year of both ownership lines; it is not validated here.
+
+    Returns
+    -------
+    tuple[str, ...]
+        Licence, commercial notice, two ownership lines, ORCID and contact,
+        without comment markers.
+    """
+    return (
+        "SPDX-License-Identifier: AGPL-3.0-or-later",
+        "Commercial license available",
+        f"© Concepts 1996–{year} Miroslav Šotek. All rights reserved.",
+        f"© Code 2020–{year} Miroslav Šotek. All rights reserved.",
+        "ORCID: 0009-0009-3560-0851",
+        "Contact: www.anulum.li | protoscience@anulum.li",
+    )
+
+
+def expected_header(path: Path, purpose: str, *, year: int | None = None) -> list[str]:
     """Render the exact native syntax for seven semantic header fields.
 
     Parameters
@@ -432,6 +452,8 @@ def expected_header(path: Path, purpose: str) -> list[str]:
         ``.cpp/.h/.js/.mjs/.rs/.ts/.tsx`` and hash comments otherwise.
     purpose : str
         Text following ``SCPN Control — ``; rendering does not validate it.
+    year : int or None, optional
+        End year of the ownership lines; None takes the current UTC year.
 
     Returns
     -------
@@ -444,7 +466,7 @@ def expected_header(path: Path, purpose: str) -> list[str]:
     No file is read or written. A blank or multiline purpose can render a
     header rejected by ``header_finding``; this renderer is not admission.
     """
-    content = [*EXPECTED, f"SCPN Control — {purpose}"]
+    content = [*identity_lines(_utc_year() if year is None else year), f"SCPN Control — {purpose}"]
     suffix = path.suffix.casefold()
     if suffix == ".lean":
         return ["/-", *content, "-/"]
@@ -454,7 +476,37 @@ def expected_header(path: Path, purpose: str) -> list[str]:
     return [f"{marker} {line}" for line in content]
 
 
-def header_finding(root: Path, path: Path) -> Finding | None:
+def _utc_year() -> int:
+    """Return the current year in UTC."""
+    return datetime.now(UTC).year
+
+
+def _end_year(lines: list[str], current: int) -> int:
+    """Return the end year that a header states, or the current one.
+
+    Parameters
+    ----------
+    lines : list[str]
+        First physical lines of a file.
+    current : int
+        Year of the check.
+
+    Returns
+    -------
+    int
+        The year in the concepts line if it lies between ``FIRST_END_YEAR`` and
+        ``current``. Otherwise ``current``, so that the comparison with the
+        rendered header refuses a missing, older or future year.
+    """
+    for line in lines:
+        stated = re.search(r"© Concepts 1996–([0-9]{4}) ", line)
+        if stated is not None:
+            year = int(stated.group(1))
+            return year if FIRST_END_YEAR <= year <= current else current
+    return current
+
+
+def header_finding(root: Path, path: Path, *, current_year: int | None = None) -> Finding | None:
     """Check current UTF-8 file bytes for exact native header semantics.
 
     Parameters
@@ -464,6 +516,8 @@ def header_finding(root: Path, path: Path) -> Finding | None:
     path : Path
         File path and reported diagnostic spelling. The function does not check
         whether the file is tracked or belongs to enforced scope.
+    current_year : int or None, optional
+        Year of the check; None takes the current UTC year.
 
     Returns
     -------
@@ -480,7 +534,9 @@ def header_finding(root: Path, path: Path) -> Finding | None:
     -----
     One leading shebang is accepted, and in a YAML file one leading ``---``,
     which pnpm 12 needs as the first line of its lock. ``splitlines`` accepts native newline
-    spellings; the six identity lines are exact. The final purpose must have
+    spellings; the six identity lines are exact. A file carries the year of its
+    last change: both ownership lines state the same end year, from 2026 to the
+    current one. The final purpose must have
     the native prefix/closing syntax and nonblank text. Later file content is
     ignored. This read follows native path/symlink behaviour without containment,
     legal-content review, mutation or atomic snapshot guarantees.
@@ -490,11 +546,12 @@ def header_finding(root: Path, path: Path) -> Finding | None:
     except UnicodeDecodeError:
         return Finding(str(path), "non_utf8_enforced", "enforced file is not UTF-8 text")
     suffix = path.suffix.casefold()
+    year = _end_year(lines[:10], _utc_year() if current_year is None else current_year)
     first = lines[0] if lines else ""
     offset = 1 if first.startswith("#!") or (first == "---" and suffix in {".yaml", ".yml"}) else 0
     if suffix == ".lean":
         actual = lines[offset : offset + 9]
-        expected = expected_header(path, "<purpose>")
+        expected = expected_header(path, "<purpose>", year=year)
         prefix = expected[:-2]
         valid = (
             len(actual) == 9
@@ -505,7 +562,7 @@ def header_finding(root: Path, path: Path) -> Finding | None:
         )
     else:
         actual = lines[offset : offset + 7]
-        expected = expected_header(path, "<purpose>")
+        expected = expected_header(path, "<purpose>", year=year)
         purpose_prefix = "<!-- SCPN Control — " if suffix == ".html" else expected[6].removesuffix("<purpose>")
         purpose_suffix = " -->" if suffix == ".html" else ""
         valid = (

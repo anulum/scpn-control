@@ -420,6 +420,9 @@ def test_markdown_renders_table_and_failures() -> None:
     body = _markdown(clean)
     assert "libFuzzer Campaign Evidence" in body
     assert "`config_json`" in body
+    assert "© Concepts 1996–2026 " in body and "© Code 2020–2026 " in body
+    later = _markdown({**clean, "generated_utc": "2027-01-01T00:00:00Z"})
+    assert "© Concepts 1996–2027 " in later and "© Code 2020–2027 " in later
 
     failing = assemble_report(
         runs=[TargetRun("config_json", FUZZ_TARGETS["config_json"], 1.0, 1, 9, 4, 11)],

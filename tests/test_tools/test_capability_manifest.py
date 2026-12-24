@@ -21,6 +21,7 @@ import pytest
 from _pytest.capture import CaptureFixture
 
 from tools import capability_manifest as capability_tool
+from tools import capability_manifest_inventory as inventory_tool
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -255,6 +256,23 @@ def test_generated_outputs_are_current(actual_manifest: dict[str, Any]) -> None:
 
     assert json.loads(manifest_path.read_text(encoding="utf-8")) == expected_manifest
     assert markdown_path.read_text(encoding="utf-8") == expected_markdown
+
+
+def test_the_year_of_an_inventory_changes_with_its_content_only(tmp_path: Path) -> None:
+    """A published inventory keeps its year; a changed, damaged or absent one takes the current year."""
+    snapshot = tmp_path / "manifest.json"
+    inventory: dict[str, Any] = {"counts": {"docs": 2}, "docs": ["a.md", "b.md"]}
+    published = {**inventory, "copyright": inventory_tool.ownership(2026)}
+    assert inventory_tool.ownership_year(snapshot, inventory, 2027) == 2027
+
+    snapshot.write_text(json.dumps(published), encoding="utf-8")
+    assert [inventory_tool.ownership_year(snapshot, inventory, year) for year in (2026, 2027, 2030)] == [2026] * 3
+    assert inventory_tool.ownership_year(snapshot, {**inventory, "docs": ["a.md"]}, 2027) == 2027
+
+    snapshot.write_text(json.dumps({**inventory, "copyright": inventory_tool.ownership(2028)}), encoding="utf-8")
+    assert inventory_tool.ownership_year(snapshot, inventory, 2027) == 2027
+    snapshot.write_text("{", encoding="utf-8")
+    assert inventory_tool.ownership_year(snapshot, inventory, 2027) == 2027
 
 
 def test_readme_snapshot_matches_generated_markdown() -> None:
