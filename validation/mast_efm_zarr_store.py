@@ -150,12 +150,17 @@ def read_reference_store(
 ) -> dict[str, NDArray[Any]]:
     """Decode and extract actual observations from the privately captured Zarr bytes.
 
-    Dictionary storage is the actual Zarr backend, not a dataset substitute. It
+    Memory storage is the actual Zarr backend, not a dataset substitute. It
     cannot reopen the original filesystem path after the manifest is computed.
     """
     import xarray as xr
+    from zarr.abc.buffer import Buffer
+    from zarr.buffer import cpu
+    from zarr.storage import MemoryStore
 
     metadata = consolidated_metadata(snapshot.files[".zmetadata"])
     _require_observation_chunks(snapshot, metadata)
-    with xr.open_zarr(dict(snapshot.files), consolidated=True, chunks=None) as ds:
+    captured: dict[str, Buffer] = {key: cpu.Buffer.from_bytes(value) for key, value in snapshot.files.items()}
+    store = MemoryStore(captured, read_only=True)
+    with xr.open_zarr(store, consolidated=True, chunks=None, zarr_format=2) as ds:
         return extract_reference_arrays(ds, shot_id=shot_id, max_times=max_times)

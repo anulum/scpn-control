@@ -2,7 +2,7 @@
   "counts": {
     "coverage-exclude-pattern": 11,
     "pragma-no-cover": 106,
-    "pytest-runtime-skip": 59,
+    "pytest-runtime-skip": 60,
     "pytest-skipif": 148,
     "pytest-xfail": 2
   },
@@ -1761,6 +1761,21 @@
       "reason": "environment guard",
       "removal_condition": "Remove when installed-wheel refusal tests collect and merge subprocess branch coverage; existing package-layout probes are not wheel-installation or in-process coverage evidence.",
       "status": "separate-process-evidence"
+    },
+    {
+      "classification": "python-version",
+      "condition": "runtime call",
+      "execution_lane": "python-shard: Python 3.11-3.13",
+      "external_dependency": "supported Python interpreter matrix",
+      "id": "covexc-966309fbe1e524fc",
+      "kind": "pytest-runtime-skip",
+      "last_review": "2026-11-18",
+      "line": 62,
+      "owner": "tests/mast_efm_zarr_fixtures",
+      "path": "tests/mast_efm_zarr_fixtures.py",
+      "reason": "the repaired releases of Zarr need Python 3.12",
+      "removal_condition": "Remove when the guarded interpreter is no longer supported or the branch executes in the baseline lane.",
+      "status": "variant-ci-lane"
     },
     {
       "classification": "filesystem-capability",
@@ -3822,10 +3837,10 @@
       "condition": "not hasattr(os, \"mkfifo\")",
       "execution_lane": "none: external data authority required",
       "external_dependency": "licensed or facility-hosted data/service",
-      "id": "covexc-299d3374e5f5fdcc",
+      "id": "covexc-60776e99e28e55ad",
       "kind": "pytest-skipif",
       "last_review": "2026-11-18",
-      "line": 107,
+      "line": 108,
       "owner": "tests/mast_efm_zarr_store",
       "path": "tests/test_mast_efm_zarr_store.py",
       "reason": "the platform has no named pipe in the file system",
@@ -4898,8 +4913,8 @@
       "status": "variant-ci-lane"
     }
   ],
-  "entry_count": 326,
-  "entry_sha256": "6eedfc6388287db3b63fed9ce1850c4210c9c105f78437bf40230e586c552f78",
+  "entry_count": 327,
+  "entry_sha256": "75b6ffd8d196d6709c3cf272c561b7f6ac8e38910587a84d8d43dcb90bd804dd",
   "generated_from": [
     "src/scpn_control/**/*.py",
     "tests/**/*.py",

@@ -2014,8 +2014,9 @@ ssh storage-operator@storage-host '/data/SCPN-CONTROL/.venv/bin/python /path/to/
 ```
 
 Install the `mast-data` extra in the selected project environment before
-conversion (`python -m pip install '.[mast-data]'`). The declared runtime reads
-consolidated Zarr v2 through xarray with `chunks=None`, so Dask is optional.
+conversion (`python -m pip install '.[mast-data]'`, Python 3.12 or later). The
+declared runtime reads consolidated Zarr v2 stores with Zarr-Python 3.5 through
+xarray and `chunks=None`, so Dask is optional.
 The converter requires observed, finite, strictly increasing source time;
 selected reconstruction times must be nonnegative. Negative pretrigger rows
 remain observations and cannot enter the output without positive convergence.
@@ -4449,9 +4450,9 @@ labels before outputs, reserves isolated per-shot caches, and refuses source
 identity drift/object arrays before NPZ publication. Direct writes retain explicit
 partial-I/O behaviour. API/CLI refusals and self-consistent source-object declarations
 do not establish a live Zarr-v3/S3 acquisition or scientific training admission.
-The `mast-acquisition` extra supplies Zarr 3, xarray, fsspec and s3fs in a separate
-source-checkout environment. `mast-data`, `all` and `dev` use the Zarr 2 conversion
-profile and cannot be combined with it. Follow the linked API's installation and
+The `mast-acquisition` extra supplies Zarr 3, xarray, fsspec and s3fs in a
+source checkout on Python 3.12 or later; `mast-data`, `all` and `dev` can be
+installed beside it. Follow the linked API's installation and
 source-module command; dependency installation alone does not prove upstream
 availability, an immutable chunk snapshot or original acquisition provenance.
 

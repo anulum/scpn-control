@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import pickle
 from pathlib import Path
 from typing import Any
 
@@ -153,6 +154,34 @@ def test_required_chunk_declarations_refuse_malformed_shapes(tmp_path: Path, fie
     path.write_text(json.dumps(declaration))
     with pytest.raises(ValueError, match="required Zarr"):
         read_reference_zarr(zarr_path=store, shot_id=30419)
+
+
+class _Touch:
+    """A pickled call that makes a directory when it is loaded."""
+
+    def __init__(self, target: Path) -> None:
+        """Keep the directory to make."""
+        self.target = target
+
+    def __reduce__(self) -> tuple[Any, ...]:
+        """Return the call that unpickling makes."""
+        return os.mkdir, (str(self.target),)
+
+
+def test_a_store_that_names_the_pickle_codec_runs_no_code(tmp_path: Path) -> None:
+    """Zarr 2.18.7 with numcodecs 0.15.1 loaded such a chunk and made the call it holds."""
+    store = write_zarr(tmp_path / "original.zarr")
+    chunk = np.full(3, _Touch(tmp_path / "created"), dtype=object)
+    path = store / ".zmetadata"
+    metadata = json.loads(path.read_text())
+    metadata["metadata"]["status/.zarray"].update(
+        dtype="|O", fill_value=None, compressor=None, filters=[{"id": "pickle", "protocol": 5}]
+    )
+    path.write_text(json.dumps(metadata))
+    (store / "status/0").write_bytes(pickle.dumps([*chunk, "|O", [3]], protocol=5))
+    with pytest.raises(ValueError, match="pickle"):
+        read_reference_zarr(zarr_path=store, shot_id=30419)
+    assert not (tmp_path / "created").exists()
 
 
 @pytest.mark.parametrize("name", ["status", "ffprime", "pprime", "profile_r", "time"])

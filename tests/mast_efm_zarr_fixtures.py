@@ -9,12 +9,13 @@
 
 from __future__ import annotations
 
+import sys
 from pathlib import Path
 from typing import Any
 
 import numpy as np
+import pytest
 import xarray as xr
-import zarr
 
 
 def sample_dataset() -> xr.Dataset:
@@ -53,15 +54,15 @@ def sample_dataset() -> xr.Dataset:
 def write_zarr(path: Path, ds: xr.Dataset | None = None) -> Path:
     """Write a genuine consolidated v2 store using the declared optional runtime.
 
-    Zarr-Python 3 writes format 3 unless told otherwise, so format 2 is named
-    there. Zarr-Python 2 writes only format 2 and does not know the argument.
+    Zarr-Python 3 writes format 3 unless told otherwise, so format 2 is named. It
+    also leaves out a chunk that holds only the fill value; an observation that is
+    NaN must stay in the store, because the reader requires every chunk.
     """
+    if sys.version_info < (3, 12):
+        pytest.skip("the repaired releases of Zarr need Python 3.12")
     values = sample_dataset() if ds is None else ds
     path.parent.mkdir(parents=True, exist_ok=True)
-    if int(zarr.__version__.split(".", 1)[0]) >= 3:
-        values.to_zarr(path, mode="w", consolidated=True, zarr_format=2)
-    else:
-        values.to_zarr(path, mode="w", consolidated=True)
+    values.to_zarr(path, mode="w", consolidated=True, zarr_format=2, write_empty_chunks=True)
     return path
 
 

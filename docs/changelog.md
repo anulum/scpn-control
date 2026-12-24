@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Security — 2026-12-24 — MAST stores are read with Zarr 3
+
+- `read_reference_store` decodes the captured bytes through the read-only memory store of Zarr 3. The stores stay in
+  format 2; the manifests and digests do not change.
+- A test writes a store that names the pickle codec and shows that reading it is refused and runs no code. On Python
+  3.11 the tests that write a store are skipped, because the repaired releases of Zarr need Python 3.12.
+
 ### Security — 2026-12-24 — the declared ranges start at repaired releases
 
 - `mast-data`, `mast-acquisition`, `all` and `dev` ask for Zarr 3.5 or later, which brings numcodecs 0.18 or later.

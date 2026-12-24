@@ -1216,7 +1216,8 @@ The `mast-acquisition`, `mast-data`, `all`, `dev` and `fusion` extras resolve
 together: acquisition and conversion use Zarr 3.5 and NumPy 2, and FUSION 4.1
 admits NumPy 2. Zarr is installed on Python 3.12 or later only, because Zarr below
 3.5 and numcodecs below 0.18 have published faults that a crafted store can use,
-and the repaired releases do not support Python 3.11.
+and the repaired releases do not support Python 3.11. The tests that write a store
+are skipped there.
 
 ## PyPI download history
 

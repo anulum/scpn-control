@@ -471,16 +471,43 @@ def test_reuse_blanket_copyright_states_both_canonical_header_years() -> None:
     ]
 
 
+def test_every_declaration_of_a_package_gives_the_same_range() -> None:
+    """A floor raised for a published fault is raised in each extra and requirement file that repeats it."""
+    project = _load_pyproject()["project"]
+    declared: dict[str, set[str]] = {}
+    for text in [
+        *project["dependencies"],
+        *(item for extra in project["optional-dependencies"].values() for item in extra),
+    ]:
+        requirement = Requirement(text)
+        declared.setdefault(requirement.name, set()).add(str(requirement.specifier))
+    assert {name: ranges for name, ranges in declared.items() if len(ranges) > 1} == {}
+
+    repeated = 0
+    for name in (
+        "requirements.txt",
+        *(f"requirements/ci-{lane}.in" for lane in ("deps", "docs", "mast", "wheel-smoke")),
+    ):
+        for line in (ROOT / name).read_text(encoding="utf-8").splitlines():
+            if not line or line.startswith(("#", "-")):
+                continue
+            requirement = Requirement(line.split(" #")[0])
+            if requirement.name in declared and "==" not in str(requirement.specifier):
+                assert {str(requirement.specifier)} == declared[requirement.name], (name, requirement.name)
+                repeated += 1
+    assert repeated
+
+
 def test_mast_optional_runtime_is_locked_and_installed_in_full_test_lane() -> None:
     """Real Zarr conversion has declared dependencies and a hash-pinned matrix installer."""
     project = _load_pyproject()["project"]
     extras = project["optional-dependencies"]
     declared = {req.name: req for text in extras["mast-data"] for req in [Requirement(text)]}
     assert set(declared) == {"xarray", "zarr"}
-    assert Version("2.18.7") in declared["zarr"].specifier
-    assert Version("3.0.0") not in declared["zarr"].specifier
-    assert set(extras["mast-data"]) <= set(extras["all"])
-    assert set(extras["mast-data"]) <= set(extras["dev"])
+    assert Version("3.5.0") in declared["zarr"].specifier
+    assert Version("3.4.2") not in declared["zarr"].specifier, "Zarr before 3.5 has published faults"
+    for extra in ("all", "dev", "mast-acquisition"):
+        assert set(extras["mast-data"]) <= set(extras[extra])
     lock = tomllib.loads((ROOT / "uv.lock").read_text(encoding="utf-8"))
     project_lock = next(item for item in lock["package"] if item["name"] == project["name"])
     for extra in ("mast-data", "mast-acquisition"):
