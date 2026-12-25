@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-25 — benchmark campaigns that start together on Windows
+
+- The first campaign of a repository locked the lock file of the output leases while it was still empty. A second one that
+  started in the same moment wrote a byte into it first, which Windows refuses, and ended with `PermissionError`. The lock
+  needs no byte in the file, so none is written. A test holds the lock of an empty file in another process.
+
 ### Security — 2026-12-24 — MAST stores are read with Zarr 3
 
 - `read_reference_store` decodes the captured bytes through the read-only memory store of Zarr 3. The stores stay in

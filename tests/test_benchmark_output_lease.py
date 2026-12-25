@@ -12,6 +12,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
@@ -31,6 +32,40 @@ def test_disjoint_campaigns_coexist_and_released_paths_can_be_reused(tmp_path: P
     second.release()
     third.release()
     assert not list((tmp_path / "artifacts/benchmarks/output-leases").glob("*.json"))
+
+
+def test_acquisition_waits_for_the_holder_of_an_empty_lock_file(tmp_path: Path) -> None:
+    """The first campaign holds the lock before its file has a byte."""
+    lock = tmp_path / "artifacts/benchmarks/output-leases/registry.lock"
+    lock.parent.mkdir(parents=True)
+    script = """
+import sys
+with open(sys.argv[1], "a+b") as handle:
+    if sys.platform == "win32":
+        import msvcrt
+        msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+    print("held", flush=True)
+    sys.stdin.readline()
+"""
+    with (
+        ThreadPoolExecutor(1) as pool,
+        subprocess.Popen(
+            [sys.executable, "-c", script, str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True
+        ) as holder,
+    ):
+        assert holder.stdin is not None and holder.stdout is not None
+        assert holder.stdout.readline() == "held\n"
+        waiting = pool.submit(BenchmarkOutputLease.acquire, tmp_path, [tmp_path / "report"], tmp_path / "run")
+        with pytest.raises(TimeoutError):
+            waiting.result(timeout=1)
+        holder.stdin.write("release\n")
+        holder.stdin.flush()
+        lease = waiting.result(timeout=30)
+    assert lease.marker.is_file()
+    lease.release()
 
 
 @pytest.mark.parametrize("paths", [[], ["same", "same"], ["parent", "parent/child"], ["artifacts"]])

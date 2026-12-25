@@ -28,9 +28,8 @@ def _registry_lock(root: Path) -> Iterator[None]:
         if sys.platform == "win32":  # pragma: no cover - win32 byte-range lock; the Windows lane runs it
             import msvcrt
 
-            if handle.tell() == 0:
-                handle.write(b"\0")
-                handle.flush()
+            # The locked byte may lie beyond the end of the file. Writing it first
+            # is refused while another process holds the lock.
             handle.seek(0)
             msvcrt.locking(handle.fileno(), msvcrt.LK_LOCK, 1)
         else:

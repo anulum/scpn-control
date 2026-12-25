@@ -192,10 +192,10 @@
       "condition": "if sys.platform == \"win32\":",
       "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
-      "id": "covexc-64e68bd289e51a93",
+      "id": "covexc-98d66d7fd7f5de96",
       "kind": "pragma-no-cover",
       "last_review": "2026-11-18",
-      "line": 43,
+      "line": 42,
       "owner": "repository/coverage-policy",
       "path": "src/scpn_control/benchmark_output_lease.py",
       "reason": "win32 byte-range unlock; the Windows lane runs it",
@@ -4914,7 +4914,7 @@
     }
   ],
   "entry_count": 327,
-  "entry_sha256": "75b6ffd8d196d6709c3cf272c561b7f6ac8e38910587a84d8d43dcb90bd804dd",
+  "entry_sha256": "d1d05e170d6e12e2fe250fb031e2deda71aff1a4b658e5cc60e10723ba73516a",
   "generated_from": [
     "src/scpn_control/**/*.py",
     "tests/**/*.py",
