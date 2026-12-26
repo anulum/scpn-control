@@ -68,11 +68,7 @@ python tools/preflight.py --coverage # pytest with the 100 % coverage gate
 python tools/preflight.py --no-rust  # without the cargo gates
 ```
 
-Bypass once (when you know what you're doing):
-
-```bash
-git push --no-verify
-```
+Do not bypass the hook. A gate that fails is repaired before the push.
 
 ## Running tests
 
@@ -132,10 +128,13 @@ was comprehensively addressed.
 
 ## Submitting changes
 
+Contributors without write access work in a fork. Maintainers push finished
+commits to `main` after every gate has passed.
+
 1. Fork the repository and create a feature branch off `main`.
 2. Keep commits atomic. One logical change per commit.
 3. Open a pull request against `main`.
-4. CI must pass (20 jobs: lint, type-check, pre-commit, pytest matrix,
+4. CI must pass (lint, type-check, pre-commit, pytest matrix,
    cargo test/clippy/deny/audit/bench, maturin interop, JAX parity,
    SNN (pure LIF+NEF), coverage gate, RMSE gate, notebook smoke).
 5. At least one maintainer review is required before merge.

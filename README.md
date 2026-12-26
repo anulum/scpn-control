@@ -114,7 +114,7 @@ Control** group:
 |---------|----------|--------|
 | [SCPN Phase Orchestrator](https://github.com/anulum/scpn-phase-orchestrator) | Phase and synchronisation analysis with sealed, replayable evidence; a required dependency of this package | PyPI 1.7.0; the next release requires >=1.7.0,<1.8, release 0.25.0 requires >=1.4.3,<1.5 |
 | SCPN Control (this repository) | Fusion plasma control loops with physics and hardware-in-the-loop evidence gates | PyPI 0.25.0, alpha |
-| SCPN Studio Platform | Shared SDK and evidence standard for scientific studios; optional `studio` extra | PyPI 0.11.3; source not public |
+| SCPN Studio Platform | Shared SDK and evidence standard for scientific studios; optional `studio` extra | PyPI 0.11.4; source not public |
 | SCPN Studio Hub | Federating Hub that hosts the Control studio panel and audits studio evidence | In development; not publicly released |
 
 The [group map](https://github.com/anulum/scpn-phase-orchestrator/blob/main/docs/group_map.md)
@@ -733,7 +733,7 @@ evidence interfaces.
 Bank transfer or crypto settlement is handled by written invoice or customer
 portal request; payment coordinates are not published in repository docs.
 
-Full tier details (Pro, Academic, Enterprise, Sponsorships): [docs/pricing.md](docs/pricing.md)
+Licences on enquiry, donations and sponsorship: [docs/pricing.md](docs/pricing.md)
 
 ## Authors
 

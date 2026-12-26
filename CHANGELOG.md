@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+### Changed — 2026-12-26 — licences on enquiry, no subscriptions
+
+- `docs/pricing.md` offers commercial licences on enquiry, priced case by case. The subscriptions Pro Individual, Pro Team,
+  Academic Lab, Research Partnership, Enterprise and Strategic are gone. Academic use is free.
+- Donations and sponsorship stay. The page says that Feature Sponsor and Hardware Sponsor are contributions without a claim
+  to delivery, and that no tier includes a licence or support.
+- `CONTRIBUTING.md` no longer shows how to bypass the pre-push hook. It says who works in a fork and names no number of jobs.
+- The README names SCPN Studio Platform 0.11.4.
+
 ### Security — 2026-12-26 — SCPN Phase Orchestrator 1.7
 
 - The package requires `scpn-phase-orchestrator>=1.7.0,<1.8`. Releases up to 1.6.0 have four published advisories

@@ -1,31 +1,34 @@
 # Pricing & Support
 
-**scpn-control** is open-source under AGPL-3.0-or-later (commercial license available).
-The code is free. These tiers fund compute, validation data, and development time.
+**scpn-control** is open-source under AGPL-3.0-or-later. The code is free. A
+commercial licence is available on enquiry. Donations and sponsorship fund
+compute, validation data, and development time.
 
-## Sponsor Tiers (Stripe)
+## Licences
 
-### One-Time
+| Use | Terms |
+|-----|-------|
+| Open source | Free under AGPL-3.0-or-later |
+| Academic | University research groups and publicly-funded laboratories receive free access |
+| Commercial | On enquiry, priced case by case: a commercial licence (no AGPL copyleft) for integration in proprietary software, with scope and support agreed for your use |
 
-| Tier | Price | What You Get | Link |
-|------|-------|-------------|------|
-| Custom Donation | You choose | Fund the project at any level | [Donate](https://buy.stripe.com/4gM00kbiMdjAberaYz5J601) |
-| Lab Hour | 25 CHF | Fund one hour of compute | [Buy](https://buy.stripe.com/eVq7sMgD6gvM6YbaYz5J602) |
-| Simulation Sponsor | 500 CHF | Named in simulation campaign report | [Buy](https://buy.stripe.com/8x25kE72w2EWcivc2D5J60a) |
-| Feature Sponsor | 2,500 CHF | Fund a roadmap item (free-boundary GS, TGLF surrogate, etc.) with opt-in public acknowledgement | [Buy](https://buy.stripe.com/3cI28s9aEbbs4Q32s35J60b) |
-| Hardware Sponsor | 10,000 CHF | Fund FPGA prototype or GPU benchmark campaign with opt-in campaign acknowledgement | [Buy](https://buy.stripe.com/cNiaEY4Uo5R8eqD9Uv5J60c) |
+Write to protoscience@anulum.li for a commercial licence. There are no fixed
+prices and no subscriptions for licences or support.
 
-### Recurring
+## Donations and Sponsorship (Stripe)
 
-| Tier | Price | Billing | What You Get | Link |
-|------|-------|---------|-------------|------|
+| Tier | Amount | Billing | Purpose | Link |
+|------|--------|---------|---------|------|
+| Custom Donation | You choose | Once | Fund the project at any level | [Donate](https://buy.stripe.com/4gM00kbiMdjAberaYz5J601) |
 | Monthly Patron | 10 CHF | Monthly | Recurring supporter | [Subscribe](https://buy.stripe.com/5kQ9AU1Ic1AS1DRgiT5J603) |
-| Pro Individual | 49 CHF | Monthly | Priority issues, private Discord, early Rust crate access | [Subscribe](https://buy.stripe.com/5kQ14o0E8enEgyL8Qr5J604) |
-| Pro Team (5 seats) | 199 CHF | Monthly | Shared org license, quarterly architecture call | [Subscribe](https://buy.stripe.com/cNi28s3Qk5R8civ3w75J605) |
-| Academic Lab | 99 CHF | Yearly | Cite-ready validation reports, GEQDSK reference dataset bundle | [Subscribe](https://buy.stripe.com/6oU5kEbiM93keqDeaL5J606) |
-| Research Partnership | 499 CHF | Monthly | Co-publication support, dedicated validation runs | [Subscribe](https://buy.stripe.com/eVqcN6gD6cfweqD4Ab5J607) |
-| Enterprise | 499 CHF | Monthly | SLA, custom integration support, on-call engineering | [Subscribe](https://buy.stripe.com/6oU9AU72w6VceqDfeP5J608) |
-| Strategic | 10,000 CHF | Weekly | Co-development, FPGA backend priority, dedicated engineer hours, joint publication | [Subscribe](https://buy.stripe.com/eVqbJ2biM5R8aan3w75J609) |
+| Lab Hour | 25 CHF | Once | Fund one hour of compute | [Buy](https://buy.stripe.com/eVq7sMgD6gvM6YbaYz5J602) |
+| Simulation Sponsor | 500 CHF | Once | Named in simulation campaign report | [Buy](https://buy.stripe.com/8x25kE72w2EWcivc2D5J60a) |
+| Feature Sponsor | 2,500 CHF | Once | Contribution towards the roadmap (free-boundary GS, TGLF surrogate, etc.) with opt-in public acknowledgement | [Contribute](https://buy.stripe.com/3cI28s9aEbbs4Q32s35J60b) |
+| Hardware Sponsor | 10,000 CHF | Once | Contribution towards an FPGA prototype or GPU benchmark campaigns with opt-in campaign acknowledgement | [Contribute](https://buy.stripe.com/cNiaEY4Uo5R8eqD9Uv5J60c) |
+
+Feature Sponsor and Hardware Sponsor are contributions. They give no claim to
+the delivery of a feature, a prototype or a benchmark. None of the tiers
+includes a commercial licence or a support contract.
 
 ## Alternative Payment Methods
 
@@ -61,9 +64,8 @@ validation have fixed cost drivers:
 - cross-code validation campaigns,
 - hardware qualification experiments (GPU/FPGA/network).
 
-The same support tier can be consumed as one-off validation effort or as a
-continuous partner stream if you need sustained benchmark and safety evidence
-for pitch, due diligence, or investor-facing deliverables.
+Work for one partner, such as a validation campaign, is agreed in writing
+together with a commercial licence. It is not part of a donation tier.
 
 ## How to use this page for planning
 
@@ -72,11 +74,10 @@ campaign output:
 
 - **Open code** is immediately available from the repository under AGPL and can be
   used for bounded engineering work.
-- **Commercial support** is optional and is used to fund specific evidence lines:
-  benchmark expansion, external-code validation campaigns, and hardware-timing
-  experiments.
-- **Support commitments** are not a substitute for release evidence. They are a
-  mechanism to fund the missing validation and acquisition steps.
+- **Commercial licences** and any support with them are agreed case by case.
+- **Donations and sponsorship** help to fund benchmark expansion, external-code
+  validation campaigns, and hardware-timing experiments. They are not a
+  substitute for release evidence.
 
 Use this structure when discussing milestones:
 
@@ -86,8 +87,5 @@ Use this structure when discussing milestones:
 
 ## Practical use and scope
 
-Use this page as the commercial support and services boundary.
-
-- Use it to separate open-source code access from optional commercial support.
-- Keep support tiers tied to measurable outcomes and published deliverables.
-- Track scope changes against updated service commitments and milestones.
+Use this page to separate open-source code access, commercial licences on
+enquiry, and voluntary contributions.
