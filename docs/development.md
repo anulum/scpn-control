@@ -116,7 +116,7 @@ python tools/studio_source_checks.py
 python -m pytest native_tests/test_studio_source_checks.py -q
 ```
 
-Use the existing CI pins, Node 22.24.0 and pnpm 12.30.1, with the frozen Studio
+Use the existing CI pins, Node 22.24.0 and pnpm 12.31.0, with the frozen Studio
 dependency install. The gate checks every declared direct package identity and
 the qualified compiler, ESLint, Prettier, Vitest, package and lock declarations.
 Changes to these declarations require native-profile requalification; the gate

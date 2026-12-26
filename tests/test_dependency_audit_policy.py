@@ -163,7 +163,7 @@ def test_frontend_audit_uses_matching_pinned_tools_and_the_entire_lock() -> None
     assert audit["defaults"] == {"run": {"working-directory": "studio-web"}}
     commands = {step["name"]: step["run"] for step in audit["steps"] if "run" in step}
     assert commands == {
-        "Enable pnpm": "corepack enable && corepack prepare pnpm@12.30.1 --activate",
+        "Enable pnpm": "corepack enable && corepack prepare pnpm@12.31.0 --activate",
         "Audit the committed frontend lock": (
             "python3 ../tools/pnpm_audit_gate.py --exceptions ../.github/npm-audit-exceptions.json ."
         ),

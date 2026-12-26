@@ -42,7 +42,7 @@ jobs:
         with:
           node-version: "22.24.0"
       - name: Enable pnpm
-        run: corepack enable && corepack prepare pnpm@12.30.1 --activate
+        run: corepack enable && corepack prepare pnpm@12.31.0 --activate
       - name: Install
         run: pnpm install --frozen-lockfile
       - name: Typecheck

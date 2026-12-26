@@ -25,6 +25,9 @@
 - The fuzz campaign and the source parser use one nightly, 2026-12-25 (1.103.0). The two before it, of August, were older
   than the stable release.
 - `softprops/action-gh-release` 3.1.1, a new digest of `python:3.12-slim`, and vite 8.4.6 in the web client.
+- pnpm 12.31.0. The 53 packages that the web client takes indirectly are at the newest release their ranges admit after
+  24 hours, among them minimatch 11.0.23 (GHSA-69rp-mmxg-f33g, GHSA-x3pc-7mcg-p4r2: memory held by crafted patterns),
+  which only ESLint and TypeDoc use.
 - Python locks: chardet 7.8.0, Hypothesis 6.179.0, Markdown 3.11.5, maturin 1.17.1, python-discovery 1.9.16, rpds-py
   2026.12.2, turbohtml 1.18.1 and types-jsonschema 4.26.0.20261224. `uv.lock` follows them.
 - Held back, besides the packages named on 2026-12-23: cryptography 50.0.2 in the Studio lock, because

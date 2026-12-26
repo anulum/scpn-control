@@ -31,13 +31,13 @@ from tools.docstring_debt_ledger import read_owner_ledger
 from tools.source_quality_scope import select_changed_files
 
 ROOT = Path(__file__).resolve().parents[1]
-_TOOL_VERSIONS = {"node": "v22.24.0", "pnpm": "12.30.1"}
+_TOOL_VERSIONS = {"node": "v22.24.0", "pnpm": "12.31.0"}
 _CONFIGURATION = {
     "eslint.config.mjs": "196bfc4c6e6a6daaf75cddabdd306bf763e1daab4757b4829052afe9a30665f3",
     "tsconfig.json": "974ccb2c633c405c0de9ea42d26e39f7de1d172b8f0edc1eeb2f4936bd556781",
     "vitest.config.ts": "125caad472ee561776f7b333318f6fb156c2b749500e944a971c7cd71357d277",
-    "package.json": "cc03b52f7b5d3b770d15b7e520cb200e34c567763b5c0afb4571b917652cb116",
-    "pnpm-lock.yaml": "a17517af2c71ff0a7e9b59e2fff55d8d46645e1ad19afc26589764eebebae92a",
+    "package.json": "c383b52ca4c07597d4c953e78ea18c778a7515feeec676e1f4ff38fdc0d8e73a",
+    "pnpm-lock.yaml": "752dffd3a734a98683483386c2134d9e546a757bbb25f9a1ef89e7efeb0bdb35",
     ".prettierrc.json": "ebe733191f06a29fdd34a4683327d9a36c008ed8da564d8e7def1c700d7463ff",
 }
 _NO_WAIVERS = json.dumps(
@@ -101,7 +101,7 @@ def changed_studio_errors(repo: Path, base_revision: str, *, timeout_s: float = 
 
     Notes
     -----
-    Node 22.24.0 and pnpm 12.30.1 match the existing CI pins. Configuration
+    Node 22.24.0 and pnpm 12.31.0 match the existing CI pins. Configuration
     fingerprints bind the locally qualified profile, not an independent review
     or transitive installed-byte integrity. Updating them requires fresh native
     evidence. Root compiler options, actual program membership and explicit
