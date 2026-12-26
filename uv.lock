@@ -3499,7 +3499,7 @@ requires-dist = [
     { name = "scipy", specifier = ">=1.10" },
     { name = "scpn-fusion", extras = ["ml"], marker = "extra == 'all'", specifier = ">=4.1,<5.0" },
     { name = "scpn-fusion", extras = ["ml"], marker = "extra == 'fusion'", specifier = ">=4.1,<5.0" },
-    { name = "scpn-phase-orchestrator", specifier = ">=1.6.0,<1.7" },
+    { name = "scpn-phase-orchestrator", specifier = ">=1.7.0,<1.8" },
     { name = "scpn-studio-platform", marker = "python_full_version >= '3.12' and extra == 'studio'", specifier = ">=0.11.3,<0.12" },
     { name = "stable-baselines3", marker = "extra == 'all'", specifier = ">=2.8" },
     { name = "stable-baselines3", marker = "extra == 'dev'", specifier = ">=2.8" },
@@ -3556,7 +3556,7 @@ ml = [
 
 [[package]]
 name = "scpn-phase-orchestrator"
-version = "1.6.0"
+version = "1.7.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "click" },
@@ -3569,9 +3569,9 @@ dependencies = [
     { name = "scipy", version = "1.18.1", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/37/b0/baebc2d0c133a8127765a0872bc797e81dbb10f183c3cae8d955abca70a7/scpn_phase_orchestrator-1.6.0.tar.gz", hash = "sha256:450361d807ab2a334e57741c6f7b9ce49dc5637d5028c3c8f9d421ffa3c5c1b0", size = 3873147, upload-time = "2026-12-06T09:24:19.337Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/44/35/8137a6fce2e998dbed57fcab2134a4a7fcce97d3fe124018268b92db5d1d/scpn_phase_orchestrator-1.7.0.tar.gz", hash = "sha256:41cd20dc2c06ca4eabad2169111dee14d7f78cebcefdb1ae953263ace6d2c22d", size = 4079723, upload-time = "2026-12-25T01:13:58.348Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0a/5b/e31c4c68cd28736ce83633ba976ca439a3fece0e9e7e20846c8a9a9c1a0d/scpn_phase_orchestrator-1.6.0-py3-none-any.whl", hash = "sha256:a9f5011364caa0002c7649339cf43fcfcdfbb01dcd3b17d02c034e57385922f3", size = 2329635, upload-time = "2026-12-06T09:24:17.162Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/2e/eca75919d534a3c67aa02a3f39a58b3a33e92c387c940fd07cb80aef6965/scpn_phase_orchestrator-1.7.0-py3-none-any.whl", hash = "sha256:7a63eb8e21851ec989c4cd6c5fe2bbc8a2866bf18e1859aeb50f4c14185d1e83", size = 2402984, upload-time = "2026-12-25T01:13:56.498Z" },
 ]
 
 [[package]]

@@ -11,4 +11,4 @@ numpy>=1.24
 scipy>=1.10
 click>=8.0
 pydantic>=2.14.2
-scpn-phase-orchestrator==1.6.0
+scpn-phase-orchestrator==1.7.0

@@ -1893,9 +1893,9 @@ scipy==1.17.1 \
     #   -r requirements/ci-test.in
     #   osqp
     #   scpn-phase-orchestrator
-scpn-phase-orchestrator==1.6.0 \
-    --hash=sha256:450361d807ab2a334e57741c6f7b9ce49dc5637d5028c3c8f9d421ffa3c5c1b0 \
-    --hash=sha256:a9f5011364caa0002c7649339cf43fcfcdfbb01dcd3b17d02c034e57385922f3
+scpn-phase-orchestrator==1.7.0 \
+    --hash=sha256:41cd20dc2c06ca4eabad2169111dee14d7f78cebcefdb1ae953263ace6d2c22d \
+    --hash=sha256:7a63eb8e21851ec989c4cd6c5fe2bbc8a2866bf18e1859aeb50f4c14185d1e83
     # via -r requirements/ci-deps.in
 setuptools==84.2.1 \
     --hash=sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc \

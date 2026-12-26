@@ -73,7 +73,7 @@ review decision with `review_only=true` and `actionable=false`; no
 `ControlAction` crosses or is created at this boundary.
 
 The device-diagnostic design-review path is a distinct contract. CONTROL
-accepts only the canonical bytes decoded by SPO 1.6.0's public
+accepts only the canonical bytes decoded by SPO 1.7.0's public
 `device_diagnostic_plan_review_from_bytes` function. It does not accept raw
 device manifests, diagnostic envelopes, plans, FAIR-MAST records, or sibling
 checkout objects. The consumer pins the public distribution and decoder source,

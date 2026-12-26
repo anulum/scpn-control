@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Security — 2026-12-26 — SCPN Phase Orchestrator 1.7
+
+- The package requires `scpn-phase-orchestrator>=1.7.0,<1.8`. Releases up to 1.6.0 have four published advisories
+  (GHSA-pwmj-gr43-62mg, GHSA-6f4m-5q6m-878x, GHSA-m873-cp38-r497 and GHSA-fmrx-8q2m-78vf) in adapters that SCPN Control
+  does not call; the former range kept an installation on them.
+- Device diagnostic review admission binds the published 1.7.0 wheel and refuses every other release. The accepted
+  Tokamak review and the regime assessment keep their bytes.
+
 ### Fixed — 2026-12-25 — benchmark campaigns that start together on Windows
 
 - The first campaign of a repository locked the lock file of the output leases while it was still empty. A second one that
