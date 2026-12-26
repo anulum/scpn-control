@@ -30,9 +30,9 @@ from .device_diagnostic_review_decision import (
 )
 
 SPO_DISTRIBUTION: Final = "scpn-phase-orchestrator"
-SPO_DISTRIBUTION_VERSION: Final = "1.6.0"
-SPO_RELEASE_WHEEL_SHA256: Final = "a9f5011364caa0002c7649339cf43fcfcdfbb01dcd3b17d02c034e57385922f3"
-SPO_CONTRACT_MODULE_SHA256: Final = "8e8c9cd3f253da1bf52983127fdb7d643822bbf14ec27e7081068e42642d3a33"
+SPO_DISTRIBUTION_VERSION: Final = "1.7.0"
+SPO_RELEASE_WHEEL_SHA256: Final = "7a63eb8e21851ec989c4cd6c5fe2bbc8a2866bf18e1859aeb50f4c14185d1e83"
+SPO_CONTRACT_MODULE_SHA256: Final = "d9f82664d730fb0156495bf8735c3acb790b458a2e219a6ec9e7bb9bdb87c928"
 SPO_REVIEW_SCHEMA: Final = "scpn-phase-orchestrator.device-diagnostic-plan-review.v1"
 SPO_REVIEW_SCHEMA_VERSION: Final = "1.1.0"
 
@@ -109,7 +109,7 @@ class DeviceDiagnosticReviewAdmissionPolicy:
 
 
 def tokamak_device_diagnostic_review_policy() -> DeviceDiagnosticReviewAdmissionPolicy:
-    """Return the immutable published Tokamak review binding for SPO 1.6.0."""
+    """Return the immutable published Tokamak review binding for SPO 1.7.0."""
     return DeviceDiagnosticReviewAdmissionPolicy(
         expected_review_sha256=TOKAMAK_REVIEW_SHA256,
         expected_review_id=TOKAMAK_REVIEW_ID,

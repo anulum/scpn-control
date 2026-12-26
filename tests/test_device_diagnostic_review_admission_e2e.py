@@ -73,15 +73,15 @@ def test_published_spo_review_crosses_the_public_control_byte_boundary() -> None
 
 
 def test_e2e_uses_the_exact_installed_public_spo_release() -> None:
-    """Bind the integration path to public SPO 1.6.0 and its decoder source."""
+    """Bind the integration path to public SPO 1.7.0 and its decoder source."""
     distribution = importlib.metadata.distribution("scpn-phase-orchestrator")
     package_root = Path(str(distribution.locate_file("scpn_phase_orchestrator"))).resolve()
     module = package_root / "reactor_semantics/diagnostic_plan_review.py"
 
-    assert distribution.version == "1.6.0"
+    assert distribution.version == "1.7.0"
     assert "site-packages" in package_root.parts
     assert hashlib.sha256(module.read_bytes()).hexdigest() == SPO_CONTRACT_MODULE_SHA256
-    assert SPO_RELEASE_WHEEL_SHA256 == ("a9f5011364caa0002c7649339cf43fcfcdfbb01dcd3b17d02c034e57385922f3")
+    assert SPO_RELEASE_WHEEL_SHA256 == ("7a63eb8e21851ec989c4cd6c5fe2bbc8a2866bf18e1859aeb50f4c14185d1e83")
 
 
 def test_review_admission_import_stays_isolated_from_action_surfaces() -> None:

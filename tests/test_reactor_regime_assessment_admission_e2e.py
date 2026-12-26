@@ -177,12 +177,12 @@ def test_current_assessment_retains_source_and_abstention_semantics() -> None:
     assert historical["source_handoff_sha256"] == current["source_handoff_sha256"] == SPO_HANDOFF_SHA256
 
 
-def test_e2e_uses_installed_public_spo_1_6_0_distribution() -> None:
+def test_e2e_uses_installed_public_spo_1_7_0_distribution() -> None:
     """Bind the integration test to the installed public package release."""
     distribution = importlib.metadata.distribution("scpn-phase-orchestrator")
     package_root = Path(str(distribution.locate_file("scpn_phase_orchestrator"))).resolve()
 
-    assert distribution.version == "1.6.0"
+    assert distribution.version == "1.7.0"
     assert "site-packages" in package_root.parts
 
 
