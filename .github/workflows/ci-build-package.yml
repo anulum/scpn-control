@@ -115,7 +115,16 @@ jobs:
           python-version: "3.12"
       - name: Install pinned release dependencies
         run: pip install --require-hashes -r requirements/ci-release.txt
-      - name: Generate SBOM without publication
+      - name: Generate and check the SBOM
         run: |
-          cyclonedx-py environment -o sbom.json --output-format json
-          test -s sbom.json
+          # The SBOM describes the package and its locked runtime dependencies. They
+          # get an environment of their own, so no release tool is listed.
+          python -m venv --without-pip "$RUNNER_TEMP/runtime"
+          python -m pip --python "$RUNNER_TEMP/runtime/bin/python" install \
+            --require-hashes --no-deps -r requirements/ci-wheel-smoke.txt
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          cyclonedx-py environment "$RUNNER_TEMP/runtime/bin/python" \
+            --pyproject pyproject.toml --mc-type library \
+            --output-reproducible --output-format JSON --output-file sbom.json
+          python tools/check_release_sbom.py sbom.json requirements/ci-wheel-smoke.txt

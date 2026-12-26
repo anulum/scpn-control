@@ -177,7 +177,7 @@ def test_live_docs_and_release_locks_have_nonpublishing_ci_jobs() -> None:
     assert "pip install --require-hashes -r requirements/ci-docs.txt" in workflow
     assert "mkdocs build --strict" in workflow
     assert "pip install --require-hashes -r requirements/ci-release.txt" in workflow
-    assert "cyclonedx-py environment -o sbom.json --output-format json" in workflow
+    assert "python tools/check_release_sbom.py sbom.json requirements/ci-wheel-smoke.txt" in workflow
     assert "actions/deploy-pages@" not in workflow
     assert "softprops/action-gh-release@" not in workflow
 

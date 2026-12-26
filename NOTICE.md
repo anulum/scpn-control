@@ -33,8 +33,10 @@ Contact protoscience@anulum.li for terms.
 | ndarray | MIT/Apache-2.0 | Rust numerical arrays |
 | ndarray-linalg | MIT/Apache-2.0 | Rust linear algebra |
 
-See `sbom.json` (attached to each GitHub Release) for the full software
-bill of materials.
+The Python package and its locked runtime dependencies are listed in
+`sbom.json`, which later releases than 0.25.0 attach. The file of 0.25.0 lists
+the tools of the release job instead. The Rust crates are listed in
+`scpn-control-rs/Cargo.lock`.
 
 ## Text and data mining reservation
 

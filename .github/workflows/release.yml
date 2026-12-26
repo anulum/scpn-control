@@ -40,11 +40,24 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Build sdist and SBOM
+      - name: Build sdist
         run: |
           pip install --require-hashes -r requirements/ci-release.txt
           python tools/build_release_artifacts.py --sdist-only
-          cyclonedx-py environment -o sbom.json --output-format json
+
+      - name: Generate and check the SBOM
+        run: |
+          # The SBOM describes the package and its locked runtime dependencies. They
+          # get an environment of their own, so no release tool is listed.
+          python -m venv --without-pip "$RUNNER_TEMP/runtime"
+          python -m pip --python "$RUNNER_TEMP/runtime/bin/python" install \
+            --require-hashes --no-deps -r requirements/ci-wheel-smoke.txt
+          SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export SOURCE_DATE_EPOCH
+          cyclonedx-py environment "$RUNNER_TEMP/runtime/bin/python" \
+            --pyproject pyproject.toml --mc-type library \
+            --output-reproducible --output-format JSON --output-file sbom.json
+          python tools/check_release_sbom.py sbom.json requirements/ci-wheel-smoke.txt
 
       - name: Extract changelog for this tag
         id: changelog

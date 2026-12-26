@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-26 — the SBOM of a release describes the package
+
+- `sbom.json` lists `scpn-control` and its 23 locked runtime packages. The file of 0.25.0 lists the tools of the release job
+  and neither the package nor one of its dependencies, although `NOTICE.md` called it the full bill of materials.
+- `tools/check_release_sbom.py` compares the document with `requirements/ci-wheel-smoke.txt` before it is attested. The CI
+  job `release-env-smoke` runs the same steps on every push.
+
 ### Changed — 2026-12-26 — evidence on adjacent fusion systems
 
 - `docs/competitive_analysis.md` and its registry assess TORAX 2.0.0, FUSE 1.2.2, FreeGSNKE 4.0.0, DREAM 26.12, PROCESS

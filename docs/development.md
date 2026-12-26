@@ -740,6 +740,19 @@ python tools/check_changelog_sync.py
 rendered MkDocs mirror and must stay byte-identical to the root file. The guard
 runs in CI, local preflight, pre-commit, and `make lint`.
 
+## Release Bill of Materials
+
+```bash
+python tools/check_release_sbom.py sbom.json requirements/ci-wheel-smoke.txt
+```
+
+The release installs the runtime lock into an environment of its own, describes
+it with `cyclonedx-py` and compares the CycloneDX document with the lock. The
+root component must be the package and version of `pyproject.toml`; the list must
+hold each locked package once, in the locked version, and nothing else. Only the
+pins that apply to the running Python version count. The CI job
+`release-env-smoke` rehearses the same steps on every push.
+
 ## Tracked Source Headers
 
 ```bash
