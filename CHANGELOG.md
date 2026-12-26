@@ -21,7 +21,8 @@
 
 ### Changed — 2026-12-26 — toolchain, image and locks at the current releases
 
-- Rust 1.101.0 in every stable pin, and new Rust locks (cc 1.16.0, wasm-bindgen 0.2.131, web-sys 0.3.108).
+- Rust 1.101.0 in every stable pin, and new Rust locks (cc 1.16.0, proc-macro2 1.0.109, wasm-bindgen 0.2.131, web-sys
+  0.3.108).
 - The fuzz campaign and the source parser use one nightly, 2026-12-25 (1.103.0). The two before it, of August, were older
   than the stable release.
 - `softprops/action-gh-release` 3.1.1, a new digest of `python:3.12-slim`, and vite 8.4.6 in the web client.
