@@ -1,6 +1,6 @@
 {
   "schema": "scpn-control.competitive-evidence.v1",
-  "as_of": "2026-08-28",
+  "as_of": "2026-12-26",
   "project_version": "0.25.0",
   "comparison_policy": {
     "absence_state": "not assessed",
@@ -12,9 +12,9 @@
       "id": "scpn-control",
       "name": "SCPN Control",
       "artifact_kind": "repository-snapshot",
-      "assessed_version": "v0.23.0 snapshot f1f6e36d",
-      "artifact_date": "2026-08-28",
-      "commit_sha": "f1f6e36d05f259f81c7b6c33d0d1d0089c921635",
+      "assessed_version": "v0.25.0 snapshot 5cfbb0a4",
+      "artifact_date": "2026-12-26",
+      "commit_sha": "5cfbb0a463577ecadf5213bb4d559146cd900243",
       "primary_role": "Neuro-symbolic plasma-control research toolkit and evidence-admission layer.",
       "documented_strengths": [
         "Runtime-selectable classical, robust, predictive, and neuro-symbolic control surfaces.",
@@ -23,36 +23,37 @@
       ],
       "evidence_boundary": "Not commissioned on a plasma-control system; external-code parity, target-hardware timing, and facility validation remain separately admitted claims.",
       "source_urls": [
-        "https://github.com/anulum/scpn-control/blob/f1f6e36d05f259f81c7b6c33d0d1d0089c921635/docs/production_readiness.md",
-        "https://github.com/anulum/scpn-control/blob/f1f6e36d05f259f81c7b6c33d0d1d0089c921635/docs/_generated/capability_manifest.json"
+        "https://github.com/anulum/scpn-control/blob/5cfbb0a463577ecadf5213bb4d559146cd900243/docs/production_readiness.md",
+        "https://github.com/anulum/scpn-control/blob/5cfbb0a463577ecadf5213bb4d559146cd900243/docs/_generated/capability_manifest.json"
       ]
     },
     {
       "id": "torax",
       "name": "TORAX",
       "artifact_kind": "release",
-      "assessed_version": "v1.4.3",
-      "artifact_date": "2026-07-03",
-      "commit_sha": "4aea2377385ba4dfe37b0ef4396374162af1314b",
+      "assessed_version": "v2.0.0",
+      "artifact_date": "2026-11-04",
+      "commit_sha": "8a8ee8336fe54aaeb4048ad0d449f8da2bc80eed",
       "primary_role": "Differentiable JAX tokamak core-transport simulator.",
       "documented_strengths": [
-        "Coupled ion/electron heat, particle, and current-diffusion PDEs.",
-        "Differentiable nonlinear solves and optimisation-oriented JAX execution.",
-        "QLKNN and direct TGLF coupling plus IMAS core-source integration."
+        "Coupled ion/electron heat, electron particle, and poloidal-flux diffusion PDEs.",
+        "Whole simulations compiled by JAX, with forward- and reverse-mode differentiation.",
+        "QLKNN and TGLFNN surrogates, QuaLiKiz and TGLF coupling, plus IMAS equilibrium, profile and core-source input."
       ],
       "evidence_boundary": "SCPN Control has reduced transport and TORAX-shaped integration surfaces, but no admitted identical-input TORAX comparison.",
       "source_urls": [
-        "https://github.com/google-deepmind/torax/releases/tag/v1.4.3",
-        "https://github.com/google-deepmind/torax/blob/v1.4.3/README.md"
+        "https://github.com/google-deepmind/torax/releases/tag/v2.0.0",
+        "https://github.com/google-deepmind/torax/blob/v2.0.0/README.md",
+        "https://github.com/google-deepmind/torax/tree/v2.0.0/torax/_src/imas_tools/input"
       ]
     },
     {
       "id": "fuse",
       "name": "FUSE",
       "artifact_kind": "release",
-      "assessed_version": "v1.2.0",
-      "artifact_date": "2026-08-10",
-      "commit_sha": "9ef2f99af73497706a097d99a2aaac2f08405370",
+      "assessed_version": "v1.2.2",
+      "artifact_date": "2026-12-01",
+      "commit_sha": "41cabfa25c029f8e1ee5fbc28f0e9480758d62ec",
       "primary_role": "Integrated fusion-device simulation and design framework.",
       "documented_strengths": [
         "Coupled plasma physics, engineering, control, balance-of-plant, and costing actors.",
@@ -61,8 +62,8 @@
       ],
       "evidence_boundary": "SCPN Control provides control and admission components, not an equivalent whole-device design and costing environment.",
       "source_urls": [
-        "https://github.com/ProjectTorreyPines/FUSE.jl/releases/tag/v1.2.0",
-        "https://github.com/ProjectTorreyPines/FUSE.jl/blob/v1.2.0/README.md"
+        "https://github.com/ProjectTorreyPines/FUSE.jl/releases/tag/v1.2.2",
+        "https://github.com/ProjectTorreyPines/FUSE.jl/blob/v1.2.2/README.md"
       ]
     },
     {
@@ -87,19 +88,21 @@
       "id": "freegsnke",
       "name": "FreeGSNKE",
       "artifact_kind": "release",
-      "assessed_version": "v3.0.1",
-      "artifact_date": "2026-04-12",
-      "commit_sha": "f776e908c8c333411f9824cbcfed674fafff8dfd",
+      "assessed_version": "v4.0.0",
+      "artifact_date": "2026-12-03",
+      "commit_sha": "da4ed11925442509880084f1a64b62a8e0c37457",
       "primary_role": "Static and evolutive free-boundary equilibrium and circuit simulator.",
       "documented_strengths": [
         "Fourth-order Newton-Krylov static and implicit evolutive solves.",
         "Self-consistent active-coil, passive-structure, plasma-current, and magnetic-diagnostic modeling.",
-        "Peer-reviewed MAST-U/EFIT++ validation and pulse/control-design literature."
+        "Peer-reviewed MAST-U/EFIT++ validation and pulse/control-design literature.",
+        "Equilibria read and written as G-EQDSK and as an IMAS equilibrium IDS, and a virtual plasma control system for pulse design."
       ],
       "evidence_boundary": "SCPN Control does not currently have equivalent admitted evolutive free-boundary or MAST-U/EFIT++ validation evidence.",
       "source_urls": [
-        "https://github.com/FusionComputingLab/freegsnke/releases/tag/v3.0.1",
-        "https://github.com/FusionComputingLab/freegsnke/blob/v3.0.1/README.md",
+        "https://github.com/FusionComputingLab/freegsnke/releases/tag/v4.0.0",
+        "https://github.com/FusionComputingLab/freegsnke/releases/tag/v3.1.0",
+        "https://github.com/FusionComputingLab/freegsnke/blob/v4.0.0/README.md",
         "https://doi.org/10.1088/1402-4896/ada192"
       ]
     },
@@ -107,9 +110,9 @@
       "id": "dream",
       "name": "DREAM",
       "artifact_kind": "release",
-      "assessed_version": "v26.5",
-      "artifact_date": "2026-05-26",
-      "commit_sha": "ecdd5e146537c77602c9d7cc76b36100200e4b9a",
+      "assessed_version": "v26.12",
+      "artifact_date": "2026-12-18",
+      "commit_sha": "d93fc3ba9ed8a55ddae1823a3787954bf15d4af3",
       "primary_role": "Fluid-kinetic tokamak disruption and runaway-electron simulator.",
       "documented_strengths": [
         "Nonlinear fluid equations coupled to kinetic electron equations.",
@@ -118,8 +121,8 @@
       ],
       "evidence_boundary": "SCPN Control contains control-grade disruption and mitigation models, not an equivalent DREAM fluid-kinetic solver.",
       "source_urls": [
-        "https://github.com/chalmersplasmatheory/DREAM/releases/tag/v26.5",
-        "https://github.com/chalmersplasmatheory/DREAM/blob/v26.5/README.md",
+        "https://github.com/chalmersplasmatheory/DREAM/releases/tag/v26.12",
+        "https://github.com/chalmersplasmatheory/DREAM/blob/v26.12/README.md",
         "https://doi.org/10.1016/j.cpc.2021.108098"
       ]
     },
@@ -127,9 +130,9 @@
       "id": "process",
       "name": "PROCESS",
       "artifact_kind": "release",
-      "assessed_version": "v3.4.2",
-      "artifact_date": "2026-08-14",
-      "commit_sha": "c0ae5b28649f2b20fb7efc7904628b6defe4151c",
+      "assessed_version": "v3.4.3",
+      "artifact_date": "2026-12-01",
+      "commit_sha": "649b844f09b164eedbab4230195de2399168a644",
       "primary_role": "UKAEA reactor systems design code.",
       "documented_strengths": [
         "Integrated reactor physics, engineering, costing, and design optimisation.",
@@ -137,17 +140,17 @@
       ],
       "evidence_boundary": "SCPN Control is not a reactor systems-design or costing code; PROCESS v3 also declares its API unstable pending v4.",
       "source_urls": [
-        "https://github.com/ukaea/PROCESS/releases/tag/v3.4.2",
-        "https://github.com/ukaea/PROCESS/blob/v3.4.2/README.md"
+        "https://github.com/ukaea/PROCESS/releases/tag/v3.4.3",
+        "https://github.com/ukaea/PROCESS/blob/v3.4.3/README.md"
       ]
     },
     {
       "id": "omas",
       "name": "OMAS",
       "artifact_kind": "release",
-      "assessed_version": "v0.97.3",
-      "artifact_date": "2026-05-28",
-      "commit_sha": "e95c785e8c4c461adb66cc130e16b8950139b103",
+      "assessed_version": "v0.97.6",
+      "artifact_date": "2026-11-19",
+      "commit_sha": "7f2e34744ff9a33e6ca25e79d58c833563e14b5f",
       "primary_role": "Python interoperability layer for the ITER IMAS data model.",
       "documented_strengths": [
         "IMAS-compatible data representation across multiple file and database formats.",
@@ -155,8 +158,8 @@
       ],
       "evidence_boundary": "SCPN Control exposes IMAS-facing contracts, but its current public evidence does not establish the breadth of the OMAS/OMFIT data and workflow ecosystem.",
       "source_urls": [
-        "https://github.com/gafusion/omas/releases/tag/v0.97.3",
-        "https://github.com/gafusion/omas/blob/v0.97.3/README.md",
+        "https://github.com/gafusion/omas/releases/tag/v0.97.6",
+        "https://github.com/gafusion/omas/blob/v0.97.6/README.md",
         "https://www.omfit.io/modules.html"
       ]
     },

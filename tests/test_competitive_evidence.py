@@ -34,6 +34,9 @@ def _payload() -> dict[str, Any]:
     return check_competitive_evidence.load_manifest(MANIFEST)
 
 
+TORAX = next(system for system in _payload()["systems"] if system["id"] == "torax")
+
+
 def _write_manifest(tmp_path: Path, payload: object) -> Path:
     """Serialise a caller-altered registry to the owned input carrier."""
     path = tmp_path / "competitive_evidence.json"
@@ -209,11 +212,12 @@ def test_page_validation_defers_malformed_types_to_manifest_validation() -> None
     ("page", "expected"),
     [
         ("", "evidence date"),
-        (PAGE.read_text(encoding="utf-8").replace("v1.4.3", "version-missing"), "assessed_version for torax"),
         (
-            PAGE.read_text(encoding="utf-8").replace(
-                "https://github.com/google-deepmind/torax/releases/tag/v1.4.3", "source-missing", 1
-            ),
+            PAGE.read_text(encoding="utf-8").replace(TORAX["assessed_version"], "version-missing"),
+            "assessed_version for torax",
+        ),
+        (
+            PAGE.read_text(encoding="utf-8").replace(TORAX["source_urls"][0], "source-missing", 1),
             "missing primary source",
         ),
         (PAGE.read_text(encoding="utf-8") + "\nSCPN is superior.\n", "ranking language"),

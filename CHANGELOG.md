@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed — 2026-12-26 — evidence on adjacent fusion systems
+
+- `docs/competitive_analysis.md` and its registry assess TORAX 2.0.0, FUSE 1.2.2, FreeGSNKE 4.0.0, DREAM 26.12, PROCESS
+  3.4.3, OMAS 0.97.6 and the present state of SCPN Control. FreeGS 0.8.2 and the two papers are unchanged. The registry was
+  of 28 August; its check refuses evidence older than 120 days.
+
 ### Changed — 2026-12-26 — licences on enquiry, no subscriptions
 
 - `docs/pricing.md` offers commercial licences on enquiry, priced case by case. The subscriptions Pro Individual, Pro Team,
