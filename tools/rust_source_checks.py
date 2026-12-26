@@ -101,7 +101,7 @@ def _source_errors(repo: Path, paths: list[Path], run: NativeCommand, target_dir
             repo,
             [
                 "rustfmt",
-                "+1.100.1",
+                "+1.101.0",
                 "--edition=2021",
                 "--check",
                 "--config-path",
@@ -128,7 +128,7 @@ def _compile(
             workspace.root,
             [
                 "cargo",
-                "+1.100.1",
+                "+1.101.0",
                 "clippy",
                 "--manifest-path",
                 str(workspace.manifest),

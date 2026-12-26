@@ -10,6 +10,19 @@
 - Device diagnostic review admission binds the published 1.7.0 wheel and refuses every other release. The accepted
   Tokamak review and the regime assessment keep their bytes.
 
+### Changed — 2026-12-26 — toolchain, image and locks at the current releases
+
+- Rust 1.101.0 in every stable pin, and new Rust locks (cc 1.16.0, wasm-bindgen 0.2.131, web-sys 0.3.108).
+- The fuzz campaign and the source parser use one nightly, 2026-12-25 (1.103.0). The two before it, of August, were older
+  than the stable release.
+- `softprops/action-gh-release` 3.1.1, a new digest of `python:3.12-slim`, and vite 8.4.6 in the web client.
+- Python locks: chardet 7.8.0, Hypothesis 6.179.0, Markdown 3.11.5, maturin 1.17.1, python-discovery 1.9.16, rpds-py
+  2026.12.2, turbohtml 1.18.1 and types-jsonschema 4.26.0.20261224. `uv.lock` follows them.
+- Held back, besides the packages named on 2026-12-23: cryptography 50.0.2 in the Studio lock, because
+  scpn-studio-platform 0.11.4 needs a release below 51; mpmath 1.3.0, because SymPy 1.14.0 needs one below 1.4. Where a
+  lock serves Python 3.11, it keeps the last contourpy, networkx, NumPy, Pint, rpds-py, SciPy and xarray that admit it.
+  The lock with NumPy 1 keeps contourpy 1.3.3, pandas 3.0.6 and SciPy 1.17.1.
+
 ### Fixed — 2026-12-25 — benchmark campaigns that start together on Windows
 
 - The first campaign of a repository locked the lock file of the output leases while it was still empty. A second one that

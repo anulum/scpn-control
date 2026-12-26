@@ -30,8 +30,8 @@ import yaml
 from yaml.nodes import MappingNode, Node, ScalarNode, SequenceNode
 
 ROOT: Final = Path(__file__).resolve().parents[1]
-STABLE_TOOLCHAIN: Final = "1.100.1"
-NIGHTLY_TOOLCHAIN: Final = "nightly-2026-08-18"
+STABLE_TOOLCHAIN: Final = "1.101.0"
+NIGHTLY_TOOLCHAIN: Final = "nightly-2026-12-25"
 EXPECTED_WORKFLOWS: Final = {
     ".github/workflows/ci-native-polyglot.yml": (STABLE_TOOLCHAIN, 2, "rustfmt, clippy"),
     ".github/workflows/ci-rust-benchmark.yml": (STABLE_TOOLCHAIN, 1, "rustfmt, clippy"),
@@ -235,7 +235,7 @@ def check_rust_toolchain_contract(root: Path = ROOT) -> list[str]:
     -------
     list[str]
         Fresh findings in local-table, declared-workflow/step, then Dockerfile
-        order. The stable channel is 1.100.1, ordered local components are
+        order. The stable channel is 1.101.0, ordered local components are
         clippy/rustfmt, profile is minimal, and no other TOML table/key is
         allowed. Seven fixed workflows require exact counts, literal
         channels/component strings and 40 lowercase hexadecimal action refs.

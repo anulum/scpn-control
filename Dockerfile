@@ -7,7 +7,7 @@
 # SCPN Control — Container build definition.
 
 # ── Builder stage ──────────────────────────────────────────────────────
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS builder
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS builder
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential curl ca-certificates git && \
@@ -19,7 +19,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # holds both declarations.
 ARG RUSTUP_VERSION=1.29.4
 ARG RUSTUP_INIT_SHA256=dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13
-ARG RUST_TOOLCHAIN=1.100.1
+ARG RUST_TOOLCHAIN=1.101.0
 RUN curl --proto '=https' --tlsv1.2 -sSf \
         "https://static.rust-lang.org/rustup/archive/${RUSTUP_VERSION}/x86_64-unknown-linux-gnu/rustup-init" \
         -o /tmp/rustup-init && \
@@ -38,7 +38,7 @@ RUN pip install --require-hashes -r requirements/ci-build.txt -r requirements/ci
     cd /build && python -m build
 
 # ── Runtime stage ──────────────────────────────────────────────────────
-FROM python:3.12-slim@sha256:d348349087e79cfc52b4a3eda389c62ff9cee8f71f01cafb9e0f4e3e7eb70c14 AS runtime
+FROM python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 AS runtime
 
 COPY --from=builder /build/dist/*.whl /tmp/
 COPY --from=builder /build/scpn-control-rs/target/wheels/*.whl /tmp/

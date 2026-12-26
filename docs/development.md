@@ -207,7 +207,7 @@ numerical correctness, coverage or performance; those gates remain separate.
 ### Changed Rust sources and native target enrollment
 
 ```bash
-rustup toolchain install nightly-2026-08-21 --profile minimal --no-self-update
+rustup toolchain install nightly-2026-12-25 --profile minimal --no-self-update
 SCPN_RUST_SOURCE_TARGET_DIR="$PWD/artifacts/rust-source" python tools/rust_source_checks.py
 python -m pytest native_tests/test_rust_source_ast.py native_tests/test_rust_source_enrollment.py native_tests/test_rust_source_checks.py native_tests/test_rust_source_profile.py -q
 ```
@@ -216,7 +216,7 @@ The always-run `changed-rust-static` hook and preflight gate select full changed
 Rust files and Cargo manifest/lock contexts from the original Git revision. A
 changed `rust-toolchain.toml` selects every workspace below it, because a new
 compiler can refuse source that did not change.
-Compilation uses stable Rust 1.100.1 and Clippy with warnings denied, every target
+Compilation uses stable Rust 1.101.0 and Clippy with warnings denied, every target
 and every feature, locked offline dependency resolution and one build job.
 Fetch the two committed Cargo lock graphs before offline checks. Provide an
 explicit owned build directory through `--target-dir` or the environment shown
@@ -224,8 +224,8 @@ above; in-repository output must be Git ignored. Native commands have finite
 timeouts and a four-GiB virtual-memory ceiling on Linux, applied by the system
 `nice` and `prlimit` executables before the native tool starts.
 
-Source parsing separately uses the pinned nightly 2026-08-21 compiler AST. This
-is a syntax parser, not the nightly 2026-08-18 runtime used by the fuzz campaign.
+Source parsing separately uses the syntax tree of the pinned nightly 2026-12-25
+compiler, the same nightly that builds the fuzz campaign.
 Actual native declaration/comment records cover private, hidden, nested, test
 and inactive-cfg items that ordinary documentation lints omit. File/module,
 function, type, field and enum-variant contracts use genuine Rust doc comments.

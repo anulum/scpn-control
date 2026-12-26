@@ -148,7 +148,7 @@ def read_workspace(repo: Path, manifest: Path, run: NativeCommand, timeout_s: fl
         manifest.parent,
         [
             "cargo",
-            "+1.100.1",
+            "+1.101.0",
             "metadata",
             "--manifest-path",
             str(manifest),

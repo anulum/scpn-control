@@ -172,7 +172,7 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
           components: rustfmt, clippy
       - name: Install cargo-audit
         run: cargo install --locked cargo-audit --version 0.23.0
@@ -207,10 +207,10 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
           components: rustfmt, clippy
       # The cargo-deny container action ships only Rust 1.85.0 and cannot run under
-      # the 1.100.1 toolchain that rust-toolchain.toml pins, so the policy check runs
+      # the 1.101.0 toolchain that rust-toolchain.toml pins, so the policy check runs
       # on the runner with the pinned toolchain, as the audit job does.
       - name: Install cargo-deny
         run: cargo install --locked cargo-deny --version 0.22.3

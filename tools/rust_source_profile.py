@@ -19,15 +19,15 @@ from pathlib import Path
 
 from tools.rust_source_enrollment import NativeCommand
 
-_PARSER = "nightly-2026-08-21"
+_PARSER = "nightly-2026-12-25"
 _VERSIONS = [
-    (["rustc", "+1.100.1", "--version"], "rustc 1.100.1 (20ddd0171 2026-11-25)"),
-    (["cargo", "+1.100.1", "--version"], "cargo 1.100.1 (3acc79c0c 2026-11-05)"),
-    (["rustfmt", "+1.100.1", "--version"], "rustfmt 1.11.0-stable (20ddd01716 2026-11-25)"),
-    (["cargo", "+1.100.1", "clippy", "--version"], "clippy 0.1.100 (20ddd01716 2026-11-25)"),
-    (["rustc", f"+{_PARSER}", "--version"], "rustc 1.100.0-nightly (8925ea358 2026-08-20)"),
+    (["rustc", "+1.101.0", "--version"], "rustc 1.101.0 (4fe83d837 2026-12-22)"),
+    (["cargo", "+1.101.0", "--version"], "cargo 1.101.0 (6b5fa4792 2026-12-16)"),
+    (["rustfmt", "+1.101.0", "--version"], "rustfmt 1.12.0-stable (4fe83d837d 2026-12-22)"),
+    (["cargo", "+1.101.0", "clippy", "--version"], "clippy 0.1.101 (4fe83d837d 2026-12-22)"),
+    (["rustc", f"+{_PARSER}", "--version"], "rustc 1.103.0-nightly (33686a574 2026-12-24)"),
 ]
-_TOOLCHAIN_SHA = "e4a46140ab4a00d68f1edf500696dd178282e8f04737308aa8f7fb96dc18550f"
+_TOOLCHAIN_SHA = "9efdc8b9b0d5b324f6340918cbb5d19de21a94b25dbae90d6b5a37c20fb0b226"
 _CONFIG_NAMES = ("clippy.toml", ".clippy.toml", "rustfmt.toml", ".rustfmt.toml", ".cargo/config", ".cargo/config.toml")
 _FORMAT = 'edition = "2021"\nstyle_edition = "2021"\n'
 

@@ -209,7 +209,7 @@ def rust_ast_errors(dump: str, path: Path) -> list[str]:
     Parameters
     ----------
     dump : str
-        Successful ``rustc +nightly-2026-08-21 -Zunpretty=ast-tree`` output.
+        Successful ``rustc +nightly-2026-12-25 -Zunpretty=ast-tree`` output.
     path : pathlib.Path
         Exact absolute main-file path passed to the native compiler parser.
 

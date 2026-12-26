@@ -134,7 +134,7 @@ jobs:
           fetch-depth: 0
       - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1  # stable
         with:
-          toolchain: 1.100.1
+          toolchain: 1.101.0
           components: rustfmt, clippy
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7
         with:
@@ -171,11 +171,11 @@ jobs:
           corepack prepare pnpm@12.30.1 --activate
           pnpm --dir studio-web install --frozen-lockfile
       - name: Install the qualified Rust syntax parser
-        run: rustup toolchain install nightly-2026-08-21 --profile minimal --no-self-update
+        run: rustup toolchain install nightly-2026-12-25 --profile minimal --no-self-update
       - name: Acquire frozen native Rust dependency graphs
         run: |
-          cargo +1.100.1 fetch --manifest-path scpn-control-rs/Cargo.toml --locked
-          cargo +1.100.1 fetch --manifest-path scpn-control-rs/fuzz/Cargo.toml --locked
+          cargo +1.101.0 fetch --manifest-path scpn-control-rs/Cargo.toml --locked
+          cargo +1.101.0 fetch --manifest-path scpn-control-rs/fuzz/Cargo.toml --locked
       - name: Install qualified native source tools
         run: |
           # The runner image's packages.microsoft.com source is not needed here, and an

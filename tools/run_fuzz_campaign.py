@@ -51,7 +51,7 @@ CORPUS_ROOT = FUZZ_ROOT / "corpus"
 ARTIFACTS_ROOT = FUZZ_ROOT / "artifacts"
 
 SCHEMA_VERSION = "scpn-control.fuzz-campaign-evidence.v1"
-FUZZ_TOOLCHAIN = "nightly-2026-08-18"
+FUZZ_TOOLCHAIN = "nightly-2026-12-25"
 
 # Each target maps to the untrusted/high-volume Rust surface it exercises.
 FUZZ_TARGETS: dict[str, str] = {

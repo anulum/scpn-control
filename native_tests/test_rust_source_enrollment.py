@@ -33,7 +33,7 @@ def _build(repo: Path, target: Path) -> subprocess.CompletedProcess[str]:
         repo / "new-root",
         [
             "cargo",
-            "+1.100.1",
+            "+1.101.0",
             "clippy",
             "--workspace",
             "--all-targets",

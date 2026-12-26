@@ -56,7 +56,7 @@ def _write_contract(root: Path) -> None:
     """
     (root / DOCKERFILE).write_text(DOCKERFILE_TEXT, encoding="utf-8")
     (root / "rust-toolchain.toml").write_text(
-        '[toolchain]\nchannel = "1.100.1"\ncomponents = ["clippy", "rustfmt"]\nprofile = "minimal"\n',
+        '[toolchain]\nchannel = "1.101.0"\ncomponents = ["clippy", "rustfmt"]\nprofile = "minimal"\n',
         encoding="utf-8",
     )
     for relative_path, (toolchain, count, components) in EXPECTED_WORKFLOWS.items():
@@ -141,7 +141,7 @@ def test_contract_rejects_workflow_count_pin_and_version_drift(tmp_path: Path) -
 
     errors = check_rust_toolchain_contract(tmp_path)
     assert any("not pinned to a full SHA" in error for error in errors)
-    assert any("expected toolchain 1.100.1, got stable" in error for error in errors)
+    assert any("expected toolchain 1.101.0, got stable" in error for error in errors)
     assert any("expected 2 Rust toolchain steps, found 0" in error for error in errors)
 
 
@@ -285,23 +285,23 @@ def _physical_cli(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
     ("declaration", "accepted"),
     [
         (
-            f"- name: Rust\n        uses: dtolnay/rust-toolchain@{ACTION_SHA}\n        with: {{toolchain: 1.100.1, components: 'rustfmt, clippy'}}",
+            f"- name: Rust\n        uses: dtolnay/rust-toolchain@{ACTION_SHA}\n        with: {{toolchain: 1.101.0, components: 'rustfmt, clippy'}}",
             True,
         ),
         (
-            f"- uses: dtolnay/rust-toolchain@{ACTION_SHA}\n        env: {{toolchain: 1.100.1, components: 'rustfmt, clippy'}}",
+            f"- uses: dtolnay/rust-toolchain@{ACTION_SHA}\n        env: {{toolchain: 1.101.0, components: 'rustfmt, clippy'}}",
             False,
         ),
         (
-            f"- run: |\n          - uses: dtolnay/rust-toolchain@{ACTION_SHA}\n            with:\n              toolchain: 1.100.1\n              components: rustfmt, clippy",
+            f"- run: |\n          - uses: dtolnay/rust-toolchain@{ACTION_SHA}\n            with:\n              toolchain: 1.101.0\n              components: rustfmt, clippy",
             False,
         ),
         (
-            f"- uses: dtolnay/rust-toolchain@{ACTION_SHA}\n      - run: echo next\n        with: {{toolchain: 1.100.1, components: 'rustfmt, clippy'}}",
+            f"- uses: dtolnay/rust-toolchain@{ACTION_SHA}\n      - run: echo next\n        with: {{toolchain: 1.101.0, components: 'rustfmt, clippy'}}",
             False,
         ),
         (f"- uses: dtolnay/rust-toolchain@{ACTION_SHA}\n        with: {{components: 'rustfmt, clippy'}}", False),
-        (f"- uses: dtolnay/rust-toolchain@{ACTION_SHA}\n        with: {{toolchain: 1.100.1}}", False),
+        (f"- uses: dtolnay/rust-toolchain@{ACTION_SHA}\n        with: {{toolchain: 1.101.0}}", False),
         (f"- uses: dtolnay/rust-toolchain@{ACTION_SHA}", False),
     ],
 )
@@ -343,7 +343,7 @@ def test_real_policy_action_input_binding(physical_contract: Path, declaration: 
         "jobs: {check: {steps: [{uses: !!int 1}]}}",
         f"jobs: {{check: {{steps: [{{uses: 'dtolnay/rust-toolchain@{ACTION_SHA}', with: []}}]}}}}",
         f"jobs: {{check: {{steps: [{{uses: 'dtolnay/rust-toolchain@{ACTION_SHA}', with: {{toolchain: []}}}}]}}}}",
-        f"jobs: {{check: {{steps: [{{uses: 'dtolnay/rust-toolchain@{ACTION_SHA}', with: {{toolchain: 1.100.1, components: []}}}}]}}}}",
+        f"jobs: {{check: {{steps: [{{uses: 'dtolnay/rust-toolchain@{ACTION_SHA}', with: {{toolchain: 1.101.0, components: []}}}}]}}}}",
         "jobs: {}\njobs: {}",
         "jobs: {check: {}, check: {}}",
         "jobs: {<<: {}}",
@@ -386,7 +386,7 @@ def test_real_policy_aliases_extra_jobs_and_tags(physical_contract: Path) -> Non
     path.write_text(
         "on: workflow_call\nextra: !!python/object/apply:builtins.eval\n  - "
         + repr(expression)
-        + "\nsettings: &settings {toolchain: 1.100.1, components: 'rustfmt, clippy'}\n"
+        + "\nsettings: &settings {toolchain: 1.101.0, components: 'rustfmt, clippy'}\n"
         + f"jobs:\n  external: {{uses: other/reusable@{ACTION_SHA}}}\n  check:\n    steps:\n"
         + f"      - uses: actions/checkout@{ACTION_SHA}\n"
         + f"      - name: Rust\n        uses: dtolnay/rust-toolchain@{ACTION_SHA}\n        with: *settings\n",

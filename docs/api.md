@@ -7035,14 +7035,14 @@ this script; explicitly supplied relative paths resolve from caller cwd. Reads r
 The fresh returned list belongs to the caller. No files are written, compiler or
 network process is launched, or numerical/controller state is inspected.
 
-The local TOML must contain only `[toolchain]`, with stable channel `1.100.1`,
+The local TOML must contain only `[toolchain]`, with stable channel `1.101.0`,
 ordered components `["clippy", "rustfmt"]`, and profile `"minimal"`. Six workflows
 declare seven stable Rust action steps; `fuzz-nightly.yml` declares two
-`nightly-2026-08-18` steps. Counts, literal channel strings, exact stable
+`nightly-2026-12-25` steps. Counts, literal channel strings, exact stable
 `"rustfmt, clippy"` component strings, absent nightly components, and lowercase
 40-hexadecimal action refs are checked. Ref syntax does not authenticate action
 content or installed compiler versions. The Dockerfile must declare exactly one
-`ARG RUST_TOOLCHAIN=1.100.1` and one `ARG RUSTUP_INIT_SHA256` holding a lowercase
+`ARG RUST_TOOLCHAIN=1.101.0` and one `ARG RUSTUP_INIT_SHA256` holding a lowercase
 SHA-256, and check the downloaded installer with `sha256sum -c` before its one
 `--profile minimal --default-toolchain "${RUST_TOOLCHAIN}"` install. Whether the
 declared digest is the published one is not checked offline.
