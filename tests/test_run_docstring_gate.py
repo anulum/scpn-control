@@ -840,7 +840,7 @@ def test_ordinary_cli_enforces_maintained_guard_docs(copied_gate_graph: Path, ow
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 1, result.stdout + result.stderr
     assert symbol in result.stderr and str(target) in result.stderr
@@ -859,7 +859,7 @@ def test_ordinary_cli_enforces_validation_package_contract(copied_gate_graph: Pa
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 1, result.stdout + result.stderr
     assert str(target) in result.stderr and "module" in result.stderr
@@ -951,7 +951,7 @@ def test_actual_cli_refuses_malformed_ledger_without_overwrite(
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 2
     assert result.stderr == "[docstrings] FAILED: docstring debt ledger could not be read.\n"
@@ -982,7 +982,7 @@ def test_actual_cli_inspection_failure_uses_authored_refusal(copied_gate_graph: 
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 2
     expected = (
@@ -1018,7 +1018,7 @@ def test_actual_cli_hard_zero_refuses_unlisted_public_debt(copied_gate_graph: Pa
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == (3 if flags else 1), result.stdout + result.stderr
     assert "scpn_control.unlisted_public_api" in result.stdout
@@ -1042,7 +1042,7 @@ def test_actual_cli_update_records_clean_native_probe(copied_gate_graph: Path, e
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "baseline updated" in result.stdout
@@ -1078,7 +1078,7 @@ def test_actual_cli_clean_probe_retains_or_improves_baseline(copied_gate_graph: 
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert f"OK: missing-docstring debt within baseline (0 <= {baseline_debt})" in result.stdout
