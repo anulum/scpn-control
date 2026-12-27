@@ -11,7 +11,8 @@
 ### Changed — 2026-12-27 — the locks take the releases of 26 and 27 December
 
 - Python tools: coverage 7.18.1, turbohtml 1.18.2, webcolors 26.12.0 and types-PyYAML 6.0.12.20261226.
-- Web client, only for its checks: lru-cache 11.6.8 (jsdom) and fast-deep-equal 3.1.5 (ESLint).
+- Web client: @module-federation/vite 1.26.3 for its build; lru-cache 11.6.8 (jsdom) and fast-deep-equal 3.1.5 (ESLint) for
+  its checks.
 - Rust: proc-macro2 1.0.112, ureq 3.6.1 and ureq-proto 0.7.3 in both workspaces, z3 0.25.2 and z3-sys 0.14.4 in the main one.
 
 ### Changed — 2026-12-27 — SCPN Phase Orchestrator 1.7.1

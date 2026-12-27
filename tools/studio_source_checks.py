@@ -36,8 +36,8 @@ _CONFIGURATION = {
     "eslint.config.mjs": "196bfc4c6e6a6daaf75cddabdd306bf763e1daab4757b4829052afe9a30665f3",
     "tsconfig.json": "974ccb2c633c405c0de9ea42d26e39f7de1d172b8f0edc1eeb2f4936bd556781",
     "vitest.config.ts": "b913a0746048b3da8eb003d3fbcd2ed8b1052a193253be7aafa8142219e3218f",
-    "package.json": "c383b52ca4c07597d4c953e78ea18c778a7515feeec676e1f4ff38fdc0d8e73a",
-    "pnpm-lock.yaml": "93f46cc1f1f2d527f3a98d497361c5903bd27d38788dc42cfebaf30461533f91",
+    "package.json": "3c612f5c55473930395b31f1bbe64a3f3df84b3cff1d98ba963d64dcf2860d14",
+    "pnpm-lock.yaml": "ec64ac78814a4601b0d745a81c087007bb09c001795dcc18050ace02925799da",
     ".prettierrc.json": "ebe733191f06a29fdd34a4683327d9a36c008ed8da564d8e7def1c700d7463ff",
 }
 _NO_WAIVERS = json.dumps(
