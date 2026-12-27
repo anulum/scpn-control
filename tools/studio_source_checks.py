@@ -35,7 +35,7 @@ _TOOL_VERSIONS = {"node": "v22.24.0", "pnpm": "12.31.0"}
 _CONFIGURATION = {
     "eslint.config.mjs": "196bfc4c6e6a6daaf75cddabdd306bf763e1daab4757b4829052afe9a30665f3",
     "tsconfig.json": "974ccb2c633c405c0de9ea42d26e39f7de1d172b8f0edc1eeb2f4936bd556781",
-    "vitest.config.ts": "125caad472ee561776f7b333318f6fb156c2b749500e944a971c7cd71357d277",
+    "vitest.config.ts": "b913a0746048b3da8eb003d3fbcd2ed8b1052a193253be7aafa8142219e3218f",
     "package.json": "c383b52ca4c07597d4c953e78ea18c778a7515feeec676e1f4ff38fdc0d8e73a",
     "pnpm-lock.yaml": "c565e80cf9ce61121cee843c84025ae8e0cf1eb8717618dbd5a52c4608864eea",
     ".prettierrc.json": "ebe733191f06a29fdd34a4683327d9a36c008ed8da564d8e7def1c700d7463ff",

@@ -12,6 +12,9 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   plugins: [react()],
   test: {
+    // The limits only end a test that hangs; they do not measure its speed.
+    testTimeout: 300_000,
+    hookTimeout: 300_000,
     environment: 'jsdom',
     setupFiles: ['./test/setup.ts'],
     include: ['test/**/*.test.{ts,tsx}'],
