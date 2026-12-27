@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed — 2026-12-27 — the locks take the releases of 26 and 27 December
+
+- Python tools: coverage 7.18.1, turbohtml 1.18.2, webcolors 26.12.0 and types-PyYAML 6.0.12.20261226.
+- Rust: proc-macro2 1.0.112, ureq 3.6.1 and ureq-proto 0.7.3 in both workspaces, z3 0.25.2 and z3-sys 0.14.4 in the main one.
+
 ### Changed — 2026-12-27 — SCPN Phase Orchestrator 1.7.1
 
 - The package requires `scpn-phase-orchestrator>=1.7.1,<1.8`, and every lock that names it installs 1.7.1.
