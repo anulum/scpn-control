@@ -16,7 +16,7 @@ mypy==2.5.0
 osqp==1.1.3
 setuptools==84.2.1
 types-jsonschema==4.26.0.20261224
-types-PyYAML==6.0.12.20261223
+types-PyYAML==6.0.12.20261226
 z3-solver==5.5.0.0
 # CI installs ci-deps alongside; its lock constrains this one.
 numpy>=1.24
