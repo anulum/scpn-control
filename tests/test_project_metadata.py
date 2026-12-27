@@ -55,17 +55,17 @@ def test_python_and_spo_dependency_contract_is_bounded_and_locked() -> None:
     assert spo.url is None
     # Device review admission binds one exact SPO release, so the range admits
     # only that minor line and starts at the release the lock installs.
-    assert Version("1.7.0") in spo.specifier
-    assert Version("1.6.0") not in spo.specifier
+    assert Version("1.7.1") in spo.specifier
+    assert Version("1.7.0") not in spo.specifier
     assert Version("1.8.0") not in spo.specifier
 
     lock_input = (ROOT / "requirements/ci-deps.in").read_text(encoding="utf-8")
     lock = (ROOT / "requirements/ci-deps.txt").read_text(encoding="utf-8")
     workflow = read_ci_workflow_source()
-    assert "scpn-phase-orchestrator==1.7.0" in lock_input
-    assert "scpn-phase-orchestrator==1.7.0" in lock
-    assert "7a63eb8e21851ec989c4cd6c5fe2bbc8a2866bf18e1859aeb50f4c14185d1e83" in lock
-    assert "41cd20dc2c06ca4eabad2169111dee14d7f78cebcefdb1ae953263ace6d2c22d" in lock
+    assert "scpn-phase-orchestrator==1.7.1" in lock_input
+    assert "scpn-phase-orchestrator==1.7.1" in lock
+    assert "d3c74fa4440bb617c396749cd619191c00e96fdb532c4d8e5f818ae6a9378bb6" in lock
+    assert "4d6deadf8c02a670b54b098fdd18b3300218c9e1ef863f4a5843a8aeb6412379" in lock
     # Each supported version runs in its own Ubuntu test lane (sharded in CI).
     assert "lane: [linux-3.11, linux-3.12, linux-3.13, windows-3.12, macos-3.12]" in workflow
     for version in ("3.11", "3.12", "3.13"):
