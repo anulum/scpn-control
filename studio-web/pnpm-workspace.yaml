@@ -30,8 +30,9 @@ overrides:
   # 11.0.1. ESLint, @eslint/config-array, typescript-eslint and typedoc declare
   # ^10 but use only the Minimatch class (constructor, match, pattern), which
   # 11.x keeps.
-  # 11.0.23 also fixes GHSA-69rp-mmxg-f33g in it and in @isaacs/nonrecursive-glob-match.
-  minimatch: ">=11.0.23 <12.0.0"
+  # 11.0.25 fixes GHSA-p9q2-3w37-w9wr (seconds of compilation for a crafted pattern) and
+  # asks for @isaacs/nonrecursive-glob-match ^1.1.13, which fixes GHSA-5prq-qm3m-j776.
+  minimatch: ">=11.0.25 <12.0.0"
   # cross-spawn, used by ESLint (^7.0.6): GHSA-ghv9-86vm-4v8m (critical) and
   # GHSA-m6qr-m48x-3xhh (high), Windows command and argument injection, are fixed
   # in 7.1.0.
