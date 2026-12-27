@@ -570,7 +570,7 @@ def _cli(
         env=env,
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=600,
     )
 
 

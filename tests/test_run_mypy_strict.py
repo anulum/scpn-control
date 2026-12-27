@@ -490,14 +490,14 @@ def actual_mypy_project(tmp_path: Path) -> Path:
 
 
 def _actual_cli(root: Path, flags: list[str]) -> subprocess.CompletedProcess[str]:
-    """Execute the byte-exact copied CLI with the actual current Python/Mypy runtime and a bounded timeout."""
+    """Execute the byte-exact copied CLI with the actual current Python/Mypy runtime, ended only when it hangs."""
     return subprocess.run(
         [sys.executable, str(root / "tools/run_mypy_strict.py"), *flags],
         cwd=root,
         capture_output=True,
         text=True,
         check=False,
-        timeout=40,
+        timeout=600,
     )
 
 

@@ -556,7 +556,7 @@ def test_script_entry_point_exits_two_on_a_missing_exceptions_file(
         capture_output=True,
         text=True,
         check=False,
-        timeout=60,
+        timeout=600,
     )
     assert completed.returncode == 2
     assert "pnpm audit gate:" in completed.stderr

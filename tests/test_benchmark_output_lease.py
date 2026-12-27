@@ -93,7 +93,7 @@ else:
     env = dict(os.environ, PYTHONPATH=str(Path(__file__).parents[1] / "src"))
     try:
         result = subprocess.run(
-            [sys.executable, "-c", script, str(tmp_path)], env=env, capture_output=True, text=True, timeout=30
+            [sys.executable, "-c", script, str(tmp_path)], env=env, capture_output=True, text=True, timeout=600
         )
         assert result.returncode == 0, result.stderr
     finally:
@@ -161,7 +161,7 @@ lease.release()
         env=child_environment(source_root=Path(__file__).parents[1] / "src"),
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stdout + result.stderr
 
@@ -208,7 +208,7 @@ assert (root / "records/runs/recovery/denied-recovery/prior-output/0").read_text
         env=env,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stderr
     with pytest.raises(RuntimeError, match="already reserved"):

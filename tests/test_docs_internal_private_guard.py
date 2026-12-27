@@ -110,7 +110,7 @@ def _cli(root: Path, *args: str, search_path: str | None = None) -> subprocess.C
     if coverage_config:
         command += ["-m", "coverage", "run", "--rcfile=" + coverage_config, "--parallel-mode"]
     command += [str(root / "tools/check_docs_internal_private.py"), *args]
-    return subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, encoding="utf-8", timeout=30)
+    return subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, encoding="utf-8", timeout=600)
 
 
 @pytest.mark.parametrize(

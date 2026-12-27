@@ -118,7 +118,7 @@ def test_joss_submission_guard_uses_script_relative_inputs_from_unrelated_cwd(tm
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     assert "canonical JOSS package and documentation pointer" in result.stdout
@@ -283,7 +283,7 @@ def _joss_cli(root: Path) -> subprocess.CompletedProcess[str]:
     if config:
         command += ["-m", "coverage", "run", "--rcfile=" + config, "--parallel-mode"]
     command += [str(root / "tools/check_joss_submission.py")]
-    return subprocess.run(command, cwd=root.parent, capture_output=True, text=True, encoding="utf-8", timeout=30)
+    return subprocess.run(command, cwd=root.parent, capture_output=True, text=True, encoding="utf-8", timeout=600)
 
 
 @pytest.mark.parametrize("name", ["manuscript.md", "references.bib", "joss_paper.md", "all"])

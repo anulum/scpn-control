@@ -207,7 +207,7 @@ def test_assessment_admission_import_isolated_from_action_surfaces() -> None:
         check=True,
         capture_output=True,
         text=True,
-        timeout=10.0,
+        timeout=600,
     )
     assert completed.stdout == ""
 

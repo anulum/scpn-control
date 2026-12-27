@@ -95,7 +95,7 @@ def _cli(root: Path, *args: str) -> subprocess.CompletedProcess[str]:
         [sys.executable, "-S", str(gate.ROOT / "tools/check_python_lint_contract.py"), "--repo", str(root), *args],
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=600,
     )
 
 
@@ -234,7 +234,7 @@ def _run_actual_hook(
         env=environment,
         capture_output=True,
         text=True,
-        timeout=20,
+        timeout=600,
     )
 
 

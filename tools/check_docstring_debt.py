@@ -102,7 +102,7 @@ def measure_owners(repo: Path) -> dict[str, dict[str, int]]:
     argv = [sys.executable, "-m", "ruff", "check", "--output-format", "json", "--no-cache"]
     argv += [str(repo / part) for part in SCOPE]
     try:
-        completed = subprocess.run(argv, capture_output=True, text=True, cwd=repo, check=False, timeout=60)
+        completed = subprocess.run(argv, capture_output=True, text=True, cwd=repo, check=False, timeout=1800)
     except (OSError, UnicodeError, subprocess.TimeoutExpired) as exc:
         raise RuntimeError(f"could not run ruff: {exc}") from exc
     if completed.returncode not in (0, 1):

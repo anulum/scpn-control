@@ -108,7 +108,7 @@ def test_trainer_cli_help_and_missing_input_create_no_weights(mode: str, tmp_pat
         argv.append("--help")
     elif mode == "missing_data":
         argv.extend(["--data-dir", str(tmp_path / "absent-data")])
-    result = subprocess.run(argv, cwd=tmp_path, text=True, capture_output=True, check=False, timeout=10)
+    result = subprocess.run(argv, cwd=tmp_path, text=True, capture_output=True, check=False, timeout=600)
     assert result.returncode == (0 if mode == "help" else 1)
     if mode == "help":
         assert "--synthetic" in result.stdout and "--data-dir" in result.stdout

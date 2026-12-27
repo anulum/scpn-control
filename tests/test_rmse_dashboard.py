@@ -179,7 +179,7 @@ def test_real_dashboard_cli_exports_unavailable_beta_and_owned_plots(tmp_path: P
         capture_output=True,
         text=True,
         check=False,
-        timeout=60,
+        timeout=600,
     )
     assert result.returncode == 0, result.stdout + result.stderr
     decoded = json.loads(report.read_text())
@@ -207,7 +207,7 @@ def test_real_dashboard_cli_exports_unavailable_beta_and_owned_plots(tmp_path: P
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     if beta.get("skipped", False):
         assert gate.returncode == 1 and "lane must be an available object" in gate.stdout

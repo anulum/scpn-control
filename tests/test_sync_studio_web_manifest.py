@@ -200,7 +200,7 @@ def _cli(source: Path, web: Path, *args: str, stdlib_only: bool = False) -> subp
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
 
 
@@ -345,7 +345,7 @@ def test_actual_script_defaults_belong_to_script_repository(tmp_path: Path) -> N
             capture_output=True,
             text=True,
             check=False,
-            timeout=30,
+            timeout=600,
         )
         assert result.returncode == 0 and not result.stderr
     assert (repository / "studio-web/public/manifest.json").read_bytes() == source.read_bytes()

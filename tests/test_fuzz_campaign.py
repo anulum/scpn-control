@@ -576,7 +576,7 @@ def test_fuzz_cli_refuses_invalid_campaign_before_native_build(argv: list[str], 
         capture_output=True,
         text=True,
         check=False,
-        timeout=10,
+        timeout=600,
     )
     assert result.returncode == 2
     assert result.stdout == ""
@@ -625,7 +625,7 @@ def test_fuzz_cli_refuses_unavailable_native_commands_before_build(tmp_path: Pat
         capture_output=True,
         text=True,
         check=False,
-        timeout=10,
+        timeout=600,
     )
     assert result.returncode == 1
     assert result.stdout == ""

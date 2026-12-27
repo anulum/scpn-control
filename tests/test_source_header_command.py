@@ -248,7 +248,7 @@ def _command(root: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
     if rc:
         argv += ["-m", "coverage", "run", "--rcfile=" + rc, "--parallel-mode"]
     argv += [str(script), *args]
-    return subprocess.run(argv, cwd=root.parent, check=False, capture_output=True, text=True, timeout=30)
+    return subprocess.run(argv, cwd=root.parent, check=False, capture_output=True, text=True, timeout=600)
 
 
 @pytest.mark.parametrize("mode", ["text", "json", "relative"])

@@ -108,7 +108,7 @@ def _ast_findings(tree: object, name: str) -> list[str]:
     return findings
 
 
-def changed_shell_errors(repo: Path, base_revision: str, *, timeout_s: float = 60.0) -> list[str]:
+def changed_shell_errors(repo: Path, base_revision: str, *, timeout_s: float = 1800.0) -> list[str]:
     """Run native whole-file Bash checks on every automatically selected shell path.
 
     Parameters

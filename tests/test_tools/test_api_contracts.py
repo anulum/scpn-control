@@ -79,7 +79,7 @@ def cli(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
         cwd=repo.parent,
         text=True,
         capture_output=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
 

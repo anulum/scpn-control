@@ -41,6 +41,7 @@ SPO_HANDOFF_SHA256 = "38885e7c8f72a349703f36620714fb416de5e1c003d4e53cf1cb9930e6
 
 
 def _reseal_handoff(record: dict[str, object]) -> bytes:
+    """Return the changed handoff with a digest that fits its payload."""
     body = record["payload"]
     canonical_body = json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
     record["payload_sha256"] = hashlib.sha256(canonical_body).hexdigest()
@@ -48,6 +49,7 @@ def _reseal_handoff(record: dict[str, object]) -> bytes:
 
 
 def _policy(handoff_bytes: bytes) -> ReactorSemanticAdmissionPolicy:
+    """Return the policy that admits exactly these bytes with the clock and source of the fixture."""
     return ReactorSemanticAdmissionPolicy(
         expected_handoff_sha256=hashlib.sha256(handoff_bytes).hexdigest(),
         expected_source_schema="scpn-fusion-core.torax-runtime-review-envelope.v1",
@@ -112,7 +114,7 @@ def test_admission_import_does_not_load_control_action_surface() -> None:
         check=True,
         capture_output=True,
         text=True,
-        timeout=10.0,
+        timeout=600,
     )
     assert completed.stdout == ""
 

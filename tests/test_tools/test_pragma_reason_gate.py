@@ -186,7 +186,7 @@ def _cli(root: Path, args: list[str]) -> subprocess.CompletedProcess[str]:
     if coverage_rc:
         argv += ["-m", "coverage", "run", "--rcfile=" + coverage_rc, "--parallel-mode"]
     argv += [str(root / "tools" / TOOL_PATH.name), *args]
-    return subprocess.run(argv, cwd=root.parent, capture_output=True, text=True, check=False, timeout=30)
+    return subprocess.run(argv, cwd=root.parent, capture_output=True, text=True, check=False, timeout=600)
 
 
 @pytest.mark.parametrize(

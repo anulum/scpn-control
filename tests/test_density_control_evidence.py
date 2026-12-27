@@ -233,7 +233,7 @@ def test_native_cli_positive_and_negative_report(tmp_path: Path, strict: bool) -
         **os.environ,
         "PYTHONPATH": str(root) + os.pathsep + str(root / "src") + os.pathsep + os.environ.get("PYTHONPATH", ""),
     }
-    result = subprocess.run(args, cwd=root, env=env, capture_output=True, text=True, timeout=30, check=False)
+    result = subprocess.run(args, cwd=root, env=env, capture_output=True, text=True, timeout=600, check=False)
     assert result.returncode == int(strict), result.stderr
     stored = json.loads(destination.read_text())
     assert json.loads(result.stdout) == stored

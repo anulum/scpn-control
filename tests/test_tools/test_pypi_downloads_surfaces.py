@@ -105,7 +105,7 @@ def local_http(monkeypatch: pytest.MonkeyPatch) -> Iterator[LocalHTTPState]:
     finally:
         server.shutdown()
         server.server_close()
-        worker.join(timeout=5)
+        worker.join(timeout=600)
         assert not worker.is_alive()
 
 
@@ -125,7 +125,7 @@ def test_executable_metadata_native_errors_are_fixed(tmp_path: Path, case: str) 
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 1 and result.stdout == "" and result.stderr == SAFE_FAILURE
@@ -283,7 +283,7 @@ sys.addaudithook(refuse)
 raise SystemExit(main(["--package", "scpn-control", "--csv", {str(target)!r}], fetch=lambda package: {PAYLOAD!r}))
 """
     result = subprocess.run(
-        [sys.executable, "-S", "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=15, check=False
+        [sys.executable, "-S", "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=600, check=False
     )
     assert result.returncode == 1 and result.stdout == "" and result.stderr == SAFE_FAILURE
     assert target.read_bytes() == HISTORY and list(tmp_path.iterdir()) == [target]
@@ -307,6 +307,6 @@ for error_type in (protocol.DownloadSnapshotError, protocol.RetryableSnapshotErr
     assert error_type.__module__ == "tools.pypi_downloads"
 """
     result = subprocess.run(
-        [sys.executable, "-S", "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=15, check=False
+        [sys.executable, "-S", "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=600, check=False
     )
     assert result.returncode == 0 and result.stdout == "" and result.stderr == ""

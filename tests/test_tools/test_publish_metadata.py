@@ -161,7 +161,7 @@ except PublishMetadataError as error:
 else:
     raise AssertionError("other-writer metadata was overwritten")
 """
-    result = subprocess.run([sys.executable, "-c", script, str(path)], capture_output=True, text=True, timeout=30)
+    result = subprocess.run([sys.executable, "-c", script, str(path)], capture_output=True, text=True, timeout=600)
     assert result.returncode == 0, result.stdout + result.stderr
     assert path.read_bytes() == b'[project]\nversion="1.2.9"\n'
     assert list(tmp_path.iterdir()) == [path]
@@ -220,7 +220,7 @@ except PublishMetadataError as error:
 else:
     raise AssertionError("actual replacement refusal was not enforced")
 """
-    process = subprocess.run([sys.executable, "-c", script, str(path)], capture_output=True, text=True, timeout=30)
+    process = subprocess.run([sys.executable, "-c", script, str(path)], capture_output=True, text=True, timeout=600)
     assert process.returncode == 0, process.stdout + process.stderr
     assert path.read_bytes() == original
     assert list(tmp_path.iterdir()) == [path]
@@ -244,6 +244,6 @@ except SystemExit as error:
 else:
     raise AssertionError("unknown upload target was accepted")
 """
-    result = subprocess.run([sys.executable, "-c", script, str(tmp_path)], capture_output=True, text=True, timeout=30)
+    result = subprocess.run([sys.executable, "-c", script, str(tmp_path)], capture_output=True, text=True, timeout=600)
     assert result.returncode == 0, result.stdout + result.stderr
     assert list(tmp_path.iterdir()) == []

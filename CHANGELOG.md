@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Changed — 2026-12-27 — limits of the checks for changed sources
+
+- Each native command of the checks for changed Python, Bash, C++ and web sources, of the docstring debt check and of the
+  hash-pin check has 30 minutes instead of 30 to 120 seconds. On a loaded machine a sound mypy run took longer, and the
+  check refused the commit. The limit only has to end a command that hangs.
+
 ### Changed — 2026-12-27 — the locks take the releases of 26 and 27 December
 
 - Python tools: coverage 7.18.1, turbohtml 1.18.2, webcolors 26.12.0 and types-PyYAML 6.0.12.20261226.

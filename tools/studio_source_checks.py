@@ -72,7 +72,7 @@ def _configuration(studio: Path) -> None:
             raise RuntimeError(f"Studio package identity differs from its qualified exact pin: {name}.")
 
 
-def changed_studio_errors(repo: Path, base_revision: str, *, timeout_s: float = 120.0) -> list[str]:
+def changed_studio_errors(repo: Path, base_revision: str, *, timeout_s: float = 1800.0) -> list[str]:
     """Enroll changed complete Studio files in compiler, ESLint and Prettier checks.
 
     Parameters

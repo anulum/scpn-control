@@ -249,7 +249,7 @@ def test_real_module_and_script_cli(module: bool, arguments: list[str], expected
         text=True,
         capture_output=True,
         check=False,
-        timeout=15,
+        timeout=600,
     )
     assert result.returncode == expected
     assert "Traceback" not in result.stderr

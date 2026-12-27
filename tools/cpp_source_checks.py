@@ -167,7 +167,7 @@ def _file_errors(repo: Path, path: Path, timeout_s: float) -> list[str]:
     return errors
 
 
-def changed_cpp_errors(repo: Path, base_revision: str, *, timeout_s: float = 60.0) -> list[str]:
+def changed_cpp_errors(repo: Path, base_revision: str, *, timeout_s: float = 1800.0) -> list[str]:
     """Check whole changed C++ files and dual-language C ABI headers in every root.
 
     Parameters

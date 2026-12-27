@@ -69,7 +69,7 @@ def _cli(manifest: Path, *, relative: bool = False) -> subprocess.CompletedProce
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
 
 

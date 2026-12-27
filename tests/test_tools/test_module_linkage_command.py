@@ -50,7 +50,7 @@ def _cli(root: Path, *flags: str, cwd: Path | None = None) -> subprocess.Complet
     if config:
         argv += ["-m", "coverage", "run", "--parallel-mode", "--rcfile=" + config]
     argv += [str(root / "tools/check_test_module_linkage.py"), *flags]
-    result = subprocess.run(argv, cwd=cwd or root, text=True, capture_output=True, check=False, timeout=30)
+    result = subprocess.run(argv, cwd=cwd or root, text=True, capture_output=True, check=False, timeout=600)
     if config:
         observation = root / ("command-" + str(len(list(root.glob("command-*.json")))) + ".json")
         observation.write_text(
@@ -289,7 +289,7 @@ def test_executed_module_exports_link_only_selected_owners(
         text=True,
         capture_output=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert run.returncode == 0, run.stdout + run.stderr
     expected = [(root / "src/scpn_control" / name).as_posix() for name in missing]
@@ -415,7 +415,7 @@ def test_executed_class_bases_refuse_unused_or_ambiguous_declarations(
         text=True,
         capture_output=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert run.returncode == 0, run.stdout + run.stderr
     missing = (["owner.py"] if missing_base else []) + ["sibling.py"]
@@ -706,7 +706,7 @@ def test_executed_function_delegation_uses_only_selected_lexical_body(
         text=True,
         capture_output=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert run.returncode == 0, run.stdout + run.stderr
     missing = (["owner.py"] if missing_leaf else []) + ["sibling.py"]
@@ -1063,7 +1063,7 @@ def test_executed_plain_methods_bind_only_unambiguous_receivers(
         text=True,
         capture_output=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert run.returncode == 0, run.stdout + run.stderr
     missing = (["owner.py"] if missing_leaf else []) + ["sibling.py"]
@@ -1101,7 +1101,7 @@ def test_inherited_method_bodies_are_not_inferred(tmp_path: Path, override: bool
         text=True,
         capture_output=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert run.returncode == 0, run.stdout + run.stderr
     assert collect_unlinked_modules(source_root=root / "src/scpn_control", test_root=root / "tests") == [

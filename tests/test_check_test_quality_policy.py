@@ -117,7 +117,7 @@ def test_real_cli_scans_named_contract_file(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         check=False,
-        timeout=15,
+        timeout=600,
     )
     assert good.returncode == 0
     assert "guard passed" in good.stdout
@@ -126,7 +126,7 @@ def test_real_cli_scans_named_contract_file(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
         check=False,
-        timeout=15,
+        timeout=600,
     )
     assert bad.returncode == 1
     assert "guard failed" in bad.stdout

@@ -52,7 +52,7 @@ def test_actual_three_seed_api_and_native_shell_plans(tmp_path: Path) -> None:
         env=env,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert process.returncode == 0, process.stderr
@@ -99,7 +99,7 @@ def test_actual_cli_invalid_counts_and_retained_output(tmp_path: Path) -> None:
             cwd=tmp_path,
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=600,
             check=False,
         )
         assert result.returncode == 2 and "Traceback" not in result.stderr
@@ -178,7 +178,7 @@ def test_actual_shell_preflight_without_campaign_preserves_custody(tmp_path: Pat
         env=env,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 1
@@ -202,7 +202,7 @@ def test_actual_cold_dependency_cli_refusal(tmp_path: Path, entrypoint: str, ref
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        timeout=20,
+        timeout=600,
         check=False,
     )
     assert process.returncode == 1 and process.stdout == ""

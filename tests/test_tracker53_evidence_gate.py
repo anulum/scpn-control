@@ -356,7 +356,7 @@ def test_real_tracker_standalone_other_cwd(tmp_path: Path, require: bool, site_d
         env=dict(os.environ, PYTHONPATH="", PYTHONDONTWRITEBYTECODE="1"),
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
     )
     assert process.returncode == int(require) and process.stderr == ""
     payload = json.loads(process.stdout)

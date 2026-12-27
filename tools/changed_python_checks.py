@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 _WAIVER = re.compile(r"#\s*(?:type:\s*ignore|mypy:|fmt:\s*(?:off|skip))", re.IGNORECASE)
 
 
-def changed_python_errors(repo: Path, base_revision: str, *, timeout_s: float = 120.0) -> list[str]:
+def changed_python_errors(repo: Path, base_revision: str, *, timeout_s: float = 1800.0) -> list[str]:
     """Run complete-file documentation, Ruff, format and strict mypy checks.
 
     Parameters

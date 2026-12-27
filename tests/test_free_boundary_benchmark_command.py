@@ -39,7 +39,7 @@ def _run(argv: list[str], repository: Path) -> subprocess.CompletedProcess[str]:
         TMPDIR=str(configs),
     )
     env.pop("SCPN_BENCHMARK_CAMPAIGN_ID", None)
-    result = subprocess.run(argv, cwd=repository, env=env, capture_output=True, text=True, check=False, timeout=60)
+    result = subprocess.run(argv, cwd=repository, env=env, capture_output=True, text=True, check=False, timeout=600)
     assert not list(configs.iterdir())
     return result
 

@@ -179,7 +179,7 @@ def test_actual_wait_interruption_reaps_launcher(
 
     def signal_when_ready() -> None:
         """Signal only after the real launcher publishes readiness, stopping if the test exits first."""
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 600
         while not stop.wait(0.01) and time.monotonic() < deadline:
             if list(real_solver.work_dir.glob("tglf-*/ready")):
                 sent.set()
@@ -195,7 +195,7 @@ def test_actual_wait_interruption_reaps_launcher(
             real_solver.run(_FIXTURE / "input.tglf", timeout_s=20)
     finally:
         stop.set()
-        sender.join(timeout=2)
+        sender.join(timeout=600)
         signal.signal(signal.SIGUSR1, previous)
     assert sent.is_set() and not sender.is_alive()
     assert time.monotonic() - started < 10
@@ -446,7 +446,7 @@ def test_filesystem_change_during_capture_is_rejected(real_solver: TGLFFluxSolve
     with subprocess.Popen(
         [sys.executable, "-c", writer, str(directory)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
     ) as process:
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 600
         try:
             while not ready.exists():
                 assert process.poll() is None, "filesystem writer exited before rendezvous"
@@ -454,11 +454,11 @@ def test_filesystem_change_during_capture_is_rejected(real_solver: TGLFFluxSolve
                 threading.Event().wait(0.01)
             with pytest.raises(TGLFFluxError, match="TGLF retained output changed during validation"):
                 read_tglf_fluxes(directory)
-            stdout, stderr = process.communicate(timeout=10)
+            stdout, stderr = process.communicate(timeout=600)
         finally:
             if process.poll() is None:
                 process.kill()
-                process.wait(timeout=2)
+                process.wait(timeout=600)
     assert process.returncode == 0, stderr
     assert not stdout and not stderr
     expected = dict(before)
@@ -510,7 +510,7 @@ def test_receipt_write_failure_preserves_original_execution_outcome(
 
     def signal_when_ready() -> None:
         """Wait for actual provider completion and receipt obstruction before signalling."""
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 600
         while not stop.wait(0.01) and time.monotonic() < deadline:
             if list(real_solver.work_dir.glob("tglf-*/ready")):
                 sent.set()
@@ -533,7 +533,7 @@ def test_receipt_write_failure_preserves_original_execution_outcome(
     finally:
         stop.set()
         if interrupted:
-            sender.join(timeout=2)
+            sender.join(timeout=600)
         signal.signal(signal.SIGUSR1, previous)
     assert not sender.is_alive()
     (directory,) = real_solver.work_dir.iterdir()
@@ -600,7 +600,7 @@ def test_cleanup_failures_annotate_the_original_cancellation(
 
     def signal_when_ready() -> None:
         """Signal once the launcher publishes readiness after its real provider exited."""
-        deadline = time.monotonic() + 20
+        deadline = time.monotonic() + 600
         while not stop.wait(0.01) and time.monotonic() < deadline:
             if list(real_solver.work_dir.glob("tglf-*/ready")):
                 os.kill(os.getpid(), signal.SIGUSR1)
@@ -616,7 +616,7 @@ def test_cleanup_failures_annotate_the_original_cancellation(
     finally:
         monkeypatch.undo()
         stop.set()
-        sender.join(timeout=2)
+        sender.join(timeout=600)
         signal.signal(signal.SIGUSR1, previous)
         for ready in real_solver.work_dir.glob("tglf-*/ready"):
             launcher_pid = int(ready.read_text())

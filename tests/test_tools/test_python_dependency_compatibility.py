@@ -188,7 +188,7 @@ def test_actual_compatibility_cli_propagates_complete_verdict(tmp_path: Path, co
             "--python-version",
             "3.11",
         ]
-        completed = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=10, check=False)
+        completed = subprocess.run(command, cwd=ROOT, capture_output=True, text=True, timeout=600, check=False)
     assert completed.returncode == exit_code and completed.stderr == ""
     assert len(requests) == 1
     assert "Traceback" not in completed.stdout

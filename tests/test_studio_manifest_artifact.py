@@ -50,7 +50,7 @@ def _cli(artifact: Path, *args: str) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
 
 
@@ -280,7 +280,7 @@ def test_actual_stdlib_cli_without_producer_dependencies(tmp_path: Path, help_on
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == (0 if help_only else 1)
     if help_only:

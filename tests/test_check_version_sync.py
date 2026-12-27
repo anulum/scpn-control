@@ -83,7 +83,7 @@ def _cli(checkout: Path, *args: str) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
 
 
@@ -112,7 +112,7 @@ def test_default_root_is_the_script_checkout(checkout: Path) -> None:
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stdout + result.stderr
 

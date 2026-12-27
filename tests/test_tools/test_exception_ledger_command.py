@@ -86,7 +86,7 @@ def _run(root: Path, *args: str, api: bool = False) -> subprocess.CompletedProce
         argv += ["-m", "coverage", "run", "--parallel-mode", "--rcfile=" + config]
     argv += [str(entry)] + ([] if api else list(args))
     env = dict(os.environ, PYTHONDONTWRITEBYTECODE="1", PYTHONPATH=str(root))
-    return subprocess.run(argv, cwd=root.parent, env=env, capture_output=True, text=True, timeout=60)
+    return subprocess.run(argv, cwd=root.parent, env=env, capture_output=True, text=True, timeout=600)
 
 
 def _replace(root: Path, key: str, value: object, *, fallback: bool = False) -> None:

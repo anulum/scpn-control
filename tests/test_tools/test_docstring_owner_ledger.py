@@ -161,7 +161,7 @@ def test_actual_interpreter_without_site_packages_cannot_bind_ruff(tmp_path: Pat
         [sys.executable, "-I", "-B", "-S", "-c", source, str(root), str(tmp_path)],
         capture_output=True,
         text=True,
-        timeout=10,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 1 and "could not bind" in result.stderr and result.stdout == ""

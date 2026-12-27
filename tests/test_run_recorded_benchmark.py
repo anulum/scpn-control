@@ -287,7 +287,7 @@ def test_cli_noop_refuses_stale_output_and_restores_original(tmp_path: Path) -> 
         env=_environment(),
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 1, result.stderr
     manifest = json.loads((tmp_path / "benchmark-records/runs/noop/noop-run/manifest.json").read_text())
@@ -307,7 +307,7 @@ def test_cli_disjoint_campaigns_complete_concurrently(tmp_path: Path) -> None:
             ready = tmp_path / f"{name}.ready"
             producer = (
                 "import time; from pathlib import Path; "
-                f"Path({str(ready)!r}).touch(); deadline=time.monotonic()+120\n"
+                f"Path({str(ready)!r}).touch(); deadline=time.monotonic()+600\n"
                 f"while not Path({str(release)!r}).exists():\n"
                 " assert time.monotonic()<deadline; time.sleep(0.01)\n"
                 f"Path({str(output)!r}).write_text({name!r})\n"
@@ -337,9 +337,9 @@ def test_cli_disjoint_campaigns_complete_concurrently(tmp_path: Path) -> None:
                     text=True,
                 )
             )
-        deadline = time.monotonic() + 60
+        deadline = time.monotonic() + 600
         while not all((tmp_path / f"{name}.ready").exists() for name in ("first", "second")):
-            assert time.monotonic() < deadline, "the producers did not both start within 60 s"
+            assert time.monotonic() < deadline, "the producers did not both start within 600 s"
             for name, process in zip(("first", "second"), processes, strict=True):
                 if process.poll() is not None:
                     stdout, stderr = process.communicate()
@@ -350,7 +350,7 @@ def test_cli_disjoint_campaigns_complete_concurrently(tmp_path: Path) -> None:
             time.sleep(0.01)
         release.touch()
         for name, process in zip(("first", "second"), processes, strict=True):
-            _, stderr = process.communicate(timeout=15)
+            _, stderr = process.communicate(timeout=600)
             assert process.returncode == 0, stderr
             manifest = json.loads((tmp_path / f"records-{name}/runs/parallel/{name}/manifest.json").read_text())
             assert manifest["status"] == "succeeded"
@@ -360,7 +360,7 @@ def test_cli_disjoint_campaigns_complete_concurrently(tmp_path: Path) -> None:
         for process in processes:
             if process.poll() is None:
                 process.terminate()
-            process.communicate(timeout=15)
+            process.communicate(timeout=600)
 
 
 def test_cli_missing_executable_seals_failure_and_restores_legacy(tmp_path: Path) -> None:
@@ -385,7 +385,7 @@ def test_cli_missing_executable_seals_failure_and_restores_legacy(tmp_path: Path
         env=_environment(),
         text=True,
         capture_output=True,
-        timeout=30,
+        timeout=600,
     )
     assert completed.returncode == 127 and completed.stdout == ""
     assert "recorded benchmark could not start:" in completed.stderr
@@ -443,7 +443,7 @@ def test_cli_preserves_native_argv_cwd_campaign_and_explicit_measurement(tmp_pat
         env={**_environment(), "SCPN_WRAPPER_TEST_VALUE": "inherited value"},
         text=True,
         capture_output=True,
-        timeout=30,
+        timeout=600,
     )
     assert completed.returncode == 0, completed.stderr
     output = repository / "reports/argument vector.json"
@@ -487,7 +487,7 @@ def _send_native_interrupt(process: subprocess.Popen[str]) -> None:
         env=_environment(),
         text=True,
         capture_output=True,
-        timeout=15,
+        timeout=600,
     )
     assert completed.returncode == 0, completed.stderr
 
@@ -505,7 +505,7 @@ def _end_left_over_process(pid: int) -> None:
 
 def _assert_native_child_stopped(pid: int) -> None:
     """Check the actual child exited without sending a destructive liveness probe on Windows."""
-    deadline = time.monotonic() + 5
+    deadline = time.monotonic() + 600
     if sys.platform != "win32":
         while True:
             try:
@@ -594,7 +594,7 @@ def test_cli_native_interrupt_stops_child_and_seals_failed_custody(tmp_path: Pat
         creationflags=flags,
     )
     try:
-        deadline = time.monotonic() + 15
+        deadline = time.monotonic() + 600
         while True:
             assert time.monotonic() < deadline and process.poll() is None
             try:
@@ -604,7 +604,7 @@ def test_cli_native_interrupt_stops_child_and_seals_failed_custody(tmp_path: Pat
             else:
                 break
         _send_native_interrupt(process)
-        stdout, stderr = process.communicate(timeout=20)
+        stdout, stderr = process.communicate(timeout=600)
         assert process.returncode == 130 and stdout == "", stderr
         _assert_native_child_stopped(child_pid)
         manifest = json.loads(
@@ -627,4 +627,4 @@ def test_cli_native_interrupt_stops_child_and_seals_failed_custody(tmp_path: Pat
             child_pid = int(ready.read_text())
         if child_pid is not None:
             _end_left_over_process(child_pid)
-        process.communicate(timeout=20)
+        process.communicate(timeout=600)

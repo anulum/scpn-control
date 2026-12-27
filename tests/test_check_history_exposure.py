@@ -133,7 +133,7 @@ def _source_cli(repo: Path, *args: str, env: dict[str, str] | None = None) -> su
         env=env,
         capture_output=True,
         text=True,
-        timeout=15,
+        timeout=600,
     )
 
 

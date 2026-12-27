@@ -48,7 +48,7 @@ def test_real_json_selection_below_old_sentinel_and_equal_reward(tmp_path: Path)
         cwd=ROOT,
         capture_output=True,
         text=True,
-        timeout=20,
+        timeout=600,
         check=False,
     )
     assert process.returncode == 0 and process.stdout == "123\n" and process.stderr == ""

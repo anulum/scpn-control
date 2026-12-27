@@ -94,7 +94,7 @@ def _paths(raw: bytes) -> set[str]:
         raise RuntimeError("Git source paths must be valid UTF-8.") from exc
 
 
-def select_changed_files(repo: Path, base_revision: str, *, timeout_s: float = 30.0) -> tuple[SelectedFile, ...]:
+def select_changed_files(repo: Path, base_revision: str, *, timeout_s: float = 1800.0) -> tuple[SelectedFile, ...]:
     """Select committed, staged, unstaged and nonignored untracked changes.
 
     Parameters

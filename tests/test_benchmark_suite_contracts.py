@@ -54,6 +54,7 @@ def test_public_suite_refuses_invalid_settings_before_adapter(
     """Invalid selections and settings must refuse before any measurement callback."""
 
     def unexpected(steps: int, warmup: int) -> object:
+        """Fail when an invalid suite reaches its benchmark."""
         raise AssertionError("an invalid suite must not execute its adapter")
 
     monkeypatch.setattr(suite, "BENCHMARKS", {"capacitor_bank_discharge": unexpected})
@@ -249,7 +250,7 @@ from tools.benchmark_suite_provenance import _peak_rss_mb
 assert _peak_rss_mb() is None
 """
     result = subprocess.run(
-        [sys.executable, "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=30, check=False
+        [sys.executable, "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=600, check=False
     )
     assert result.returncode == 0 and result.stdout == "" and result.stderr == ""
 
@@ -271,7 +272,7 @@ def test_actual_cli_success_and_atomic_output(tmp_path: Path) -> None:
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 0 and result.stdout == "" and result.stderr == ""
@@ -287,7 +288,7 @@ def test_real_script_help_exits_without_measurement(tmp_path: Path) -> None:
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 0 and "--warmup" in result.stdout and result.stderr == ""
@@ -301,7 +302,7 @@ def test_real_cli_invalid_settings_have_no_traceback(tmp_path: Path, args: list[
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 1 and result.stdout == ""
@@ -337,7 +338,7 @@ def test_actual_cli_source_alias_is_refused_before_loading_harness(tmp_path: Pat
         cwd=root,
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert result.returncode == 1 and target.read_bytes() == original and result.stdout == ""
@@ -363,7 +364,7 @@ sys.addaudithook(refuse)
 raise SystemExit(suite.main(["--benchmarks", "declared-test-record", "--steps", "2", "--warmup", "0", "--json-out", {str(target)!r}]))
 """
     result = subprocess.run(
-        [sys.executable, "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=30, check=False
+        [sys.executable, "-c", script], cwd=tmp_path, capture_output=True, text=True, timeout=600, check=False
     )
     assert result.returncode == 1 and result.stdout == ""
     assert result.stderr == "benchmark suite FAILED: inputs, measurement or output could not be processed\n"

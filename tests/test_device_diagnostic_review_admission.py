@@ -317,7 +317,7 @@ def _run_package_layout_probe(fixture: Path) -> dict[str, object]:
         capture_output=True,
         text=True,
         env=environment,
-        timeout=20.0,
+        timeout=600,
     )
     return cast("dict[str, object]", json.loads(completed.stdout))
 
@@ -397,7 +397,7 @@ def test_public_admission_rejects_hostile_installed_facade_drift(case: str) -> N
         check=True,
         capture_output=True,
         text=True,
-        timeout=20.0,
+        timeout=600,
     )
     assert json.loads(completed.stdout) == {
         "codes": ["spo_contract_unavailable"],

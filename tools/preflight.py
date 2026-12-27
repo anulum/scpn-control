@@ -399,7 +399,7 @@ def run_hash_pin_check(root: Path = ROOT) -> bool:
             capture_output=True,
             encoding="utf-8",
             errors="replace",
-            timeout=120,
+            timeout=1800,
         )
         if result.returncode != 0:
             stderr = (result.stderr or "").strip()

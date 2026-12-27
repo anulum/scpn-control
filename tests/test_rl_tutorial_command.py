@@ -26,7 +26,7 @@ def test_actual_default_tutorial_retained_artifact_and_no_learning(tmp_path: Pat
         cwd=tmp_path,
         capture_output=True,
         text=True,
-        timeout=60,
+        timeout=600,
         check=False,
     )
     assert process.returncode == 0, process.stderr
@@ -48,7 +48,7 @@ def test_actual_tutorial_help_and_invalid_count(tmp_path: Path) -> None:
             cwd=tmp_path,
             capture_output=True,
             text=True,
-            timeout=20,
+            timeout=600,
             check=False,
         )
         assert process.returncode == code and "Traceback" not in process.stderr

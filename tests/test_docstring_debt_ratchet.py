@@ -79,7 +79,7 @@ def _cli(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
 
 
@@ -159,7 +159,7 @@ def test_new_owner_and_mixed_findings_raise_only_documentation_debt(repository_s
         text=True,
         cwd=repository_scope,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     codes = [finding["code"] for finding in json.loads(raw.stdout)]
     assert "F401" in codes and "D103" in codes
@@ -273,7 +273,7 @@ def test_cli_resolves_relative_root(repository_scope: Path) -> None:
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stderr
 

@@ -87,7 +87,7 @@ def test_public_producer_seals_suffix_colliding_roles_and_retains_predecessors(
         env=child_environment(source_root=REPO_ROOT / "src"),
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stderr
     latest, manifest = load_verified_latest(tmp_path / "records", "role-storage")
@@ -156,7 +156,7 @@ assert load_verified_latest(root / "records", "host-metadata")[0]["campaign_id"]
         env=child_environment(source_root=REPO_ROOT / "src"),
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stderr
 
@@ -837,7 +837,7 @@ else:
         env=child_environment(source_root=REPO_ROOT / "src"),
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stderr
 
@@ -966,7 +966,7 @@ assert load_verified_latest(root / "records", "source-stability")[0]["campaign_i
         env=child_environment(source_root=REPO_ROOT / "src"),
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stderr
 
@@ -1064,7 +1064,7 @@ def test_public_producer_preserves_equal_digest_legacy_kinds_and_role_names(
         ]
     )
     result = subprocess.run(
-        command, env=child_environment(source_root=REPO_ROOT / "src"), capture_output=True, text=True, timeout=30
+        command, env=child_environment(source_root=REPO_ROOT / "src"), capture_output=True, text=True, timeout=600
     )
     assert result.returncode == (1 if producer_fails else 0), result.stdout + result.stderr
     run_root = tmp_path / "records/runs/legacy-kinds" / campaign

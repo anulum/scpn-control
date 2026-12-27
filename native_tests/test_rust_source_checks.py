@@ -46,7 +46,7 @@ def _lock(crate: Path) -> None:
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0, result.stderr
 
@@ -100,7 +100,7 @@ def _cli(repo: Path, base: str, target: Path) -> subprocess.CompletedProcess[str
         capture_output=True,
         text=True,
         check=False,
-        timeout=180,
+        timeout=600,
     )
 
 

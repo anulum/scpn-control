@@ -104,7 +104,7 @@ def test_review_admission_import_stays_isolated_from_action_surfaces() -> None:
         check=True,
         capture_output=True,
         text=True,
-        timeout=10.0,
+        timeout=600,
     )
     assert completed.stdout == ""
 

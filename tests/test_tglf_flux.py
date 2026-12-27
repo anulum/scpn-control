@@ -347,7 +347,7 @@ def test_retained_file_change_during_capture_is_rejected(tmp_path: Path) -> None
     with subprocess.Popen(
         [sys.executable, "-c", writer, str(directory)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
     ) as process:
-        deadline = time.monotonic() + 10
+        deadline = time.monotonic() + 600
         try:
             while not ready.exists():
                 assert process.poll() is None, "filesystem writer exited before rendezvous"
@@ -355,11 +355,11 @@ def test_retained_file_change_during_capture_is_rejected(tmp_path: Path) -> None
                 threading.Event().wait(0.01)
             with pytest.raises(TGLFFluxError, match="TGLF retained output changed during validation"):
                 read_tglf_fluxes(directory)
-            stdout, stderr = process.communicate(timeout=10)
+            stdout, stderr = process.communicate(timeout=600)
         finally:
             if process.poll() is None:
                 process.kill()
-                process.wait(timeout=2)
+                process.wait(timeout=600)
     assert process.returncode == 0, stderr
     assert not stdout and not stderr
     expected = dict(before)

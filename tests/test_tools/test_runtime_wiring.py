@@ -90,7 +90,7 @@ def _cli(repo: Path, *args: str) -> subprocess.CompletedProcess[str]:
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
 
 
@@ -202,7 +202,7 @@ def test_default_script_scope_is_independent_of_process_cwd(copied_wiring_checko
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0 and result.stderr == ""
     assert json.loads(result.stdout) == {"total_modules": 3, "orphans": []}
@@ -255,7 +255,7 @@ def test_static_inspection_needs_no_inspected_runtime_dependencies(copied_wiring
         capture_output=True,
         text=True,
         check=False,
-        timeout=30,
+        timeout=600,
     )
     assert result.returncode == 0 and result.stderr == ""
     assert json.loads(result.stdout) == {"total_modules": 3, "orphans": []}

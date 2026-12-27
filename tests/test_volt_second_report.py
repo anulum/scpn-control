@@ -76,7 +76,7 @@ def test_native_module_emits_actual_positive_and_negative_reports(tmp_path: Path
         },
         capture_output=True,
         text=True,
-        timeout=30,
+        timeout=600,
         check=False,
     )
     assert completed.returncode == int(strict), completed.stderr

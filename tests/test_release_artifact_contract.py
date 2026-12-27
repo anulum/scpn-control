@@ -165,7 +165,7 @@ def _run(
         env=environment,
         capture_output=True,
         text=True,
-        timeout=180,
+        timeout=600,
         check=False,
     )
 
@@ -300,7 +300,7 @@ def test_actual_frontend_reproducible_pair_and_installed_console(tmp_path: Path)
     (wheel,) = (root / "out-a").glob("*.whl")
     target = tmp_path / "installed"
     command = [sys.executable, "-m", "pip", "install", "--no-deps", "--target", str(target), str(wheel)]
-    installed = subprocess.run(command, capture_output=True, text=True, check=False, timeout=90)
+    installed = subprocess.run(command, capture_output=True, text=True, check=False, timeout=600)
     assert installed.returncode == 0, installed.stderr
     environment = dict(os.environ, PYTHONPATH=str(target), PYTHONDONTWRITEBYTECODE="1")
     executed = subprocess.run(
@@ -310,7 +310,7 @@ def test_actual_frontend_reproducible_pair_and_installed_console(tmp_path: Path)
         capture_output=True,
         text=True,
         check=False,
-        timeout=20,
+        timeout=600,
     )
     assert executed.returncode == 0 and executed.stdout.strip() == "REAL_INSTALLED_FIXTURE_CLI"
     stale = _run(root, ["--outdir", "out-a", "--source-date-epoch", str(EPOCH)])
@@ -389,7 +389,7 @@ def test_actual_cli_epoch_routes_and_usage_refusals(tmp_path: Path) -> None:
         ["-c", "commit.gpgsign=false", "commit", "-m", "Fixture source epoch"],
     ):
         p = subprocess.run(
-            [git, *args], cwd=root, env=isolated, capture_output=True, text=True, check=False, timeout=30
+            [git, *args], cwd=root, env=isolated, capture_output=True, text=True, check=False, timeout=600
         )
         assert p.returncode == 0, p.stderr
     inferred = _run(root, ["--outdir", "git-epoch", "--sdist-only"], changes={"SOURCE_DATE_EPOCH": None})

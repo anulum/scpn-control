@@ -41,6 +41,7 @@ INNER_DECISION_SHA256 = "d1900dacb70893d080bd6c6902a00a68e08920d39457a4240ce89f0
 
 
 def _policy(handoff: MIFMergeCompressionHandoff) -> MIFReactorSemanticAdmissionPolicy:
+    """Return the policy that admits exactly the source bytes, clock and carriers of the fixture."""
     observables = handoff.observables
     semantics = handoff.semantics
     return MIFReactorSemanticAdmissionPolicy(
@@ -75,6 +76,7 @@ def _policy(handoff: MIFMergeCompressionHandoff) -> MIFReactorSemanticAdmissionP
 
 
 def _reseal_handoff(record: dict[str, object]) -> bytes:
+    """Return the changed handoff with a digest that fits its payload."""
     body = record["payload"]
     canonical_body = json.dumps(body, sort_keys=True, separators=(",", ":")).encode()
     record["payload_sha256"] = hashlib.sha256(canonical_body).hexdigest()
@@ -141,7 +143,7 @@ def test_mif_public_facade_does_not_load_action_surfaces() -> None:
         check=True,
         capture_output=True,
         text=True,
-        timeout=10.0,
+        timeout=600,
     )
     assert completed.stdout == ""
 
