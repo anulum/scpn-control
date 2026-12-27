@@ -9,6 +9,16 @@ to the package, then choose a control, physics, validation, or deployment path.
 pip install scpn-control
 scpn-control demo --scenario combined --steps 500
 scpn-control benchmark --n-bench 5000 --json-out
+```
+
+The live phase stream needs a key for its clients. Enter it first; the shell does
+not show it:
+
+```bash
+read -rs SCPN_PHASE_WS_API_KEY && export SCPN_PHASE_WS_API_KEY
+```
+
+```bash
 scpn-control live --host 127.0.0.1 --port 8765 --zeta 0.5
 ```
 

@@ -133,7 +133,7 @@ The architecture *could* support future integration, but:
 
 ```text
 287 Python control/physics modules | 5 Rust crates / 68 Rust source files
-904 Python test files | 26 GitHub Actions workflows
+909 Python test files | 26 GitHub Actions workflows
 ```
 
 ```text
@@ -192,6 +192,12 @@ for scope and limitations.
 ---
 
 ## Getting Started
+
+The live server needs a key for its clients. Enter it first; the shell does not show it:
+
+```bash
+read -rs SCPN_PHASE_WS_API_KEY && export SCPN_PHASE_WS_API_KEY
+```
 
 ```bash
 pip install scpn-control          # From PyPI

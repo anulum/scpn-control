@@ -14,17 +14,22 @@
 """
 Live Streamlit client consuming PhaseStreamServer WebSocket ticks.
 
-Start the server first::
+The server and this client read the key of the stream from the environment
+variable ``SCPN_PHASE_WS_API_KEY``. Set the same value for both and start the
+server first::
 
     python -m scpn_control.phase.ws_phase_stream --port 8765 --zeta 0.5
 
 Then run this client::
 
-    streamlit run examples/streamlit_ws_client.py
+    streamlit run examples/streamlit_ws_client.py --server.address 127.0.0.1
 
-Or run server and client from a single process (embedded mode)::
+Everyone who can open the page uses the stream with that key. Without
+``--server.address`` Streamlit listens on every network interface.
 
-    streamlit run examples/streamlit_ws_client.py -- --embedded
+Or run server and client from a single process (embedded mode, without a key)::
+
+    streamlit run examples/streamlit_ws_client.py --server.address 127.0.0.1 -- --embedded
 """
 
 from __future__ import annotations
@@ -32,10 +37,12 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import sys
 import threading
 import time
 from collections import deque
+from typing import Any
 
 import numpy as np
 
@@ -67,7 +74,12 @@ st.title("Phase Sync — Live WebSocket Client")
 HISTORY_LEN = 500
 
 
-def _try_ws_connect(url: str, buffer: deque, stop_event: threading.Event):
+def _try_ws_connect(
+    url: str,
+    headers: dict[str, str],
+    buffer: deque[dict[str, Any]],
+    stop_event: threading.Event,
+) -> None:
     """Background thread: connect to WS server, push frames into buffer."""
     try:
         import websockets.sync.client as ws_sync
@@ -76,7 +88,7 @@ def _try_ws_connect(url: str, buffer: deque, stop_event: threading.Event):
 
     while not stop_event.is_set():
         try:
-            with ws_sync.connect(url) as ws:
+            with ws_sync.connect(url, additional_headers=headers) as ws:
                 while not stop_event.is_set():
                     raw = ws.recv(timeout=2.0)
                     frame = json.loads(raw)
@@ -86,7 +98,7 @@ def _try_ws_connect(url: str, buffer: deque, stop_event: threading.Event):
                 time.sleep(0.5)
 
 
-def _run_embedded_server(layers, n_per, zeta, stop_event: threading.Event):
+def _run_embedded_server(layers: int, n_per: int, zeta: float, stop_event: threading.Event) -> None:
     """Background thread: run PhaseStreamServer in-process.
 
     The embedded server binds loopback (127.0.0.1) for a single-process local demo,
@@ -112,7 +124,8 @@ def _run_embedded_server(layers, n_per, zeta, stop_event: threading.Event):
 
         loop = asyncio.new_event_loop()
 
-        async def _serve_until_stop():
+        async def _serve_until_stop() -> None:
+            """Serve the stream until the page asks to stop."""
             task = asyncio.ensure_future(server.serve(host="127.0.0.1", port=8765))
             while not stop_event.is_set():
                 await asyncio.sleep(0.1)
@@ -137,8 +150,18 @@ with st.sidebar:
     ws_url = st.text_input("WebSocket URL", _args.ws_url)
     embedded = st.checkbox("Embedded server", value=_args.embedded)
 
+    # The embedded server takes no key. Whoever opens the page can type another
+    # address into it, so the key goes only to the one that the operator gave.
+    key = os.environ.get("SCPN_PHASE_WS_API_KEY")
+    headers: dict[str, str] = {}
     if embedded:
         st.caption("Server runs in-process on ws://localhost:8765")
+    elif not key:
+        st.caption("SCPN_PHASE_WS_API_KEY is not set: a server with a key refuses this client.")
+    elif ws_url != _args.ws_url:
+        st.caption("The key is sent only to the address given with --ws-url.")
+    else:
+        headers["Authorization"] = f"Bearer {key}"
 
     col_start, col_stop = st.columns(2)
     if col_start.button("Connect"):
@@ -157,7 +180,7 @@ with st.sidebar:
         if st.session_state.ws_thread is None or not st.session_state.ws_thread.is_alive():
             st.session_state.ws_thread = threading.Thread(
                 target=_try_ws_connect,
-                args=(ws_url, st.session_state.ws_buffer, st.session_state.ws_stop),
+                args=(ws_url, headers, st.session_state.ws_buffer, st.session_state.ws_stop),
                 daemon=True,
             )
             st.session_state.ws_thread.start()
@@ -172,7 +195,7 @@ with st.sidebar:
         try:
             import websockets.sync.client as ws_sync
 
-            with ws_sync.connect(ws_url) as ws:
+            with ws_sync.connect(ws_url, additional_headers=headers) as ws:
                 ws.send(json.dumps({"action": "set_psi", "value": new_psi}))
         except Exception as e:
             st.error(str(e))
@@ -181,7 +204,7 @@ with st.sidebar:
         try:
             import websockets.sync.client as ws_sync
 
-            with ws_sync.connect(ws_url) as ws:
+            with ws_sync.connect(ws_url, additional_headers=headers) as ws:
                 ws.send(json.dumps({"action": "reset"}))
         except Exception as e:
             st.error(str(e))

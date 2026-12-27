@@ -582,6 +582,11 @@ streaming model-tick snapshots as JSON frames. Network hardening does not turn
 these frames into reactor diagnostics or actuator commands:
 
 ```bash
+# Enter a key of at least 16 bytes; the shell does not show it.
+read -rs SCPN_PHASE_WS_API_KEY && export SCPN_PHASE_WS_API_KEY
+```
+
+```bash
 python -m scpn_control.phase.ws_phase_stream --port 8765 --layers 16 --zeta 0.5
 ```
 
@@ -589,10 +594,11 @@ Clients receive `{"tick": N, "R_global": ..., "V_global": ..., "lambda_exp": ...
 every tick.  Control commands: `{"action": "set_psi", "value": 1.0}`,
 `{"action": "reset"}`, `{"action": "stop"}`.
 
-The server binds to `127.0.0.1` by default.  Binding to a non-loopback address
-requires an API key via `--api-key` or `SCPN_PHASE_WS_API_KEY`; clients must
-provide that key as `Authorization: Bearer <key>`, `X-SCPN-API-Key`, or a
-`token` query parameter.  Use `--tls-cert` and `--tls-key` when exposing the
+The server binds to `127.0.0.1` by default.  It requires an API key via
+`SCPN_PHASE_WS_API_KEY` or `--api-key`; only a loopback server can go without one,
+with `--allow-unauthenticated-clients`.  Clients must provide that key as
+`Authorization: Bearer <key>` or `X-SCPN-API-Key`, or as a `token` query parameter
+when `--allow-query-token-auth` is set.  Use `--tls-cert` and `--tls-key` when exposing the
 stream as `wss://` behind an operator-approved network boundary.  Command
 messages are rate-limited per connection.
 
@@ -626,13 +632,18 @@ CI job `e2e-diiid` runs end-to-end tests:
 `examples/streamlit_ws_client.py` — live Streamlit dashboard consuming WS ticks:
 
 ```bash
-# Two-terminal mode
+# Two-terminal mode, after the key of 11.6 was entered in both terminals
 python -m scpn_control.phase.ws_phase_stream --host 127.0.0.1 --port 8765 --zeta 0.5  # terminal 1
-streamlit run examples/streamlit_ws_client.py                          # terminal 2
+streamlit run examples/streamlit_ws_client.py --server.address 127.0.0.1              # terminal 2
 
-# Embedded mode (server + client in one process)
-streamlit run examples/streamlit_ws_client.py -- --embedded
+# Embedded mode (server + client in one process, without a key)
+streamlit run examples/streamlit_ws_client.py --server.address 127.0.0.1 -- --embedded
 ```
+
+The client sends the key of its environment to the address given with
+`-- --ws-url`, by default `ws://localhost:8765`.  Everyone who can open its page
+uses the stream with that key.  The embedded server takes no key: every local
+user and process can read and command it.
 
 Features: auto-reconnect, R/V/λ time-series plots, per-layer bar chart,
 guard status, Ψ control slider, raw JSON expander, auto-refresh at 3 Hz.

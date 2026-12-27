@@ -99,7 +99,8 @@ These are known and not removed by this repository.
   user. Its default command opens no port.
 - **The dashboards are examples.** `streamlit_app.py` and `dashboard/control_dashboard.py` start a Streamlit
   application. Its bind address and access control are those of the Streamlit configuration, not of this
-  repository.
+  repository. `examples/streamlit_ws_client.py` sends the stream key of its environment to the address that its
+  operator gave, so everyone who can open its page uses the stream with that key.
 - **No third-party security assessment** has been made of this repository.
 - **A result is not a safe action.** SCPN Control does not prove that a control proposal is safe for a device. The
   receiving system must apply its own limits.

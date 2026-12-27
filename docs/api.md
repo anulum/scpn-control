@@ -124,10 +124,11 @@ sealed, non-actionable decision. See
 [Reactor Regime-Assessment Admission](control/reactor_regime_assessment_admission.md).
 
 The sealed device-diagnostic review API is a third independent gate. It uses
-only SPO 1.4.2's public decoder, binds the immutable Tokamak review and producer
-custody, and emits a separate canonical decision whose evidence, observation,
-measurement, facility-binding, classification, semantic-ingress, intent,
-actionability, execution and actuation fields are all false. See
+only the public decoder of the bound SPO release, binds the immutable Tokamak
+review and producer custody, and emits a separate canonical decision whose
+evidence, observation, measurement, facility-binding, classification,
+semantic-ingress, intent, actionability, execution and actuation fields are all
+false. See
 [Device Diagnostic Review Admission](control/device_diagnostic_review_admission.md).
 
 ::: scpn_control.reactor_semantic_admission.admission
@@ -4255,6 +4256,13 @@ without the optional `studio` extra.
 ---
 
 ## CLI
+
+`scpn-control live` reads the key of its clients from the environment and does not
+start without one. Enter it first; the shell does not show it:
+
+```bash
+read -rs SCPN_PHASE_WS_API_KEY && export SCPN_PHASE_WS_API_KEY
+```
 
 ```bash
 scpn-control demo --scenario combined --steps 1000

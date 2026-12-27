@@ -24,18 +24,20 @@ CMD ["python", "examples/digital_twin_demo.py"]
 ## 2. Docker GPU (CUDA + JAX)
 
 For high-performance ensemble runs and gradient-based optimization.
+The `cuda13` extra of JAX brings the CUDA libraries as wheels for Linux. The
+host needs an NVIDIA driver of release 580 or later and a container runtime that
+passes the GPU through. For a GPU older than the Turing generation use
+`jax[cuda12]`.
 
 **Dockerfile Example:**
 
 ```dockerfile
-FROM nvidia/cuda:12.2.0-base-ubuntu22.04
+FROM python:3.12-slim
 
-RUN apt-get update && apt-get install -y python3-pip
 WORKDIR /app
 COPY . /app
 
-RUN pip install --no-cache-dir "jax[cuda12_pip]" -f https://storage.googleapis.com/jax-releases/jax_cuda_releases.html
-RUN pip install --no-cache-dir .
+RUN pip install --no-cache-dir . "jax[cuda13]"
 
 ENV JAX_PLATFORM_NAME=gpu
 CMD ["python", "tools/run_recorded_benchmark.py", "--family", "transport", \
@@ -44,15 +46,24 @@ CMD ["python", "tools/run_recorded_benchmark.py", "--family", "transport", \
      "--", "python", "validation/benchmark_transport.py"]
 ```
 
+`.dockerignore` keeps `validation/`, which holds this campaign, out of the image.
+Save the example as `Dockerfile.gpu` and run the image on the checkout itself:
+
+```bash
+docker build -f Dockerfile.gpu -t scpn-control-gpu .
+docker run --rm --gpus all -v "$PWD":/app scpn-control-gpu
+```
+
 ## 3. HPC / SLURM
 
-Template for running large-scale parameter scans on a cluster.
+Template for running a recorded campaign on a cluster. Submit it from the root of
+a source checkout whose `venv` holds the package.
 
 **batch_job.slurm:**
 
 ```bash
 #!/bin/bash
-#SBATCH --job-name=scpn_scan
+#SBATCH --job-name=scpn_transport
 #SBATCH --nodes=1
 #SBATCH --ntasks-per-node=1
 #SBATCH --cpus-per-task=8
@@ -61,8 +72,11 @@ Template for running large-scale parameter scans on a cluster.
 module load python/3.11
 source venv/bin/activate
 
-# Parallel scan using jax.vmap or multiprocessing
-python tools/run_parameter_scan.py --config configs/iter_scan.json
+python tools/run_recorded_benchmark.py \
+  --family transport \
+  --artifact report=validation/reports/transport_benchmark.json \
+  --artifact markdown=validation/reports/transport_benchmark.md \
+  -- python validation/benchmark_transport.py
 ```
 
 ## 4. Native execution mode (Rust + PyO3)
@@ -107,13 +121,33 @@ Workstation reports without that metadata are local-regression evidence only.
 Deploy the real-time monitoring dashboard for live telemetry.
 
 1. **Start Stream Server**:
+    The server reads its key, at least 16 bytes, from the environment. The shell
+    does not show what you enter:
 
     ```bash
-    python -m scpn_control.phase.ws_phase_stream --host 127.0.0.1 --port 8765 --api-key "$SCPN_PHASE_WS_API_KEY"
+    read -rs SCPN_PHASE_WS_API_KEY && export SCPN_PHASE_WS_API_KEY
     ```
 
-2. **Connect Dashboard**:
-    Open `docs/dashboard.html` in a browser and point to `ws://localhost:8765`.
+    ```bash
+    pip install "scpn-control[dashboard,ws]"
+    python -m scpn_control.phase.ws_phase_stream --host 127.0.0.1 --port 8765
+    ```
+
+2. **Look at the stream**:
+    `examples/streamlit_ws_client.py` plots the stream. Enter the same key with
+    the first command above in a second terminal of the same host, then:
+
+    ```bash
+    streamlit run examples/streamlit_ws_client.py --server.address 127.0.0.1
+    ```
+
+    Everyone who can open the page reads the stream and sends commands with that
+    key. Without `--server.address` Streamlit listens on every network interface.
+    The client sends the key only to the address given with `-- --ws-url`, by
+    default `ws://localhost:8765`. With `-- --embedded` it starts a server of its
+    own on the loopback address, which takes no key: every local user and process
+    can read and command that one.
+
 3. **Remote Exposure Requirements**:
     The stream requires `SCPN_PHASE_WS_API_KEY` or `--api-key` unless an
     operator deliberately starts a local development server with

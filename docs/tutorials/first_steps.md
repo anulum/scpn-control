@@ -229,11 +229,19 @@ scpn-control benchmark --n-bench 5000 --json-out
 # Validate solver against reference data
 scpn-control validate
 
-# WebSocket phase-dynamics server
-scpn-control live --port 8765 --zeta 0.5
-
 # Hardware-in-the-loop test against recorded disruption shots
 scpn-control hil-test --shots-dir validation/reference_data/diiid/disruption_shots
+```
+
+The WebSocket server of the phase dynamics needs a key for its clients. Enter it
+first; the shell does not show it:
+
+```bash
+read -rs SCPN_PHASE_WS_API_KEY && export SCPN_PHASE_WS_API_KEY
+```
+
+```bash
+scpn-control live --port 8765 --zeta 0.5
 ```
 
 ---
