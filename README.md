@@ -112,7 +112,7 @@ Control** group:
 
 | Project | Function | Status |
 |---------|----------|--------|
-| [SCPN Phase Orchestrator](https://github.com/anulum/scpn-phase-orchestrator) | Phase and synchronisation analysis with sealed, replayable evidence; a required dependency of this package | PyPI 1.7.0; the next release requires >=1.7.0,<1.8, release 0.25.0 requires >=1.4.3,<1.5 |
+| [SCPN Phase Orchestrator](https://github.com/anulum/scpn-phase-orchestrator) | Phase and synchronisation analysis with sealed, replayable evidence; a required dependency of this package | PyPI 1.7.1; the next release requires >=1.7.1,<1.8, release 0.25.0 requires >=1.4.3,<1.5 |
 | SCPN Control (this repository) | Fusion plasma control loops with physics and hardware-in-the-loop evidence gates | PyPI 0.25.0, alpha |
 | SCPN Studio Platform | Shared SDK and evidence standard for scientific studios; optional `studio` extra | PyPI 0.11.4; source not public |
 | SCPN Studio Hub | Federating Hub that hosts the Control studio panel and audits studio evidence | In development; not publicly released |
@@ -233,7 +233,7 @@ blocked until the required external artefacts exist.
 | Rust PyO3 exports | 39 |
 | Validation scripts | 275 |
 | Optional extras | 25 |
-| Python test files | 904 |
+| Python test files | 909 |
 | Public documentation pages | 82 |
 | GitHub Actions workflows | 26 |
 
@@ -301,7 +301,7 @@ Full walkthrough: `python examples/quickstart.py`
 Build docs locally:
 
 ```bash
-python -m pip install mkdocs
+python -m pip install -e ".[docs]"
 mkdocs serve
 ```
 
@@ -434,7 +434,7 @@ scpn-control-rs/       # Rust workspace (5 crates)
 +-- control-control/   # PID, MPC, H-inf, SNN controller
 +-- control-python/    # PyO3 bindings (PyRealtimeMonitor, PySnnPool, ...)
 
-tests/                 # 904 Python test files (generated inventory)
+tests/                 # 909 Python test files (generated inventory)
 +-- mock_diiid.py      # Synthetic DIII-D shot generator (NOT real MDSplus data)
 +-- test_e2e_phase_diiid.py  # E2E: shot-driven monitor + HDF5/NPZ export
 +-- test_phase_kuramoto.py   # 50 Kuramoto/UPDE/Guard/Monitor tests
@@ -489,21 +489,35 @@ coupled plant and actuator model.
 
 **WebSocket live stream:**
 
+The server and the client read the key of the stream from the same environment
+variable. Enter one value of at least 16 bytes in both terminals; the shell does
+not show it:
+
+```bash
+read -rs SCPN_PHASE_WS_API_KEY && export SCPN_PHASE_WS_API_KEY
+```
+
 ```bash
 # Terminal 1: start server (CLI)
-scpn-control live --host 127.0.0.1 --port 8765 --zeta 0.5 --api-key "$SCPN_PHASE_WS_API_KEY"
+pip install "scpn-control[dashboard,ws]"
+scpn-control live --host 127.0.0.1 --port 8765 --zeta 0.5
 
 # Remote exposure requires an API key and should use TLS.
-scpn-control live --host 0.0.0.0 --port 8765 --api-key "$SCPN_PHASE_WS_API_KEY" \
+scpn-control live --host 0.0.0.0 --port 8765 \
   --tls-cert phase.pem --tls-key phase-key.pem --require-tls
 
 # Terminal 2: Streamlit WS client (live R/V/λ plots, guard status, control)
-pip install "scpn-control[dashboard,ws]"
-streamlit run examples/streamlit_ws_client.py
+streamlit run examples/streamlit_ws_client.py --server.address 127.0.0.1
 
-# Or embedded mode (server + client in one process)
-streamlit run examples/streamlit_ws_client.py -- --embedded
+# Or embedded mode (server + client in one process, without a key)
+streamlit run examples/streamlit_ws_client.py --server.address 127.0.0.1 -- --embedded
 ```
+
+Everyone who can open the page reads the stream and sends commands with that key.
+Without `--server.address` Streamlit listens on every network interface. For a
+server elsewhere add `-- --ws-url wss://<host>:8765`; the client sends the key to
+that address only, not to one that is typed into the page. The embedded server
+takes no key, so every local user and process can read and command it.
 
 **E2E test with mock DIII-D shot data:**
 
@@ -534,7 +548,7 @@ scpn-control validate-rmse                            # Bounded RMSE report; una
 scpn-control validate-eped-reference --require-reference-artifacts --json-out  # EPED pedestal reference gate
 scpn-control validate-marfe-reference --require-reference-artifacts --json-out # MARFE density-limit reference gate
 scpn-control validate-ntm-reference --require-reference-artifacts --json-out   # NTM island-dynamics reference gate
-scpn-control live --host 127.0.0.1 --port 8765 --zeta 0.5 --api-key "$SCPN_PHASE_WS_API_KEY"  # Real-time WS phase sync server
+scpn-control live --host 127.0.0.1 --port 8765 --zeta 0.5  # Real-time WS phase sync server, key in SCPN_PHASE_WS_API_KEY
 scpn-control hil-test --shots-dir ...                 # HIL test campaign
 ```
 

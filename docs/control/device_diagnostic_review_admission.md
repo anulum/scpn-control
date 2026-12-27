@@ -2,9 +2,9 @@
 
 `scpn_control.reactor_semantic_admission` provides a dedicated CONTROL gate for
 one exact device-diagnostic design review published by
-SCPN-PHASE-ORCHESTRATOR 1.4.2 and verified unchanged under 1.4.3, 1.6.0 and 1.7.0. The only input is the canonical sealed
-review envelope accepted by SPO's public
-`device_diagnostic_plan_review_from_bytes` decoder.
+SCPN-PHASE-ORCHESTRATOR 1.4.2 and verified unchanged under 1.4.3, 1.6.0, 1.7.0
+and 1.7.1. The only input is the canonical sealed review envelope accepted by
+SPO's public `device_diagnostic_plan_review_from_bytes` decoder.
 
 CONTROL does not parse or accept raw Tokamak manifests, diagnostic envelopes,
 diagnostic plans, FAIR-MAST data, qualification records, or sibling-checkout
@@ -18,8 +18,8 @@ The bundled Tokamak policy pins these immutable identities:
 
 | Object | Identity |
 |---|---|
-| SPO distribution | `scpn-phase-orchestrator==1.7.0` |
-| Public wheel SHA-256 | `7a63eb8e21851ec989c4cd6c5fe2bbc8a2866bf18e1859aeb50f4c14185d1e83` |
+| SPO distribution | `scpn-phase-orchestrator==1.7.1` |
+| Public wheel SHA-256 | `d3c74fa4440bb617c396749cd619191c00e96fdb532c4d8e5f818ae6a9378bb6` |
 | Decoder module SHA-256 | `d9f82664d730fb0156495bf8735c3acb790b458a2e219a6ec9e7bb9bdb87c928` |
 | Review schema | `scpn-phase-orchestrator.device-diagnostic-plan-review.v1` |
 | Review schema version | `1.1.0` |
@@ -29,7 +29,7 @@ The bundled Tokamak policy pins these immutable identities:
 | Producer revision | `7402191c43e8fe57cffda1dd5b3cf4319d6d398d` |
 | Producer wheel SHA-256 | `a0c6ccbf8c398d80ed65f03a82e7a313761d09dea81acb5ab8ad565997cb2720` |
 | Manifest SHA-256 | `ed4dd4f86eb7a62bf9674c0bfffa341f3afed42b7754ddcd809bc0b1804a19ab` |
-| Source envelope SHA-256 | `5a5aff510df9bdf35f76edfc9f147dae79e95f4edd98c3a610a60d8ea9e28a` |
+| Source envelope SHA-256 | `5a5aff510df9bdfdf35f76edfc9f147dae79e95f4edd98c3a610a60d8ea9e28a` |
 | Source plan SHA-256 | `6a015adfaa2cda7ec1bf04fc685d00d6b7209ca9b78d761fff47ab0919eeec94` |
 | Configurations | `conventional_tokamak`, `spherical_tokamak` |
 | Clock-custody SHA-256 | `29eb15ecd40efb911b4150004fd7b0252ab2ee890c971e5aaab3d9abd3263478` |
@@ -75,7 +75,7 @@ portable_decision = device_diagnostic_review_decision_to_bytes(decision)
 Use trusted provisioning to select policy identities. Never derive expected
 digests or producer identity from the candidate bytes being admitted. A later
 SPO or device release requires a new explicit policy and evidence receipt; it
-must not silently widen the 1.7.0 binding.
+must not silently widen the 1.7.1 binding.
 
 ## Refusal boundary
 
@@ -123,7 +123,7 @@ as `spo_distribution_version_mismatch` before loading its decoder modules.
 These failures never populate an unverified upstream identity.
 
 The installation checks exercise a locally built CONTROL wheel with the actual
-public SPO 1.7.0 wheel, an absent SPO distribution, and the incompatible public
+public SPO 1.7.1 wheel, an absent SPO distribution, and the incompatible public
 1.3.1 wheel in separate environments. A wrong-device policy is refused in the
 supported environment. Package-layout and hostile-facade subprocess probes are
 separate tests of source-path and export corruption; they are not substitute

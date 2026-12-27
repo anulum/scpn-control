@@ -2,6 +2,43 @@
 
 ## Unreleased
 
+### Changed — 2026-12-27 — SCPN Phase Orchestrator 1.7.1
+
+- The package requires `scpn-phase-orchestrator>=1.7.1,<1.8`, and every lock that names it installs 1.7.1.
+- Device diagnostic review admission binds the published 1.7.1 wheel. The former binding refused every review beside 1.7.1,
+  although the former range installed it.
+- The upstream package `reactor_semantics`, which holds all that the admissions call, is the same in 1.7.0 and 1.7.1. The
+  accepted Tokamak review and the regime assessment keep their bytes.
+
+### Security — 2026-12-27 — the tools of the web client
+
+- minimatch 11.0.27 and `@isaacs/nonrecursive-glob-match` 1.1.13, which only ESLint, typescript-eslint and TypeDoc use.
+  They repair GHSA-p9q2-3w37-w9wr and GHSA-5prq-qm3m-j776: a crafted pattern could cost seconds of work. The audit of the
+  package manager reported neither on that day.
+
+### Changed — 2026-12-27 — limits of the web tests
+
+- A test of the web client has five minutes instead of the five seconds of Vitest. Correct tests failed at that limit on a
+  loaded machine; the limit only has to end a test that hangs.
+
+### Fixed — 2026-12-27 — a digest and commands in the guides
+
+- The guide of the device diagnostic review admission printed the source envelope digest without two of its characters. The
+  digest in the code was right. A test compares every digest and commit in `docs/control` with its constant or fixture.
+- `docs/api.md` named SPO 1.4.2 as the release whose decoder that admission uses. It is the bound release.
+- The GPU image in `docs/deployment.md` named an extra that JAX does not have, so pip installed JAX without CUDA, and a base
+  image with Python 3.10, which the package refuses. It now builds on Python 3.12 with `jax[cuda13]` and runs on the
+  mounted checkout, because the image does not hold the campaign that it starts.
+- The cluster template there ran a script that is not in the repository, and the section on the stream named a page that
+  does not exist. They now run the recorded transport campaign and the Streamlit client.
+- The README installs the `docs` extra before `mkdocs serve`; MkDocs alone cannot read the configuration.
+- `examples/streamlit_ws_client.py` sends the key in `SCPN_PHASE_WS_API_KEY`. It sent none, so a stream server with a key,
+  which is the default, refused it. The key goes only to the address of `--ws-url`, not to one that is typed into the page.
+- Seven pages say how the key is entered, without printing it or passing it as an argument. Five of them started the server
+  without naming a key, which ends in an error. Three say who can use the stream through the page of that client.
+- A test holds the install commands, scripts and subcommands that the pages name against `pyproject.toml`, the repository
+  and the command line. Another one connects the page of the Streamlit client to a server with a key.
+
 ### Fixed — 2026-12-26 — the SBOM of a release describes the package
 
 - `sbom.json` lists `scpn-control` and its 23 locked runtime packages. The file of 0.25.0 lists the tools of the release job
