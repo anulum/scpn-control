@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### Security — 2026-12-27 — markdown-it 14.4.1
+
+- markdown-it 14.4.0 → 14.4.1 (GHSA-jjvp-r8pp-c49x, high): a crafted link or image label could cost quadratic time. Only
+  TypeDoc uses it here, to render the comments of the web client's own sources; no shipped file contains it.
+- Rust: syn 3.0.10 → 3.0.11 in both workspaces, which only builds use.
+
 ### Changed — 2026-12-27 — limits of the checks for changed sources
 
 - Each native command of the checks for changed Python, Bash, C++ and web sources, of the docstring debt check and of the
