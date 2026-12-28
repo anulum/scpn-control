@@ -15,7 +15,7 @@ both as a shell does::
 
 The process prints ``connected`` once the page tries to connect and then waits
 for a line. After ``admitted`` it waits for a frame, after any other line it does
-not. It disconnects, sends a value and prints what the page shows as JSON.
+not. It disconnects, sends a reset and a value and prints what the page shows as JSON.
 """
 
 from __future__ import annotations
@@ -47,7 +47,7 @@ def press(page: AppTest, label: str) -> None:
 
 
 def main() -> None:
-    """Connect, disconnect, send a value and print the page."""
+    """Connect, disconnect, send both commands and print the page."""
     page = AppTest.from_file(str(CLIENT), default_timeout=HANGS_AFTER_S).run()
     page.text_input[0].set_value(sys.argv[1]).run()
     press(page, "Connect")
@@ -56,10 +56,14 @@ def main() -> None:
     while admitted and not page.session_state["ws_buffer"]:
         time.sleep(0.05)
     press(page, "Disconnect")
+    press(page, "Send reset")
+    errors = [error.value for error in page.error]
     page.slider[0].set_value(1.5)
     press(page, "Send set_psi")
+    errors += [error.value for error in page.error]
     shown = {
         "frames": next(int(metric.value) for metric in page.metric if metric.label == "Frames buffered"),
+        "errors": errors,
         "notes": [caption.value for caption in page.sidebar.caption],
         "exceptions": [exception.value for exception in page.exception],
         "page": repr(page.main) + repr(page.sidebar),

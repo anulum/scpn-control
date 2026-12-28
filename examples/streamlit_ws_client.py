@@ -98,6 +98,23 @@ def _try_ws_connect(
                 time.sleep(0.5)
 
 
+def _send_command(url: str, headers: dict[str, str], command: dict[str, Any]) -> str | None:
+    """Send one command to the server and return what the page says when that fails."""
+    try:
+        import websockets.sync.client as ws_sync
+        from websockets.exceptions import WebSocketException
+    except ImportError:
+        return "pip install websockets"
+
+    try:
+        with ws_sync.connect(url, additional_headers=headers) as ws:
+            ws.send(json.dumps(command))
+    except (OSError, ValueError, WebSocketException):
+        logging.getLogger(__name__).exception("the stream server did not take the command %s", command["action"])
+        return "The server did not take the command. The log of this page names the reason."
+    return None
+
+
 def _run_embedded_server(layers: int, n_per: int, zeta: float, stop_event: threading.Event) -> None:
     """Background thread: run PhaseStreamServer in-process.
 
@@ -192,22 +209,14 @@ with st.sidebar:
     st.header("Server Commands")
     new_psi = st.slider("Ψ driver", -3.14, 3.14, 0.0, 0.1)
     if st.button("Send set_psi"):
-        try:
-            import websockets.sync.client as ws_sync
-
-            with ws_sync.connect(ws_url, additional_headers=headers) as ws:
-                ws.send(json.dumps({"action": "set_psi", "value": new_psi}))
-        except Exception as e:
-            st.error(str(e))
+        failure = _send_command(ws_url, headers, {"action": "set_psi", "value": new_psi})
+        if failure:
+            st.error(failure)
 
     if st.button("Send reset"):
-        try:
-            import websockets.sync.client as ws_sync
-
-            with ws_sync.connect(ws_url, additional_headers=headers) as ws:
-                ws.send(json.dumps({"action": "reset"}))
-        except Exception as e:
-            st.error(str(e))
+        failure = _send_command(ws_url, headers, {"action": "reset"})
+        if failure:
+            st.error(failure)
 
 # ── Main display ──
 buf = st.session_state.ws_buffer

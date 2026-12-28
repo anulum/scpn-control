@@ -121,6 +121,7 @@ def test_the_client_sends_the_key_of_its_environment_to_the_address_of_the_opera
     server = _server()
     shown = _visit(server, KEY, "ws://127.0.0.1:{port}")
     assert shown["frames"] > 0
+    assert shown["errors"] == []
     assert shown["notes"] == []
     assert server.monitor.psi_driver == 1.5
     assert server.runtime_counters()["authentication_failures"] == 0
@@ -134,12 +135,13 @@ def test_the_client_sends_the_key_of_its_environment_to_the_address_of_the_opera
     ],
 )
 def test_a_page_that_sends_no_key_is_refused_and_says_why(key: str | None, typed: str, note: str) -> None:
-    """A visitor cannot direct the key to another address, and a missing key is named."""
+    """The key goes to no other address, a missing key is named and a failed command shows no foreign text."""
     if _packages_refused():
         return
     server = _server()
     shown = _visit(server, key, typed)
     assert shown["frames"] == 0
+    assert shown["errors"] == ["The server did not take the command. The log of this page names the reason."] * 2
     assert shown["notes"] == [note]
     assert server.monitor.psi_driver == 0.0
     assert server.runtime_counters()["auth_successes"] == 0

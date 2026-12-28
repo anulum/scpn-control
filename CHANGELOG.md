@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed — 2026-12-28 — a failed command of the stream client
+
+- `examples/streamlit_ws_client.py` shows a sentence of its own when the server does not take a command, and writes the
+  reason to its log. It showed the text of the caught exception to whoever had the page open.
+
 ### Security — 2026-12-27 — markdown-it 14.4.1
 
 - markdown-it 14.4.0 → 14.4.1 (GHSA-jjvp-r8pp-c49x, high): a crafted link or image label could cost quadratic time. Only
