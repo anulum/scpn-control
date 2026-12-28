@@ -5,6 +5,8 @@
 ### Changed — 2026-12-28 — the locks take the releases of 27 and 28 December
 
 - Python: annotated-types 0.9.0.
+- Web client: minimatch 11.0.28 (ESLint, typescript-eslint, TypeDoc) for its checks. The exception that let pnpm take
+  markdown-it 14.4.1 on its first day is gone; the release is older than a day.
 - Rust: flate2 1.2.0, thiserror 2.0.26, syn 3.0.12 and proc-macro2 1.0.113 in both workspaces, tokio 1.55.1 in the main one.
   The locks also name sirocco and adler32furious, a compression backend of flate2 that no build here selects.
 
