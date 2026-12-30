@@ -1137,9 +1137,9 @@ tzdata==2026.6 \
     #   -c requirements/ci-mast.txt
     #   pandas
     #   python-dateutil
-uncertainties==3.2.3 \
-    --hash=sha256:313353900d8f88b283c9bad81e7d2b2d3d4bcc330cbace35403faaed7e78890a \
-    --hash=sha256:76a5653e686f617a42922d546a239e9efce72e6b35411b7750a1d12dcba03031
+uncertainties==3.3.0 \
+    --hash=sha256:0154ad9f442892e56a29574413a7019f1ea28cc888b4d4f28993a1e9dd2c740e \
+    --hash=sha256:e945399e9ccbaea1280f5f361d68d49dba4518630135cbf5d2430139e0c9618e
     # via omas
 xarray==2026.9.0 ; python_full_version < '3.12' \
     --hash=sha256:6abc69694c22fa1f0fb2f357ff4e41d88beb4477ed71091f944b7dbf67ed54fe \
