@@ -47,7 +47,7 @@
   "language": "eng",
   "license": "AGPL-3.0-or-later",
   "notes": "Part of the SCPN (Self-Consistent Phenomenological Network) research framework by ANULUM. v0.26.0 installs beside SCPN Phase Orchestrator 1.7, makes the Rust phase step read a directed coupling and lag matrix as source to target, gives the Anderson mixing of the Grad-Shafranov solve its least-squares weights, starts the declared dependency ranges at repaired releases (MAST stores need Zarr 3.5 and Python 3.12), matches provider endpoints by origin, and publishes a bill of materials that describes the package.",
-  "publication_date": "2026-12-30",
+  "publication_date": "2026-12-31",
   "related_identifiers": [
     {
       "identifier": "https://github.com/anulum/scpn-control",

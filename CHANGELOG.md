@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## [0.26.0] - 2026-12-30
+## [0.26.0] - 2026-12-31
 
 ### Changed — 2026-12-30 — the locks take the releases of 29 and 30 December
 
