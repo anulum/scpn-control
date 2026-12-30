@@ -39,7 +39,7 @@ def validate_mu_synthesis_reference(
     """Forward the deprecated function to static mu-analysis validation."""
     warnings.warn(
         "validate_mu_synthesis_reference is deprecated and will be removed in "
-        "0.25.0; use validate_static_mu_analysis_reference.",
+        "0.27.0; use validate_static_mu_analysis_reference.",
         DeprecationWarning,
         stacklevel=2,
     )
@@ -53,7 +53,7 @@ def main(argv: list[str] | None = None) -> int:
     """Forward the deprecated command-line entrypoint."""
     print(
         "DEPRECATED: validate_mu_synthesis_reference.py will be removed in "
-        "0.25.0; use validate_static_mu_analysis_reference.py.",
+        "0.27.0; use validate_static_mu_analysis_reference.py.",
         file=sys.stderr,
     )
     return _canonical_main(argv)

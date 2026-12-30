@@ -33,7 +33,7 @@ from scpn_control._typing import FloatArray
 _SOLVER_COCOS = 1
 _RECTANGULAR_GRID_IDENTIFIER = 1
 _TWO_PI = 2.0 * np.pi
-_LEGACY_REMOVAL_VERSION = "0.25.0"
+_LEGACY_REMOVAL_VERSION = "0.27.0"
 
 BackendName = Literal["memory", "kernel", "geqdsk", "imas-python", "omas"]
 

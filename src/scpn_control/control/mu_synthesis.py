@@ -14,7 +14,7 @@ bound. It does not execute H-infinity synthesis, a frequency sweep, dynamic
 D-scale fitting, or alternating D-K iterations.
 
 Use :mod:`scpn_control.control.static_mu_analysis`. Compatibility symbols in
-this module are scheduled for removal in version 0.25.0.
+this module are scheduled for removal in version 0.27.0.
 """
 
 from __future__ import annotations
@@ -41,7 +41,7 @@ from scpn_control.control.static_mu_analysis import (
     StructuredUncertainty as _StructuredUncertainty,
 )
 
-_REMOVAL_VERSION = "0.25.0"
+_REMOVAL_VERSION = "0.27.0"
 _MIGRATION_TARGET = "scpn_control.control.static_mu_analysis"
 
 

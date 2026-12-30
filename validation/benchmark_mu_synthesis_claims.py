@@ -27,7 +27,7 @@ def main() -> None:
     """Run the static mu-analysis benchmark with a visible deprecation notice."""
     require_recorded_campaign(JSON_REPORT, MARKDOWN_REPORT, repository_root=REPORT_DIR.parents[1])
     print(
-        "DEPRECATED: benchmark_mu_synthesis_claims.py will be removed in 0.25.0; "
+        "DEPRECATED: benchmark_mu_synthesis_claims.py will be removed in 0.27.0; "
         "use benchmark_static_mu_analysis_claims.py.",
         file=sys.stderr,
     )

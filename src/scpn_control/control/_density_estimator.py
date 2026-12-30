@@ -18,7 +18,7 @@ import numpy as np
 
 from scpn_control._typing import AnyFloatArray, FloatArray
 
-_KALMAN_GEOMETRY_ALIAS_REMOVAL_VERSION = "0.25.0"
+_KALMAN_GEOMETRY_ALIAS_REMOVAL_VERSION = "0.27.0"
 
 
 class KalmanDensityEstimator:

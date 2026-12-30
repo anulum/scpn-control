@@ -101,7 +101,7 @@ def test_legacy_module_is_a_warning_facade_with_no_iteration_claim() -> None:
     """Old calls must remain usable while stating that their controls are ignored."""
     from scpn_control.control.mu_synthesis import MuSynthesisController, dk_iteration
 
-    with pytest.warns(DeprecationWarning, match="removed in 0.25.0"):
+    with pytest.warns(DeprecationWarning, match="removed in 0.27.0"):
         gain_one, bound_one, scales_one = dk_iteration(
             _plant(),
             _uncertainty(),

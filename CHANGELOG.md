@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Deprecated — 2026-12-30 — the old names stay until 0.27.0
+
+- The former mu-synthesis names, the Kalman geometry alias and the former IMAS names still work. Their warnings announced
+  the removal for 0.25.0, which kept them. They now name 0.27.0, the release that removes them.
+
 ### Changed — 2026-12-30 — one lint waiver for functions that Python calls
 
 - The check of changed Rust sources admits `#[expect(clippy::too_many_arguments, reason = "...")]` on a function or method

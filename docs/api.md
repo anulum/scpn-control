@@ -1871,7 +1871,7 @@ with `scpn-control[fusion-data]`.
 ::: scpn_control.core.imas_adapter.import_omas_equilibrium
 
 The following names are deprecated compatibility facades scheduled for removal
-in 0.25.0. New code should use the canonical surfaces above.
+in 0.27.0. New code should use the canonical surfaces above.
 
 ::: scpn_control.core.imas_adapter.EquilibriumIDS
 
@@ -3299,7 +3299,7 @@ the same static DC analysis owners used by the facade.
 ::: scpn_control.control._static_mu_claims
 
 The historical `scpn_control.control.mu_synthesis` names are deprecated
-compatibility aliases scheduled for removal in version 0.25.0. They do not
+compatibility aliases scheduled for removal in version 0.27.0. They do not
 perform frequency-dependent D-K synthesis.
 
 ::: scpn_control.control.mu_synthesis

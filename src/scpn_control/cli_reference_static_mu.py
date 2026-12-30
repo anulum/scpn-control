@@ -91,7 +91,7 @@ def validate_mu_synthesis_reference_compatibility_command(
 ) -> None:
     """Forward the deprecated validator command to static mu analysis."""
     click.echo(
-        "DEPRECATED: validate-mu-synthesis-reference will be removed in 0.25.0; "
+        "DEPRECATED: validate-mu-synthesis-reference will be removed in 0.27.0; "
         "use validate-static-mu-analysis-reference.",
         err=True,
     )
