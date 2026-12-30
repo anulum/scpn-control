@@ -13,6 +13,8 @@ extend-ignore-identifiers-re = ["^[0-9a-f]{16,}$"]
 [default.extend-words]
 AER = "AER"
 aer = "aer"
+# The crate flate2.
+flate = "flate"
 # Domain-specific terms
 iz = "iz"
 Lond = "Lond"
