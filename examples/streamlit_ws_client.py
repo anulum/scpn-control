@@ -72,6 +72,7 @@ st.set_page_config(page_title="Phase Sync — Live WS Client", layout="wide")
 st.title("Phase Sync — Live WebSocket Client")
 
 HISTORY_LEN = 500
+FIRST_FRAME_WITHIN_S = 30.0
 
 
 def _try_ws_connect(
@@ -108,6 +109,10 @@ def _send_command(url: str, headers: dict[str, str], command: dict[str, Any]) ->
 
     try:
         with ws_sync.connect(url, additional_headers=headers) as ws:
+            # The server accepts every connection and then closes one that it
+            # refuses, so a command sent at once can get lost without an error.
+            # Only a client that it admitted receives a frame.
+            ws.recv(timeout=FIRST_FRAME_WITHIN_S)
             ws.send(json.dumps(command))
     except (OSError, ValueError, WebSocketException):
         logging.getLogger(__name__).exception("the stream server did not take the command %s", command["action"])

@@ -14,6 +14,8 @@
 
 - `examples/streamlit_ws_client.py` shows a sentence of its own when the server does not take a command, and writes the
   reason to its log. It showed the text of the caught exception to whoever had the page open.
+- The page waits for the first frame before it sends a command. The server accepts a connection before it refuses it, so
+  a command sent at once could get lost without a word: 21 of 200 did here. Now each of 200 is reported.
 
 ### Security — 2026-12-27 — markdown-it 14.4.1
 
