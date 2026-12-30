@@ -96,6 +96,46 @@ def test_actual_native_configuration_attributes_cannot_waive_the_profile(tmp_pat
     assert any("profile configuration" in error for error in rust_ast_errors(dump, path))
 
 
+_EXPECT = '#[expect(clippy::too_many_arguments, reason = "the Python signature sets them")]'
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        f"/// Step from Python.\n#[pyfunction]\n{_EXPECT}\nfn step(a: i32) {{}}\n",
+        f"/// Step from Python.\n{_EXPECT}\n#[pyfunction]\n#[pyo3(signature = (a))]\nfn step(a: i32) {{}}\n",
+        f"#[pymethods]\nimpl Solver {{\n    /// Make one from Python.\n    #[new]\n    {_EXPECT}\n    fn new(a: i32) {{}}\n}}\n",
+    ],
+    ids=["function", "function with a signature", "method"],
+)
+def test_a_function_that_python_calls_may_have_as_many_parameters_as_its_signature(tmp_path: Path, source: str) -> None:
+    """The one admitted waiver stands on a function whose parameters the public Python interface sets."""
+    dump, path = _dump(tmp_path, _VALID + source)
+    assert rust_ast_errors(dump, path) == []
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        f"/// Not called from Python.\n{_EXPECT}\nfn step(a: i32) {{}}\n",
+        f"impl Solver {{\n    /// Not called from Python.\n    {_EXPECT}\n    fn new(a: i32) {{}}\n}}\n",
+        f"/// Called from Python.\n#[pyfunction]\nfn step(a: i32) {{\n    {_EXPECT}\n    let b = a;\n}}\n",
+        f"/// Called from Python.\n#[pyfunction]\nfn step({_EXPECT} a: i32) {{}}\n",
+        f"#[pymethods]\n{_EXPECT}\nimpl Solver {{}}\n",
+        "/// Called from Python.\n#[pyfunction]\n#[expect(clippy::too_many_arguments)]\nfn step(a: i32) {}\n",
+        _EXPECT.join(["/// Called from Python.\n#[pyfunction]\n", "\nfn step(a: i32) {}\n"]).replace("expect", "allow"),
+        "/// Called from Python.\n#[pyfunction]\n"
+        '#[expect(clippy::too_many_arguments, clippy::type_complexity, reason = "two")]\nfn step(a: i32) {}\n',
+        '/// Called from Python.\n#[pyfunction]\n#[expect(dead_code, reason = "other")]\nfn step(a: i32) {}\n',
+    ],
+    ids=["function", "method", "statement", "parameter", "block", "no reason", "allow", "two lints", "other lint"],
+)
+def test_every_other_place_and_form_of_the_waiver_is_refused(tmp_path: Path, source: str) -> None:
+    """The exception reaches no Rust function, no part of one, no second lint and no form without a reason."""
+    dump, path = _dump(tmp_path, _VALID + source)
+    assert any("profile configuration" in error for error in rust_ast_errors(dump, path))
+
+
 def test_native_strings_and_comments_do_not_become_attributes(tmp_path: Path) -> None:
     """Actual raw strings and doc examples keep their data meaning in the native AST."""
     source = (

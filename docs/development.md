@@ -232,6 +232,10 @@ function, type, field and enum-variant contracts use genuine Rust doc comments.
 Normal doc attributes do not substitute for those contracts. Inline waiver,
 formatter/config changes and declaration-bearing macro tokens need explicit
 profile qualification; comment presence does not prove semantic correctness.
+One waiver is admitted: `#[expect(clippy::too_many_arguments, reason = "...")]`
+on a `#[pyfunction]` or on a method of a `#[pymethods]` block, because the public
+Python signature sets the number of parameters there. The compiler refuses it
+when the function has few enough.
 
 Actual Cargo metadata covers independent workspaces, including excluded fuzz,
 and all target roots. Compiler dep-info must prove every changed physical Rust

@@ -144,10 +144,10 @@ def _position(block: _Block, lines: list[str], path: Path) -> str:
     return f"{path}:{match[1]}:{match[2]}"
 
 
-def _attribute_errors(block: _Block, lines: list[str], path: Path) -> list[str]:
-    """Reject actual native waiver and formatter/config attributes, excluding quoted data."""
+def _name(block: _Block, lines: list[str]) -> str | None:
+    """Return the first path segment of a normal attribute, or ``None`` for a doc comment."""
     if _comment(block, lines) is not None:
-        return []
+        return None
     names = [
         match[1]
         for line in lines[block.first + 1 : block.last]
@@ -155,11 +155,52 @@ def _attribute_errors(block: _Block, lines: list[str], path: Path) -> list[str]:
     ]
     if not names:
         raise RuntimeError("Rust AST normal attribute requires a native path.")
-    configured = names[0] in {"allow", "expect", "rustfmt"}
-    if names[0] == "cfg_attr":
+    return names[0]
+
+
+def _python_sets_the_count(index: int, records: list[_Block], lines: list[str]) -> bool:
+    """Return whether the attribute only admits the parameters of a function that Python calls.
+
+    The one admitted form is ``#[expect(clippy::too_many_arguments, reason = "...")]``
+    on a ``#[pyfunction]`` or on a method of a ``#[pymethods]`` block, because
+    the public Python signature sets the number of parameters there. The
+    compiler refuses an expectation that nothing fulfils.
+    """
+
+    def marked(item: int, name: str) -> bool:
+        """Return whether the item carries the attribute itself, not one of its parts."""
+        return any(
+            record.tag == "Attribute"
+            and record.parent == item
+            and record.indent == records[item].indent + 8
+            and _name(record, lines) == name
+            for record in records
+        )
+
+    block = records[index]
+    item = block.parent
+    if item is None or records[item].tag != "Item" or block.indent != records[item].indent + 8:
+        return False
+    if _name(block, lines) != "expect" or _token_words(block, lines) != ["clippy", "too_many_arguments", "reason"]:
+        return False
+    if _kind(records[item], lines) != "Fn":
+        return False
+    owner = records[item].parent
+    method = owner is not None and records[owner].tag == "Item" and marked(owner, "pymethods")
+    return method or marked(item, "pyfunction")
+
+
+def _attribute_errors(index: int, records: list[_Block], lines: list[str], path: Path) -> list[str]:
+    """Reject actual native waiver and formatter/config attributes, excluding quoted data."""
+    block = records[index]
+    name = _name(block, lines)
+    if name is None or _python_sets_the_count(index, records, lines):
+        return []
+    configured = name in {"allow", "expect", "rustfmt"}
+    if name == "cfg_attr":
         configured = bool(set(_token_words(block, lines)) & {"allow", "expect", "rustfmt"})
     if configured:
-        return [f"{path}: inline Rust profile configuration requires review ({names[0]})"]
+        return [f"{path}: inline Rust profile configuration requires review ({name})"]
     return []
 
 
@@ -184,9 +225,9 @@ def _contracts(records: list[_Block], lines: list[str], path: Path) -> tuple[dic
     """Collect only attached native comments and actual attribute/macro findings."""
     comments: dict[int, list[str]] = {}
     findings: list[str] = []
-    for block in records:
+    for index, block in enumerate(records):
         if block.tag == "Attribute":
-            findings.extend(_attribute_errors(block, lines, path))
+            findings.extend(_attribute_errors(index, records, lines, path))
             parent_index = block.parent
             parent = records[parent_index] if parent_index is not None else None
             text = _comment(block, lines)
@@ -232,6 +273,8 @@ def rust_ast_errors(dump: str, path: Path) -> list[str]:
     ``///`` or block doc comments. Normal doc attributes do not substitute for
     those comments. Declaration-bearing macro tokens require a generated-source
     profile. Presence is independent of semantic review and Cargo compilation.
+    Lint waivers are refused, with one exception: a function that Python calls may
+    expect ``clippy::too_many_arguments`` with a reason.
     """
     try:
         lines = dump.splitlines()

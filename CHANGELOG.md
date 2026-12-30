@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed — 2026-12-30 — one lint waiver for functions that Python calls
+
+- The check of changed Rust sources admits `#[expect(clippy::too_many_arguments, reason = "...")]` on a function or method
+  that Python calls, because its public signature sets the number of parameters. It refuses every other waiver as before.
+
 ### Changed — 2026-12-28 — the locks take the releases of 27 and 28 December
 
 - Python: annotated-types 0.9.0.
