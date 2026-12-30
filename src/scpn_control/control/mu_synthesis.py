@@ -46,6 +46,7 @@ _MIGRATION_TARGET = "scpn_control.control.static_mu_analysis"
 
 
 def _warn(old_symbol: str, new_symbol: str, *, detail: str = "") -> None:
+    """Warn at the line of the caller that a former name goes away."""
     suffix = f" {detail}" if detail else ""
     warnings.warn(
         f"{old_symbol} is deprecated and will be removed in {_REMOVAL_VERSION}; "
@@ -108,6 +109,7 @@ class MuSynthesisController(RiccatiStateFeedbackController):
         plant_ss: tuple[AnyFloatArray, AnyFloatArray, AnyFloatArray, AnyFloatArray],
         uncertainty: _StructuredUncertainty,
     ) -> None:
+        """Warn about the former name and set the static controller up."""
         _warn("MuSynthesisController", "RiccatiStateFeedbackController")
         self._legacy_mu_peak_override: float | None = None
         super().__init__(plant_ss, uncertainty)
@@ -130,6 +132,7 @@ class MuSynthesisController(RiccatiStateFeedbackController):
 
     @mu_peak.setter
     def mu_peak(self, value: float) -> None:
+        """Store a bound that takes the place of the computed one."""
         self._legacy_mu_peak_override = float(value)
 
     @property

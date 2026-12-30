@@ -51,6 +51,7 @@ class KalmanDensityEstimator:
     """
 
     def __init__(self, n_rho: int, n_chords: int = 8, minor_radius_m: float = 1.0):
+        """Check the dimensions and start from a diffuse prior."""
         if isinstance(n_rho, bool) or not isinstance(n_rho, int) or n_rho < 1:
             raise ValueError("n_rho must be a positive integer.")
         if isinstance(n_chords, bool) or not isinstance(n_chords, int) or n_chords < 1:
@@ -109,6 +110,7 @@ class KalmanDensityEstimator:
     def _resolve_chord_impacts(
         self, chord_impacts: AnyFloatArray | None, chord_angles: AnyFloatArray | None
     ) -> FloatArray:
+        """Return the checked chord impacts, also from the deprecated argument name."""
         if chord_impacts is not None and chord_angles is not None:
             raise ValueError("Pass chord_impacts or deprecated chord_angles, not both.")
         if chord_impacts is None:
@@ -128,6 +130,7 @@ class KalmanDensityEstimator:
 
     @staticmethod
     def _validate_vector(values: AnyFloatArray, name: str, size: int) -> FloatArray:
+        """Return a finite copy of a vector of the given size, else raise ``ValueError``."""
         vector = np.asarray(values, dtype=float)
         if vector.shape != (size,):
             raise ValueError(f"{name} must have shape ({size},).")
@@ -137,6 +140,7 @@ class KalmanDensityEstimator:
 
     @staticmethod
     def _validate_covariance(values: AnyFloatArray, name: str, size: int, *, positive_definite: bool) -> FloatArray:
+        """Return a finite, symmetric covariance of the given size, else raise ``ValueError``."""
         covariance = np.asarray(values, dtype=float)
         if covariance.shape != (size, size):
             raise ValueError(f"{name} must have shape ({size}, {size}).")

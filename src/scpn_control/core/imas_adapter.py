@@ -51,6 +51,7 @@ class EquilibriumBackendError(RuntimeError):
 
 
 def _finite_scalar(name: str, value: Any) -> float:
+    """Return a finite number, else raise ``EquilibriumDataError``."""
     try:
         result = float(value)
     except (TypeError, ValueError) as exc:
@@ -61,6 +62,7 @@ def _finite_scalar(name: str, value: Any) -> float:
 
 
 def _readonly_vector(name: str, value: object, *, positive: bool = False) -> FloatArray:
+    """Return a read-only copy of a finite, strictly increasing vector, else raise."""
     array = np.asarray(value, dtype=np.float64)
     if array.ndim != 1 or array.size < 2:
         raise EquilibriumDataError(f"{name} must be a one-dimensional array with at least two points")
@@ -76,6 +78,7 @@ def _readonly_vector(name: str, value: object, *, positive: bool = False) -> Flo
 
 
 def _readonly_field(name: str, value: object, shape: tuple[int, int]) -> FloatArray:
+    """Return a read-only copy of a finite field of the solver's shape, else raise."""
     array = np.asarray(value, dtype=np.float64)
     if array.shape != shape:
         raise EquilibriumDataError(f"{name} shape {array.shape} must equal solver (Z, R) shape {shape}")
@@ -173,6 +176,7 @@ class EquilibriumSnapshot:
 
 
 def _load_backend(module_name: str, extra_name: str) -> ModuleType:
+    """Import an optional backend, or name the extra that installs it."""
     try:
         return importlib.import_module(module_name)
     except ImportError as exc:
@@ -182,6 +186,7 @@ def _load_backend(module_name: str, extra_name: str) -> ModuleType:
 
 
 def _dd_major(dd_version: str) -> int:
+    """Return the major version of a Data Dictionary, 3 or 4, else raise."""
     try:
         major = int(dd_version.split(".", maxsplit=1)[0])
     except (AttributeError, ValueError) as exc:
@@ -192,20 +197,24 @@ def _dd_major(dd_version: str) -> int:
 
 
 def _dd_cocos(dd_version: str) -> int:
+    """Return the COCOS convention of a Data Dictionary: 11 for version 3, 17 for version 4."""
     return 11 if _dd_major(dd_version) == 3 else 17
 
 
 def _solver_to_dd_psi_factor(dd_version: str) -> float:
+    """Return the factor from the poloidal flux of the solver to that of a Data Dictionary."""
     return _TWO_PI if _dd_cocos(dd_version) == 11 else -_TWO_PI
 
 
 def _validate_index(name: str, value: int) -> int:
+    """Return an index that is not negative, else raise ``EquilibriumDataError``."""
     if isinstance(value, bool) or not isinstance(value, int) or value < 0:
         raise EquilibriumDataError(f"{name} must be a non-negative integer")
     return value
 
 
 def _required_kernel_scalar(config: Mapping[str, Any], section: str, key: str) -> float:
+    """Return a finite number that the kernel configuration has to declare."""
     nested = config.get(section)
     if not isinstance(nested, Mapping) or key not in nested:
         raise EquilibriumDataError(f"kernel config must declare {section}.{key}")
@@ -334,11 +343,13 @@ def snapshot_from_geqdsk(filepath: str | Path) -> EquilibriumSnapshot:
 
 
 def _imas_ids_version(equilibrium: Any) -> str | None:
+    """Return the Data Dictionary version that an IDS names, if it names one."""
     version = getattr(equilibrium, "_dd_version", None)
     return str(version) if version is not None else None
 
 
 def _imas_current_field(profile: Any, dd_version: str) -> str:
+    """Return the name of the toroidal current field in a Data Dictionary version."""
     field = "j_tor" if _dd_major(dd_version) == 3 else "j_phi"
     if not hasattr(profile, field):
         raise EquilibriumDataError(f"equilibrium profile does not expose required {field} field")
@@ -346,6 +357,7 @@ def _imas_current_field(profile: Any, dd_version: str) -> str:
 
 
 def _replace_or_append(values: object, index: int, value: float, name: str) -> FloatArray:
+    """Return the values with one replaced, or added right after the last."""
     current = np.asarray(values, dtype=np.float64)
     if index > current.size:
         raise EquilibriumDataError(f"{name} cannot create a gap before index {index}")
@@ -784,6 +796,7 @@ def import_omas_equilibrium(
 
 
 def _warn_legacy(name: str, replacement: str) -> None:
+    """Warn at the line of the caller that a former IMAS name goes away."""
     warnings.warn(
         f"{name} is deprecated; use {replacement}; removal is scheduled for {_LEGACY_REMOVAL_VERSION}",
         DeprecationWarning,
@@ -807,6 +820,7 @@ class EquilibriumIDS(EquilibriumSnapshot):
         r0: float,
         time: float = 0.0,
     ) -> None:
+        """Build the snapshot from the former field names, with a warning."""
         _warn_legacy("EquilibriumIDS", "EquilibriumSnapshot")
         super().__init__(
             r_m=np.asarray(r, dtype=np.float64),
@@ -864,6 +878,7 @@ class EquilibriumIDS(EquilibriumSnapshot):
 
 
 def _legacy_snapshot(snapshot: EquilibriumSnapshot) -> EquilibriumIDS:
+    """Return a snapshot under its former class, without the warning of its constructor."""
     assert snapshot.j_phi_a_per_m2 is not None
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
