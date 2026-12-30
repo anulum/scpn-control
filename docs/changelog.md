@@ -11,6 +11,7 @@
   shell. The package calls neither. pymdown-extensions 14.1 repairs four advisories (two high) about slow parsing; it builds the documentation, and
   the extra `docs` needs this release or later.
 - Rust: bitflags 2.13.3 and thiserror 2.0.27 in both workspaces.
+- Web client, for its checks only: minimatch 11.0.31, which repairs GHSA-j45f-28x4-x885, and typescript-eslint 8.79.0.
 
 ### Deprecated — 2026-12-30 — the old names stay until 0.27.0
 
