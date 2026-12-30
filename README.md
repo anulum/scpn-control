@@ -112,8 +112,8 @@ Control** group:
 
 | Project | Function | Status |
 |---------|----------|--------|
-| [SCPN Phase Orchestrator](https://github.com/anulum/scpn-phase-orchestrator) | Phase and synchronisation analysis with sealed, replayable evidence; a required dependency of this package | PyPI 1.7.1; the next release requires >=1.7.1,<1.8, release 0.25.0 requires >=1.4.3,<1.5 |
-| SCPN Control (this repository) | Fusion plasma control loops with physics and hardware-in-the-loop evidence gates | PyPI 0.25.0, alpha |
+| [SCPN Phase Orchestrator](https://github.com/anulum/scpn-phase-orchestrator) | Phase and synchronisation analysis with sealed, replayable evidence; a required dependency of this package | PyPI 1.7.1; release 0.26.0 requires >=1.7.1,<1.8 |
+| SCPN Control (this repository) | Fusion plasma control loops with physics and hardware-in-the-loop evidence gates | PyPI 0.26.0, alpha |
 | SCPN Studio Platform | Shared SDK and evidence standard for scientific studios; optional `studio` extra | PyPI 0.11.4; source not public |
 | SCPN Studio Hub | Federating Hub that hosts the Control studio panel and audits studio evidence | In development; not publicly released |
 
@@ -223,7 +223,7 @@ blocked until the required external artefacts exist.
 
 | Surface | Count |
 | --- | ---: |
-| Package version | 0.25.0 |
+| Package version | 0.26.0 |
 | Python requirement | >=3.11.5,<3.14 |
 | Project scripts | 1 |
 | Public API exports | 51 |
@@ -234,7 +234,7 @@ blocked until the required external artefacts exist.
 | Validation scripts | 275 |
 | Optional extras | 25 |
 | Python test files | 909 |
-| Public documentation pages | 82 |
+| Public documentation pages | 83 |
 | GitHub Actions workflows | 26 |
 
 **Evidence roots:** `src/scpn_control/core`, `src/scpn_control/control`, `src/scpn_control/phase`, `src/scpn_control/scpn`, `src/scpn_control/reactor_semantic_admission`, `scpn-control-rs/crates`, `validation`, `tests`, `docs`, and `.github/workflows`.
@@ -661,7 +661,7 @@ artifact inspection or process launch.
 **CI workflow** (tag-triggered trusted publishing):
 
 ```bash
-git tag v0.25.0
+git tag v0.26.0
 git push --tags
 # → .github/workflows/publish-pypi.yml runs automatically
 ```

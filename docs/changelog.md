@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## [0.26.0] - 2026-12-30
+
 ### Changed — 2026-12-30 — the locks take the releases of 29 and 30 December
 
 - Python: AnyIO 4.17.0, httpx2 and httpcore2 2.18.4, json5 0.18.0, webcolors 26.12.1, types-PyYAML 6.0.12.20261230 and

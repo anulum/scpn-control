@@ -1,6 +1,7 @@
 # Competitive Evidence — SCPN Control and Adjacent Fusion Systems
 
-> **Evidence date:** 2026-12-26. **SCPN Control version:** v0.25.0 (assessed snapshot 5cfbb0a4).
+> **Evidence date:** 2026-12-26. **SCPN Control version:** v0.26.0
+> (assessed: v0.25.0 snapshot 5cfbb0a4).
 > The machine-readable source registry is
 > [`docs/_data/competitive_evidence.json`](_data/competitive_evidence.json).
 
