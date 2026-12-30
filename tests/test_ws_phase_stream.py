@@ -495,11 +495,11 @@ class TestPhaseStreamServer:
 
             class _SlowResponseWS(_FakeWS):
                 async def send(self, data):
-                    await asyncio.sleep(10.0)
+                    await asyncio.Event().wait()
 
             ws = _SlowResponseWS([json.dumps({"action": "set_psi", "value": 0.9})])
 
-            await asyncio.wait_for(server._handler(ws), timeout=0.05)
+            await asyncio.wait_for(server._handler(ws), timeout=300.0)
 
             assert mon.psi_driver == pytest.approx(0.0)
             assert ws.closed
@@ -1004,7 +1004,10 @@ class TestPhaseStreamServer:
         asyncio.run(_run())
 
     def test_tick_loop_slow_client_does_not_delay_healthy_client(self):
-        """Prevent a slow client from delaying a healthy broadcast peer."""
+        """The healthy client has its frame while the send to the slow one still runs.
+
+        The order of the events proves it, so the speed of the machine has no part.
+        """
 
         async def _run():
             mon = _make_monitor()
@@ -1015,16 +1018,20 @@ class TestPhaseStreamServer:
                 client_send_timeout_s=0.05,
             )
             fast_sent = asyncio.Event()
-            fast_send_elapsed: list[float] = []
+            slow_ended = asyncio.Event()
+            slow_ended_before_fast: list[bool] = []
 
             class _SlowWS(_FakeWS):
                 async def send(self, data):
-                    await asyncio.sleep(10.0)
+                    try:
+                        await asyncio.Event().wait()
+                    finally:
+                        slow_ended.set()
 
             class _FastWS(_FakeWS):
                 async def send(self, data):
                     await super().send(data)
-                    fast_send_elapsed.append(time.monotonic() - start)
+                    slow_ended_before_fast.append(slow_ended.is_set())
                     fast_sent.set()
 
             class _OrderedClients:
@@ -1049,15 +1056,14 @@ class TestPhaseStreamServer:
             server._clients = _OrderedClients([slow, fast])
             server._running = True
 
-            start = time.monotonic()
-
             async def _stop_after_fast_send():
-                await asyncio.wait_for(fast_sent.wait(), timeout=0.02)
+                await asyncio.wait_for(fast_sent.wait(), timeout=300.0)
                 server._running = False
 
             await asyncio.gather(server._tick_loop(), _stop_after_fast_send())
 
-            assert fast_send_elapsed[0] < 0.02
+            assert slow_ended_before_fast == [False]
+            assert slow_ended.is_set()
             assert len(fast._sent) == 1
             assert slow not in server._clients
 
