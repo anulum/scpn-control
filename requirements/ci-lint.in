@@ -8,7 +8,7 @@
 
 PyYAML==6.0.5
 ruff==0.17.8
-zizmor==1.33.1
+zizmor==1.34.0
 # TOML formatting hook (pre-commit and CI)
 toml-sort==0.26.0
 # YAML structure and style hook (pre-commit and CI)

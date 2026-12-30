@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+### Changed — 2026-12-30 — the locks take the releases of 29 and 30 December
+
+- Python: AnyIO 4.17.0, httpx2 and httpcore2 2.18.4, json5 0.18.0, webcolors 26.12.1, types-PyYAML 6.0.12.20261230 and
+  types-jsonschema 4.26.0.20261230. For checks and builds only: turbohtml 1.19.0, tomlrt 2.4.1, zizmor 1.34.0 and
+  maturin 1.17.3. NumPy stays at 2.5.5, because numba 0.68.1 refuses 2.6.
+- AnyIO 4.17.0 repairs GHSA-g36m-r6gw-cj73 (high): a single path given to `run_process` or `open_process` went through the
+  shell. The package calls neither. pymdown-extensions 14.1 repairs four advisories (two high) about slow parsing; it builds the documentation, and
+  the extra `docs` needs this release or later.
+- Rust: bitflags 2.13.3 and thiserror 2.0.27 in both workspaces.
+
 ### Deprecated — 2026-12-30 — the old names stay until 0.27.0
 
 - The former mu-synthesis names, the Kalman geometry alias and the former IMAS names still work. Their warnings announced
