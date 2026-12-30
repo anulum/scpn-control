@@ -19,9 +19,11 @@ only tested where both are installed.
 
 from __future__ import annotations
 
+import contextlib
 import importlib.util
 import json
 import os
+import random
 import socket
 import subprocess
 import sys
@@ -58,10 +60,16 @@ def _environment(key: str | None) -> dict[str, str]:
 
 
 def _free_port() -> int:
-    """Return a port of the loopback address that nothing listens on."""
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return int(probe.getsockname()[1])
+    """Return a port of the loopback address that nothing listens on.
+
+    The server takes it some seconds later, when the page is ready. Systems hand
+    the ports from 32768 upwards to outgoing connections, so this one lies below.
+    """
+    for port in random.sample(range(20000, 32768), 100):
+        with contextlib.suppress(OSError), socket.socket() as probe:
+            probe.bind(("127.0.0.1", port))
+            return port
+    pytest.fail("none of 100 ports is free")
 
 
 def _visit(server: PhaseStreamServer, key: str | None, typed: str) -> dict[str, Any]:
@@ -85,6 +93,7 @@ def _visit(server: PhaseStreamServer, key: str | None, typed: str) -> dict[str, 
             deadline = time.monotonic() + HANGS_AFTER_S
             counted = server.runtime_counters()
             while not (counted["auth_successes"] or counted["authentication_failures"]):
+                assert stream.is_alive(), "the server ended before the page reached it"
                 assert time.monotonic() < deadline, "the page never reached the server"
                 time.sleep(0.05)
                 counted = server.runtime_counters()
