@@ -36,3 +36,8 @@ criterion = { workspace = true }
 name = "bench_kuramoto"
 harness = false
 path = "../../benches/bench_kuramoto.rs"
+
+[lints.clippy]
+# The one call into LAPACK gives its reason in a `// SAFETY:` comment, and so must
+# every later `unsafe` block. CI runs clippy with `-D warnings`.
+undocumented_unsafe_blocks = "warn"

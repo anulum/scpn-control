@@ -35,3 +35,8 @@ serde_json = { workspace = true }
 name = "bench_lif"
 harness = false
 path = "../../benches/bench_lif.rs"
+
+[lints.rust]
+# This crate calls no foreign code. "forbid" would also refuse the macro `s!` of
+# ndarray, which allows a block of its own.
+unsafe_code = "deny"

@@ -41,3 +41,8 @@ path = "../../benches/bench_boris.rs"
 name = "bench_transport"
 harness = false
 path = "../../benches/bench_transport.rs"
+
+[lints.rust]
+# This crate calls no foreign code. "forbid" would also refuse the macro `s!` of
+# ndarray, which allows a block of its own.
+unsafe_code = "deny"

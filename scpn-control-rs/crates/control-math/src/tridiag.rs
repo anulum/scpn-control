@@ -90,8 +90,10 @@ pub fn solve_tridiagonal(
         let mut work = vec![0.0; 3 * n];
         let mut iwork = vec![0_i32; n];
         let mut info = 0_i32;
-        // FACT='N' reads the input slices; LAPACK writes only the local
-        // factor, workspace and solution buffers sized as `dgtsvx` requires.
+        // SAFETY: the lengths of the four input slices are checked above, and `n`
+        // is at least 2 and fits an `i32`. With FACT='N' LAPACK only reads the
+        // inputs; it writes to the local buffers, which have the sizes that
+        // `dgtsvx` requires and live until the call returns.
         unsafe {
             dgtsvx_(
                 &fact,
@@ -181,10 +183,12 @@ pub fn thomas_solve(
     solve_tridiagonal(&a[1..], b, &c[..n - 1], d)
 }
 
+/// The solver against systems with known solutions and against refusals.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// A zero on the diagonal is moved by the pivot, one equation is solved, and the inputs stay.
     #[test]
     fn pivoted_zero_leading_diagonal_and_singleton() {
         let lower = [1.0];
@@ -200,6 +204,7 @@ mod tests {
         assert_eq!(rhs, [1.0, 2.0]);
     }
 
+    /// Each kind of bad input has its own refusal, also in the padded form.
     #[test]
     fn refusal_categories_and_padded_sentinels() {
         assert_eq!(
@@ -224,6 +229,7 @@ mod tests {
         );
     }
 
+    /// The size of the numbers alone is no reason for a refusal.
     #[test]
     fn finite_near_zero_pivot_and_common_scales() {
         assert_eq!(
@@ -243,6 +249,7 @@ mod tests {
         }
     }
 
+    /// A boundary row that the pivot moves keeps its exact value.
     #[test]
     fn pivot_moved_identity_row_meets_rowwise_bound() {
         // Partial pivoting swaps the identity boundary row below the dominant
@@ -260,6 +267,7 @@ mod tests {
         assert!((solution[1] - middle).abs() <= 4.0 * f64::EPSILON * middle);
     }
 
+    /// The identity gives the right-hand side back.
     #[test]
     fn test_thomas_identity() {
         // Solve I * x = [1,2,3,4,5]
@@ -274,6 +282,7 @@ mod tests {
         }
     }
 
+    /// The solution of the Laplacian fulfils its equations.
     #[test]
     fn test_thomas_simple_tridiag() {
         // Solve [-1, 2, -1] tridiagonal system (1D Laplacian)
@@ -304,6 +313,7 @@ mod tests {
         }
     }
 
+    /// An implicit heat step of a uniform source stays positive and finite.
     #[test]
     fn test_thomas_heat_equation_pattern() {
         // Typical implicit heat equation pattern:

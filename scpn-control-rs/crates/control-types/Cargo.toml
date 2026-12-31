@@ -25,3 +25,7 @@ ndarray = { workspace = true }
 thiserror = { workspace = true }
 
 [dev-dependencies]
+
+[lints.rust]
+# This crate calls no foreign code.
+unsafe_code = "forbid"

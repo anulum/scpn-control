@@ -27,6 +27,11 @@
 - Every crate has `rust-version = "1.94.0"`, the first release with `f64::consts::GOLDEN_RATIO`. CI checks the workspace with
   exactly that compiler besides the pinned 1.101.0. The locked dependencies alone would build with 1.89.
 
+### Changed — 2026-12-31 — unsafe Rust gives its reason or is refused
+
+- `control-types`, `control-core` and `control-control` refuse `unsafe`. The one block of `control-math`, a call into LAPACK,
+  states what makes it sound, and clippy refuses a later block there without such a comment, as in `control-python`.
+
 ### Changed — 2026-12-31 — each hosted job has a time limit
 
 - 40 jobs had none, so GitHub ended a hanging one only after six hours. The limits are at least four times what a job takes,
