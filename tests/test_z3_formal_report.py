@@ -46,6 +46,7 @@ requires_z3 = pytest.mark.skipif(importlib.util.find_spec("z3") is None, reason=
 
 
 def _transfer_net() -> StochasticPetriNet:
+    """Return a net whose one transition moves one token."""
     net = StochasticPetriNet()
     net.add_place("source", initial_tokens=1.0)
     net.add_place("sink", initial_tokens=0.0)
@@ -57,9 +58,11 @@ def _transfer_net() -> StochasticPetriNet:
 
 
 def _block_z3_import(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Make every import of z3 fail as on a host without it."""
     real_import = builtins.__import__
 
     def fake_import(name: str, *args: Any, **kwargs: Any) -> Any:
+        """Import everything but z3."""
         if name == "z3":
             raise ModuleNotFoundError("No module named 'z3'")
         return real_import(name, *args, **kwargs)
@@ -79,6 +82,7 @@ def _reseal(payload: dict[str, Any]) -> dict[str, Any]:
 
 
 def _valid_pass_payload() -> dict[str, Any]:
+    """Return the payload of a report whose two sections hold."""
     return build_z3_formal_report_payload(
         Z3FormalVerificationReport(
             holds=True,
@@ -91,6 +95,7 @@ def _valid_pass_payload() -> dict[str, Any]:
 
 
 def _valid_fail_payload() -> dict[str, Any]:
+    """Return the payload of a report with one counterexample."""
     violation = FormalViolation(
         property_name="unsafe_bound",
         message="sink exceeds admitted control envelope",
@@ -110,18 +115,21 @@ def _valid_fail_payload() -> dict[str, Any]:
 
 
 def _fail_with_violation(mutate: Any) -> dict[str, Any]:
+    """Return a failed report, changed and sealed again."""
     payload = _valid_fail_payload()
     mutate(payload["safety"]["violations"])
     return _reseal(payload)
 
 
 def test_solver_label_degrades_when_z3_absent(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Without z3 the label says that the solver is unavailable."""
     _block_z3_import(monkeypatch)
     assert _z3_solver_label() == "z3-solver unavailable"
 
 
 @requires_z3
 def test_verify_write_and_load_round_trip(tmp_path: Path) -> None:
+    """A report written from a real run loads and validates unchanged."""
     report = verify_z3_formal_contracts(
         _transfer_net(),
         max_depth=2,
@@ -138,6 +146,7 @@ def test_verify_write_and_load_round_trip(tmp_path: Path) -> None:
 
 
 def test_markdown_renders_blocked_report_reason() -> None:
+    """The page of a blocked report gives the reason and no proof section."""
     payload = build_blocked_z3_formal_report_payload("z3 unavailable in deployment image")
     markdown = _render_markdown(payload)
     assert "Reason: z3 unavailable in deployment image" in markdown
@@ -145,6 +154,7 @@ def test_markdown_renders_blocked_report_reason() -> None:
 
 
 def test_markdown_renders_counterexample_section() -> None:
+    """The page of a failed report shows the property and the path of its counterexample."""
     markdown = _render_markdown(_valid_fail_payload())
     assert "## Counterexamples" in markdown
     assert "`unsafe_bound`" in markdown
@@ -152,6 +162,7 @@ def test_markdown_renders_counterexample_section() -> None:
 
 
 def test_load_rejects_non_object_payload(tmp_path: Path) -> None:
+    """A file whose JSON is no object is refused."""
     from scpn_control.scpn.z3_formal_report import load_z3_formal_report
 
     path = tmp_path / "array-report.json"
@@ -171,6 +182,7 @@ def test_load_rejects_non_object_payload(tmp_path: Path) -> None:
     ],
 )
 def test_validator_rejects_top_level_tampering_before_digest(field: str, value: Any, match: str) -> None:
+    """A wrong field at the top is named before the digest is compared."""
     payload = _valid_pass_payload()
     payload[field] = value
     with pytest.raises(ValueError, match=match):
@@ -186,6 +198,7 @@ def test_validator_rejects_top_level_tampering_before_digest(field: str, value: 
     ],
 )
 def test_validator_rejects_section_solver_inconsistency(solver_status: str, holds: bool, match: str) -> None:
+    """The status of the solver and the result of a section fit each other."""
     payload = _valid_pass_payload()
     payload["safety"]["solver_status"] = solver_status
     payload["safety"]["holds"] = holds
@@ -216,6 +229,7 @@ def test_validator_rejects_v2_solver_aggregate_inconsistency(
     carry_violation: bool,
     match: str,
 ) -> None:
+    """Status, result, checks and violations of a section fit one another."""
     payload = _valid_pass_payload()
     section = payload[section_name]
     section["solver_status"] = solver_status
@@ -229,6 +243,7 @@ def test_validator_rejects_v2_solver_aggregate_inconsistency(
 
 
 def test_validator_accepts_unknown_temporal_solver_as_fail_closed() -> None:
+    """A question that the solver leaves open makes the report fail, without a counterexample."""
     payload = build_z3_formal_report_payload(
         Z3FormalVerificationReport(
             holds=False,
@@ -245,6 +260,7 @@ def test_validator_accepts_unknown_temporal_solver_as_fail_closed() -> None:
 
 
 def test_validator_rejects_section_with_empty_checked_spec() -> None:
+    """A section does not list a check without a name."""
     payload = _valid_pass_payload()
     payload["safety"]["checked_specs"] = ["marking_bounds", ""]
     # keep the top-level list non-empty and valid so the section check is reached
@@ -255,6 +271,7 @@ def test_validator_rejects_section_with_empty_checked_spec() -> None:
 
 
 def test_validator_rejects_top_level_holds_inconsistent_with_sections() -> None:
+    """The verdict at the top is that of the two sections together."""
     payload = _valid_fail_payload()
     payload["safety"]["solver_status"] = "unsat"
     payload["safety"]["holds"] = True
@@ -275,6 +292,7 @@ def test_validator_rejects_top_level_holds_inconsistent_with_sections() -> None:
     ],
 )
 def test_validator_rejects_section_structural_tampering(mutate: Any, match: str) -> None:
+    """A section with a missing, foreign or mistyped field is refused."""
     payload = _valid_pass_payload()
     mutate(payload)
     _reseal(payload)
@@ -300,6 +318,7 @@ def test_validator_rejects_section_structural_tampering(mutate: Any, match: str)
     ],
 )
 def test_validator_rejects_violation_record_tampering(mutate: Any, match: str) -> None:
+    """A counterexample with a missing or mistyped field is refused."""
     payload = _fail_with_violation(mutate)
     with pytest.raises(ValueError, match=match):
         validate_z3_formal_report_payload(payload)
@@ -317,6 +336,7 @@ def test_validator_refuses_infinity_that_another_writer_has_sealed() -> None:
 
 
 def _reseal_z3_report_payload(payload: dict[str, object]) -> dict[str, object]:
+    """Return the payload with the digest of its present content."""
     canonical = dict(payload)
     canonical.pop("payload_sha256", None)
     blob = json.dumps(canonical, ensure_ascii=True, separators=(",", ":"), sort_keys=True).encode("utf-8")
@@ -325,6 +345,7 @@ def _reseal_z3_report_payload(payload: dict[str, object]) -> dict[str, object]:
 
 
 def test_load_z3_formal_report_rejects_unknown_section_with_violations(tmp_path: Path) -> None:
+    """A section that the solver left open carries no counterexample."""
     path = tmp_path / "unknown-section-violation-z3-report.json"
     report = Z3FormalVerificationReport(
         holds=False,
@@ -352,6 +373,7 @@ def test_load_z3_formal_report_rejects_unknown_section_with_violations(tmp_path:
 
 
 def test_load_z3_formal_report_rejects_pass_report_with_unavailable_solver(tmp_path: Path) -> None:
+    """Nothing passes without a solver."""
     path = tmp_path / "pass-unavailable-solver-z3-report.json"
     report = Z3FormalVerificationReport(
         holds=True,
@@ -370,6 +392,7 @@ def test_load_z3_formal_report_rejects_pass_report_with_unavailable_solver(tmp_p
 
 
 def test_load_z3_formal_report_rejects_pass_report_with_non_z3_solver(tmp_path: Path) -> None:
+    """The report of another solver is refused."""
     path = tmp_path / "pass-non-z3-solver-report.json"
     report = Z3FormalVerificationReport(
         holds=True,
@@ -389,6 +412,7 @@ def test_load_z3_formal_report_rejects_pass_report_with_non_z3_solver(tmp_path: 
 
 @requires_z3
 def test_z3_formal_report_writer_publishes_json_and_markdown(tmp_path: Path) -> None:
+    """One call writes the JSON and the page, and the page names the digest."""
     report = verify_z3_formal_contracts(
         _transfer_net(),
         max_depth=2,
@@ -415,6 +439,7 @@ def test_z3_formal_report_writer_publishes_json_and_markdown(tmp_path: Path) -> 
 
 @requires_z3
 def test_z3_formal_report_preserves_mixed_temporal_solver_outcomes() -> None:
+    """Checks that end in different ways are reported as mixed."""
     report = verify_z3_formal_contracts(
         _transfer_net(),
         max_depth=2,
@@ -434,6 +459,7 @@ def test_z3_formal_report_preserves_mixed_temporal_solver_outcomes() -> None:
 
 @requires_z3
 def test_z3_formal_report_marks_empty_temporal_section_not_run() -> None:
+    """Without temporal checks the section says that nothing ran."""
     report = verify_z3_formal_contracts(
         _transfer_net(),
         max_depth=2,
@@ -447,6 +473,7 @@ def test_z3_formal_report_marks_empty_temporal_section_not_run() -> None:
 
 
 def test_load_z3_formal_report_rejects_duplicate_json_keys(tmp_path: Path) -> None:
+    """A key that stands twice in an object is refused."""
     path = tmp_path / "duplicate-z3-report.json"
     path.write_text('{"status": "pass", "status": "fail"}', encoding="utf-8")
 
@@ -455,6 +482,7 @@ def test_load_z3_formal_report_rejects_duplicate_json_keys(tmp_path: Path) -> No
 
 
 def test_load_z3_formal_report_rejects_unknown_top_level_fields(tmp_path: Path) -> None:
+    """A field that the schema does not know is refused at the top."""
     path = tmp_path / "unknown-z3-report-field.json"
     payload = build_blocked_z3_formal_report_payload("z3 unavailable in fixture")
     payload["foreign_attestation"] = "unrelated-proof-engine"
@@ -466,6 +494,7 @@ def test_load_z3_formal_report_rejects_unknown_top_level_fields(tmp_path: Path) 
 
 
 def test_load_z3_formal_report_rejects_unknown_proof_section_fields(tmp_path: Path) -> None:
+    """A field that the schema does not know is refused in a section."""
     path = tmp_path / "unknown-z3-section-field.json"
     report = Z3FormalVerificationReport(
         holds=True,
@@ -484,6 +513,7 @@ def test_load_z3_formal_report_rejects_unknown_proof_section_fields(tmp_path: Pa
 
 
 def test_load_z3_formal_report_rejects_unknown_violation_fields(tmp_path: Path) -> None:
+    """A field that the schema does not know is refused in a counterexample."""
     path = tmp_path / "unknown-z3-violation-field.json"
     violation = FormalViolation(
         property_name="unsafe_bound",
@@ -509,6 +539,7 @@ def test_load_z3_formal_report_rejects_unknown_violation_fields(tmp_path: Path) 
 
 
 def test_load_z3_formal_report_rejects_sat_section_that_claims_hold(tmp_path: Path) -> None:
+    """A safety section with a counterexample found does not hold."""
     path = tmp_path / "sat-section-holds-z3-report.json"
     report = Z3FormalVerificationReport(
         holds=True,
@@ -527,6 +558,7 @@ def test_load_z3_formal_report_rejects_sat_section_that_claims_hold(tmp_path: Pa
 
 
 def test_load_z3_formal_report_rejects_unsat_section_with_violations(tmp_path: Path) -> None:
+    """A section without a solution carries no counterexample."""
     path = tmp_path / "unsat-section-violation-z3-report.json"
     report = Z3FormalVerificationReport(
         holds=True,
@@ -554,6 +586,7 @@ def test_load_z3_formal_report_rejects_unsat_section_with_violations(tmp_path: P
 
 
 def test_load_z3_formal_report_rejects_blocked_report_with_proof_depth(tmp_path: Path) -> None:
+    """A blocked report claims no depth."""
     path = tmp_path / "blocked-proof-depth-z3-report.json"
     payload = build_blocked_z3_formal_report_payload("z3 unavailable in fixture")
     payload["max_depth"] = 2
@@ -565,6 +598,7 @@ def test_load_z3_formal_report_rejects_blocked_report_with_proof_depth(tmp_path:
 
 
 def test_load_z3_formal_report_rejects_blocked_report_with_proof_specs(tmp_path: Path) -> None:
+    """A blocked report claims no checks."""
     path = tmp_path / "blocked-proof-specs-z3-report.json"
     payload = build_blocked_z3_formal_report_payload("z3 unavailable in fixture")
     payload["checked_specs"] = ["marking_bounds"]
@@ -576,6 +610,7 @@ def test_load_z3_formal_report_rejects_blocked_report_with_proof_specs(tmp_path:
 
 
 def test_load_z3_formal_report_rejects_blocked_report_with_live_solver_label(tmp_path: Path) -> None:
+    """A blocked report names no solver that ran."""
     path = tmp_path / "blocked-live-solver-z3-report.json"
     payload = build_blocked_z3_formal_report_payload("z3 unavailable in fixture")
     payload["solver"] = "z3-solver 4.16.0"
@@ -587,6 +622,7 @@ def test_load_z3_formal_report_rejects_blocked_report_with_live_solver_label(tmp
 
 
 def test_load_z3_formal_report_rejects_duplicate_section_checked_specs(tmp_path: Path) -> None:
+    """A section names each check once."""
     path = tmp_path / "duplicate-section-spec-z3-report.json"
     report = Z3FormalVerificationReport(
         holds=True,
@@ -605,6 +641,7 @@ def test_load_z3_formal_report_rejects_duplicate_section_checked_specs(tmp_path:
 
 
 def test_load_z3_formal_report_rejects_empty_section_checked_spec(tmp_path: Path) -> None:
+    """A section that ran names each of its checks."""
     path = tmp_path / "empty-section-spec-z3-report.json"
     report = Z3FormalVerificationReport(
         holds=True,
@@ -624,6 +661,7 @@ def test_load_z3_formal_report_rejects_empty_section_checked_spec(tmp_path: Path
 
 
 def test_z3_formal_payload_records_fail_closed_counterexample_evidence() -> None:
+    """A counterexample makes the whole report fail and stays in it."""
     violation = FormalViolation(
         property_name="unsafe_bound",
         message="sink exceeds admitted control envelope",
@@ -650,6 +688,7 @@ def test_z3_formal_payload_records_fail_closed_counterexample_evidence() -> None
 
 @requires_z3
 def test_z3_formal_report_validator_rejects_tampered_checked_specs(tmp_path: Path) -> None:
+    """Checks changed after sealing no longer fit the digest."""
     report = verify_z3_formal_contracts(
         _transfer_net(),
         max_depth=2,
@@ -667,6 +706,7 @@ def test_z3_formal_report_validator_rejects_tampered_checked_specs(tmp_path: Pat
 
 
 def test_z3_formal_report_validator_rejects_inconsistent_safety_case_payloads() -> None:
+    """Fields changed after sealing no longer fit the digest."""
     valid = build_blocked_z3_formal_report_payload("z3-solver unavailable")
 
     tampered = dict(valid)
@@ -689,6 +729,7 @@ def test_z3_formal_report_validator_rejects_inconsistent_safety_case_payloads() 
 
 
 def _refresh_z3_payload_digest(payload: dict[str, object]) -> dict[str, object]:
+    """Return the payload with the digest of its present content."""
     canonical = dict(payload)
     canonical.pop("payload_sha256", None)
     blob = json.dumps(canonical, ensure_ascii=True, separators=(",", ":"), sort_keys=True).encode("utf-8")
@@ -697,6 +738,7 @@ def _refresh_z3_payload_digest(payload: dict[str, object]) -> dict[str, object]:
 
 
 def test_z3_formal_report_validator_rejects_semantically_invalid_blocked_reports() -> None:
+    """A blocked report does not hold, gives its reason and has no proof sections."""
     payload = build_blocked_z3_formal_report_payload("z3-solver unavailable")
 
     holds_payload = _refresh_z3_payload_digest({**payload, "holds": True})
@@ -715,6 +757,7 @@ def test_z3_formal_report_validator_rejects_semantically_invalid_blocked_reports
 
 
 def test_z3_formal_report_validator_rejects_semantically_invalid_pass_fail_reports() -> None:
+    """The verdict of a report follows from its sections."""
     valid = build_z3_formal_report_payload(
         Z3FormalVerificationReport(
             holds=True,
@@ -751,6 +794,7 @@ def test_z3_formal_report_validator_rejects_semantically_invalid_pass_fail_repor
 
 
 def test_blocked_z3_formal_report_is_schema_versioned_and_fail_closed() -> None:
+    """A blocked report has a schema version and does not hold."""
     payload = build_blocked_z3_formal_report_payload("z3-solver unavailable")
 
     assert payload["schema_version"] == "scpn-control.z3-formal-report.v2"
@@ -763,6 +807,7 @@ def test_blocked_z3_formal_report_is_schema_versioned_and_fail_closed() -> None:
 
 @requires_z3
 def test_z3_combined_report_records_failed_safety_before_temporal_success() -> None:
+    """A failed safety section decides, also beside a temporal section that holds."""
     report = verify_z3_formal_contracts(
         _transfer_net(),
         max_depth=2,
@@ -780,6 +825,7 @@ def test_z3_combined_report_records_failed_safety_before_temporal_success() -> N
 
 
 def test_z3_report_validator_rejects_blocked_payload_semantic_tampering() -> None:
+    """A blocked report that was changed and sealed again is refused."""
     payload = build_blocked_z3_formal_report_payload("z3 unavailable in deployment image")
 
     blocked_with_sections = dict(payload)
@@ -802,6 +848,7 @@ def test_z3_report_validator_rejects_blocked_payload_semantic_tampering() -> Non
 
 
 def test_z3_report_validator_rejects_report_level_type_tampering() -> None:
+    """A value of the wrong type is refused in each field at the top."""
     valid = build_z3_formal_report_payload(
         Z3FormalVerificationReport(
             holds=True,

@@ -48,6 +48,7 @@ class CampaignShotSample:
     bank: CapacitorBankTelemetry | None = None
 
     def __post_init__(self) -> None:
+        """Refuse a time below zero and telemetry of another type."""
         object.__setattr__(self, "t_s", _non_negative("t_s", self.t_s))
         if not isinstance(self.plasma, PulsedPlasmaTelemetry):
             raise TypeError("plasma must be PulsedPlasmaTelemetry")
@@ -66,6 +67,7 @@ class CampaignShotPlan:
     pulsed_mpc_admission_digest: str | None = None
 
     def __post_init__(self) -> None:
+        """Refuse a shot without a name or samples, and bring its fields to their types."""
         shot_id = self.shot_id.strip()
         if not shot_id:
             raise ValueError("shot_id must not be empty")
@@ -186,6 +188,7 @@ class MultiShotCampaignOrchestrator:
         *,
         require_complete_lifecycle: bool = True,
     ) -> None:
+        """Refuse a campaign without a name or with specifications of another type."""
         campaign = campaign_id.strip()
         if not campaign:
             raise ValueError("campaign_id must not be empty")
@@ -232,6 +235,7 @@ class MultiShotCampaignOrchestrator:
         return report
 
     def _run_shot(self, shot: CampaignShotPlan) -> CampaignShotResult:
+        """Run one shot through its own scheduler and bank and return what happened."""
         scheduler = PulsedScenarioScheduler(self.scheduler_spec)
         bank = CapacitorBank(
             self.bank_spec,
@@ -287,6 +291,7 @@ class MultiShotCampaignOrchestrator:
         )
 
     def _admission_failure_reason(self, terminal_state: str, transition_states: tuple[str, ...]) -> str | None:
+        """Return why a finished shot is not admitted, or ``None``."""
         if self.require_complete_lifecycle and transition_states != _EXPECTED_TRANSITION_STATES:
             return "shot did not traverse the complete pulsed lifecycle"
         if terminal_state != "idle":
@@ -295,20 +300,24 @@ class MultiShotCampaignOrchestrator:
 
 
 def _pulse_id(campaign_id: str, shot_id: str) -> str:
+    """Return the identifier that a shot has in every run of its campaign."""
     return str(uuid.uuid5(uuid.NAMESPACE_URL, f"scpn-control:{campaign_id}:{shot_id}"))
 
 
 def _stable_json(payload: Any) -> str:
+    """Return ``payload`` as compact, key-sorted ASCII JSON."""
     return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
 
 
 def _payload_sha256(payload: dict[str, Any]) -> str:
+    """Return the SHA-256 of the payload with its digest field blanked."""
     unsigned = dict(payload)
     unsigned["payload_sha256"] = ""
     return hashlib.sha256(_stable_json(unsigned).encode("utf-8")).hexdigest()
 
 
 def _finite(name: str, value: float) -> float:
+    """Return ``value`` as a finite float; refuse NaN and infinities."""
     number = float(value)
     if not math.isfinite(number):
         raise ValueError(f"{name} must be finite")
@@ -316,6 +325,7 @@ def _finite(name: str, value: float) -> float:
 
 
 def _non_negative(name: str, value: float) -> float:
+    """Return a finite float of at least zero; refuse anything else."""
     number = _finite(name, value)
     if number < 0.0:
         raise ValueError(f"{name} must be non-negative")
@@ -323,6 +333,7 @@ def _non_negative(name: str, value: float) -> float:
 
 
 def _optional_sha256(name: str, value: str | None) -> str | None:
+    """Return a digest in lower case, or ``None``; refuse other text."""
     if value is None:
         return None
     digest = str(value).strip()

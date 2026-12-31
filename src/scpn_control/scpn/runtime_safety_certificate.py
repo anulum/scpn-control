@@ -51,24 +51,29 @@ RUNTIME_SAFETY_CERTIFICATE_CLAIM_BOUNDARY = (
 
 
 def _canonical_json(value: Any) -> str:
+    """Return ``value`` as compact, key-sorted JSON."""
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
 def _digest(value: Any) -> str:
+    """Return the SHA-256 of the canonical JSON of ``value``."""
     return hashlib.sha256(_canonical_json(value).encode("utf-8")).hexdigest()
 
 
 def _is_sha256(value: Any) -> bool:
+    """Return whether ``value`` is a SHA-256 in lower-case hexadecimal digits."""
     return isinstance(value, str) and len(value) == 64 and all(c in "0123456789abcdef" for c in value)
 
 
 def _require_nonempty_str(name: str, value: Any) -> str:
+    """Return a text that is not empty; refuse anything else."""
     if not isinstance(value, str) or not value:
         raise ValueError(f"{name} must be a non-empty string")
     return value
 
 
 def _require_positive_finite(name: str, value: Any) -> float:
+    """Return a finite float above zero; refuse booleans and other types."""
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(f"{name} must be a number")
     out = float(value)
@@ -114,6 +119,7 @@ class RuntimeTarget:
     toolchain: str
 
     def __post_init__(self) -> None:
+        """Refuse a target with an empty field."""
         _require_nonempty_str("runtime target name", self.name)
         _require_nonempty_str("runtime target architecture", self.architecture)
         _require_nonempty_str("runtime target runtime", self.runtime)
@@ -149,6 +155,7 @@ class TimingEnvelope:
     proof_firing_depth: int
 
     def __post_init__(self) -> None:
+        """Refuse a response time beyond the deadline, or a deadline beyond the period."""
         period = _require_positive_finite("control_period_us", self.control_period_us)
         wcrt = _require_positive_finite("worst_case_response_us", self.worst_case_response_us)
         deadline = _require_positive_finite("deadline_us", self.deadline_us)
@@ -193,6 +200,7 @@ class ControllerRuntimeBinding:
     timing_envelope: TimingEnvelope
 
     def __post_init__(self) -> None:
+        """Refuse a binding with a missing, empty or mistyped part."""
         _require_nonempty_str("controller_id", self.controller_id)
         if not isinstance(self.controller_config, dict) or not self.controller_config:
             raise ValueError("controller_config must be a non-empty mapping")

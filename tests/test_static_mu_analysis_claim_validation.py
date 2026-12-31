@@ -33,6 +33,7 @@ from scpn_control.control.static_mu_analysis import (
 
 
 def _plant() -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
+    """Return a stable plant with two states."""
     A = np.array([[-1.4, 0.2], [-0.1, -0.9]], dtype=float)
     B = np.eye(2)
     C = np.eye(2)
@@ -41,6 +42,7 @@ def _plant() -> tuple[FloatArray, FloatArray, FloatArray, FloatArray]:
 
 
 def _uncertainty() -> StructuredUncertainty:
+    """Return one real block for each state of the plant."""
     return StructuredUncertainty(
         [
             UncertaintyBlock("plasma_position", 1, 0.02, "real_scalar"),
@@ -187,6 +189,7 @@ def test_static_mu_rejects_unverified_reference_artifact() -> None:
 
 
 def _valid_reference_artifact() -> dict[str, Any]:
+    """Return a reference that the admission accepts."""
     return {
         "source": "external_mu_toolbox_benchmark",
         "reference_dataset_id": "mu-toolbox-static-fixture-v1",
@@ -298,6 +301,7 @@ def test_static_mu_reference_artifact_rejects_unit_mismatches() -> None:
 
 
 def _bounded_evidence() -> StaticMuAnalysisClaimEvidence:
+    """Return evidence from the regression of this repository."""
     evidence = mu.StaticMuAnalysisClaimEvidence(
         schema_version=1,
         source="repository_static_mu_regression",
@@ -337,6 +341,7 @@ def _bounded_evidence() -> StaticMuAnalysisClaimEvidence:
 
 
 def _validated_evidence() -> StaticMuAnalysisClaimEvidence:
+    """Return evidence that agrees with a public reference."""
     evidence = replace(
         _bounded_evidence(),
         source="documented_public_reference",
@@ -356,6 +361,7 @@ def _validated_evidence() -> StaticMuAnalysisClaimEvidence:
 
 
 def _reseal(payload: dict[str, Any]) -> dict[str, Any]:
+    """Return the payload with the digest of its present content."""
     payload["payload_sha256"] = mu._claim_payload_sha256(payload)
     return payload
 

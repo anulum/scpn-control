@@ -29,6 +29,7 @@ JsonScalar = float | int | str | bool
 
 
 def _finite_scalar(name: str, value: float, *, positive: bool = False, nonnegative: bool = False) -> float:
+    """Return ``value`` as a finite float with the sign that the field needs."""
     scalar = float(value)
     if not np.isfinite(scalar):
         raise ValueError(f"{name} must be finite")
@@ -46,6 +47,7 @@ def _profile_array(
     *,
     nonnegative: bool = False,
 ) -> FloatArray:
+    """Return a finite profile on the grid of the simulator; refuse anything else."""
     arr = np.asarray(values, dtype=float)
     if arr.shape != shape:
         raise ValueError(f"{name} must match the simulator rho-grid shape")
@@ -57,6 +59,7 @@ def _profile_array(
 
 
 def _validate_config(config: ScenarioConfig) -> ScenarioConfig:
+    """Return the configuration when its geometry and its powers are physical."""
     R0 = _finite_scalar("R0", config.R0, positive=True)
     a = _finite_scalar("a", config.a, positive=True)
     if a >= R0:

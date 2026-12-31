@@ -47,6 +47,7 @@ class TwinParameterPrior:
     nominal: float
 
     def __post_init__(self) -> None:
+        """Refuse an unknown parameter and bounds that do not enclose the nominal value."""
         if self.name not in TUNABLE_PARAMETER_NAMES:
             raise ValueError(f"Unsupported tunable parameter {self.name!r}")
         lower = _require_finite("lower", self.lower)
@@ -67,6 +68,7 @@ class TwinObservation:
     source: str = "synthetic_reference"
 
     def __post_init__(self) -> None:
+        """Refuse an observation without targets, or a target without a tolerance."""
         if not self.targets:
             raise ValueError("targets must not be empty")
         for key, value in self.targets.items():
@@ -91,6 +93,7 @@ class BayesianUpdateConfig:
     seed: int = 20240531
 
     def __post_init__(self) -> None:
+        """Refuse counts, widths and weights that the search cannot use."""
         _require_positive_int("n_initial", self.n_initial)
         _require_positive_int("n_iterations", self.n_iterations)
         _require_positive_int("n_candidates", self.n_candidates)
@@ -285,12 +288,14 @@ def artifact_payload_sha256(payload: dict[str, Any]) -> str:
 
 
 def _canonical_sha256(value: Any) -> str:
+    """Return the SHA-256 of a value or dataclass as compact, key-sorted JSON."""
     payload = asdict(value) if hasattr(value, "__dataclass_fields__") else value
     blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str, allow_nan=False).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()
 
 
 def _is_sha256_hex(value: str) -> bool:
+    """Return whether the text has the form of a SHA-256 in hexadecimal digits."""
     if len(value) != 64:
         return False
     try:
@@ -301,6 +306,7 @@ def _is_sha256_hex(value: str) -> bool:
 
 
 def _validate_optional_sha256(name: str, value: str | None) -> str | None:
+    """Return a digest in lower case, or ``None``; refuse other text."""
     if value is None:
         return None
     if not isinstance(value, str) or not _is_sha256_hex(value):
@@ -405,6 +411,7 @@ def _evaluate_parameters(
     observation: TwinObservation,
     config: BayesianUpdateConfig,
 ) -> float:
+    """Run the twin with these parameters and return its loss against the observation."""
     summary = run_digital_twin(
         time_steps=config.time_steps,
         seed=101,
@@ -424,6 +431,7 @@ def _validate_update_inputs(
     result: BayesianUpdateResult,
     external_artifacts: tuple[ExternalSimulatorArtifact, ...],
 ) -> None:
+    """Refuse a result that does not fit its priors, its observation or its own losses."""
     prior_names = tuple(prior.name for prior in priors)
     if len(set(prior_names)) != len(prior_names):
         raise ValueError("priors must use unique parameter names")
@@ -459,6 +467,7 @@ def _validate_update_inputs(
 
 
 def _denormalise(x: AnyFloatArray, priors: tuple[TwinParameterPrior, ...]) -> dict[str, float]:
+    """Map a point of the unit cube to the bounds of the priors."""
     params: dict[str, float] = {}
     for value, prior in zip(x, priors):
         params[prior.name] = float(prior.lower + np.clip(value, 0.0, 1.0) * (prior.upper - prior.lower))
@@ -471,6 +480,7 @@ def _gp_predict(
     candidates: AnyFloatArray,
     config: BayesianUpdateConfig,
 ) -> tuple[FloatArray, FloatArray]:
+    """Return mean and standard deviation of the Gaussian process at the candidates."""
     length = float(config.kernel_length_scale)
     k_xx = _rbf_kernel(x_seen, x_seen, length) + config.noise * np.eye(len(x_seen))
     k_cx = _rbf_kernel(candidates, x_seen, length)
@@ -485,12 +495,14 @@ def _gp_predict(
 
 
 def _rbf_kernel(a: AnyFloatArray, b: AnyFloatArray, length: float) -> FloatArray:
+    """Return the squared-exponential kernel between two sets of points."""
     diff = a[:, np.newaxis, :] - b[np.newaxis, :, :]
     dist2 = np.sum(diff * diff, axis=2)
     return np.asarray(np.exp(-0.5 * dist2 / (length**2)), dtype=np.float64)
 
 
 def _require_nonempty_string(payload: dict[str, Any], key: str) -> str:
+    """Return the text under ``key`` without outer blanks; refuse anything else."""
     value = payload.get(key)
     if not isinstance(value, str) or not value.strip():
         raise ValueError(f"{key} must be a non-empty string")
@@ -498,6 +510,7 @@ def _require_nonempty_string(payload: dict[str, Any], key: str) -> str:
 
 
 def _require_finite(name: str, value: float) -> float:
+    """Return ``value`` as a finite float; refuse NaN and infinities."""
     result = float(value)
     if not math.isfinite(result):
         raise ValueError(f"{name} must be finite")
@@ -505,6 +518,7 @@ def _require_finite(name: str, value: float) -> float:
 
 
 def _require_positive(name: str, value: float) -> float:
+    """Return a finite float above zero; refuse anything else."""
     result = _require_finite(name, value)
     if result <= 0.0:
         raise ValueError(f"{name} must be > 0")
@@ -512,6 +526,7 @@ def _require_positive(name: str, value: float) -> float:
 
 
 def _require_nonnegative(name: str, value: float) -> float:
+    """Return a finite float of at least zero; refuse anything else."""
     result = _require_finite(name, value)
     if result < 0.0:
         raise ValueError(f"{name} must be >= 0")
@@ -519,12 +534,14 @@ def _require_nonnegative(name: str, value: float) -> float:
 
 
 def _require_int(name: str, value: int) -> int:
+    """Return an integer; refuse booleans and other types."""
     if isinstance(value, bool) or not isinstance(value, int):
         raise ValueError(f"{name} must be an integer")
     return value
 
 
 def _require_positive_int(name: str, value: int) -> int:
+    """Return an integer of at least one; refuse anything else."""
     if _require_int(name, value) < 1:
         raise ValueError(f"{name} must be an integer >= 1")
     return value

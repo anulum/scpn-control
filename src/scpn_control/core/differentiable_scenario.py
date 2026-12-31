@@ -130,12 +130,14 @@ class ScenarioReadinessEvidence:
 
 
 def _canonical_sha256(value: Any) -> str:
+    """Return the SHA-256 of a value or dataclass as compact, key-sorted JSON."""
     payload = asdict(value) if hasattr(value, "__dataclass_fields__") else value
     blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str, allow_nan=False).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()
 
 
 def _validate_equilibrium_params(equilibrium_params: Any) -> FloatArray:
+    """Return the parameters as a finite vector of the expected length."""
     params = np.asarray(equilibrium_params, dtype=float)
     if params.shape != (_EQUILIBRIUM_PARAM_COUNT,) or not np.all(np.isfinite(params)):
         raise ValueError(f"equilibrium_params must be a finite vector with shape ({_EQUILIBRIUM_PARAM_COUNT},)")
@@ -143,6 +145,7 @@ def _validate_equilibrium_params(equilibrium_params: Any) -> FloatArray:
 
 
 def _validate_flux_axis(name: str, values: Any) -> FloatArray:
+    """Return a finite axis with at least three points; refuse anything else."""
     axis = np.asarray(values, dtype=float)
     if axis.ndim != 1 or axis.size < 3 or not np.all(np.isfinite(axis)):
         raise ValueError(f"{name} must be a finite one-dimensional axis with at least three points")
@@ -163,6 +166,7 @@ def scenario_equilibrium_flux(equilibrium_params: Any, r_grid: Any, z_grid: Any)
 
 
 def _scenario_flux_jax(params: Any, rr: Any, zz: Any) -> Any:
+    """Return the poloidal flux of the two-parameter equilibrium on the grid."""
     return params[0] * rr**4 / 8.0 + params[1] * zz**2
 
 
@@ -254,6 +258,7 @@ def differentiable_scenario_gradient(
     zz_jax = jnp.asarray(zz, dtype=jnp.float64)
 
     def loss_for_params_and_sources(param_candidate: Any, source_candidate: Any) -> Any:
+        """Return the tracking loss as a function of the two arguments to differentiate."""
         flux = _scenario_flux_jax(param_candidate, rr_jax, zz_jax)
         return _equilibrium_weighted_rollout_tracking_loss_jax(
             profile_array,
@@ -292,6 +297,7 @@ def _scenario_audit_indices(
     source_shape: tuple[int, ...],
     sample_indices: Any | None,
 ) -> tuple[tuple[int, int, int], ...]:
+    """Return the source entries whose gradient is compared, three by default."""
     n_steps, n_channels, n_rho = source_shape
     if sample_indices is None:
         return (
@@ -361,6 +367,7 @@ def audit_differentiable_scenario_gradient(
     indices = _scenario_audit_indices(source_array.shape, sample_indices)
 
     def forward(param_vec: AnyFloatArray, sources: AnyFloatArray) -> float:
+        """Return the loss at one point, for the finite differences."""
         return float(
             differentiable_scenario_loss(
                 param_vec,

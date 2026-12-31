@@ -61,6 +61,7 @@ class PulsedScenarioSpec:
     min_burn_duration_s: float = 0.0
 
     def __post_init__(self) -> None:
+        """Refuse limits that are not finite or have no physical meaning."""
         for field in (
             "min_precharge_energy_J",
             "ramp_current_A",
@@ -100,6 +101,7 @@ class PulsedPlasmaTelemetry:
     radial_velocity_m_s: float
 
     def __post_init__(self) -> None:
+        """Refuse telemetry that is not finite and a temperature below zero."""
         for field in (
             "coil_current_A",
             "temperature_eV",
@@ -128,6 +130,7 @@ class CapacitorBankTelemetry:
     energy_J: float
 
     def __post_init__(self) -> None:
+        """Refuse a voltage outside the rating of the bank and an energy below zero."""
         voltage = _finite("voltage_V", self.voltage_V)
         voltage_max = _finite("voltage_max_V", self.voltage_max_V)
         energy = _finite("energy_J", self.energy_J)
@@ -207,6 +210,7 @@ class PulsedScenarioScheduler:
     """CONTROL-owned reusable eight-state scheduler for pulsed-fusion shots."""
 
     def __init__(self, spec: PulsedScenarioSpec) -> None:
+        """Start in the idle state with an empty record of transitions."""
         self.spec = spec
         self.state = PulsedScenarioState.IDLE
         self._last_sample_t_s: float | None = None
@@ -272,6 +276,7 @@ class PulsedScenarioScheduler:
         )
 
     def _validate_timestamp(self, t_s: float) -> float:
+        """Return a time that does not lie before the last sample; refuse others."""
         time = _finite("t_s", t_s)
         if time < 0.0:
             raise ValueError("t_s must be non-negative")
@@ -285,6 +290,7 @@ class PulsedScenarioScheduler:
         next_state: PulsedScenarioState,
         reason: str,
     ) -> PulsedScenarioTransition:
+        """Enter the next state and add the transition to the record."""
         previous = self.state
         self.state = next_state
         self._last_transition_t_s = t_s
@@ -303,6 +309,7 @@ class PulsedScenarioScheduler:
         bank: CapacitorBankTelemetry,
         dwell_s: float,
     ) -> tuple[PulsedScenarioState | None, str]:
+        """Return the state that the telemetry allows next, or ``None``, and the reason."""
         spec = self.spec
         match self.state:
             case PulsedScenarioState.IDLE:
@@ -352,6 +359,7 @@ class PulsedScenarioScheduler:
 
 
 def _finite(name: str, value: float) -> float:
+    """Return ``value`` as a finite float; refuse NaN and infinities."""
     number = float(value)
     if not math.isfinite(number):
         raise ValueError(f"{name} must be finite")

@@ -73,6 +73,7 @@ def _strict(text: str) -> object:
     """Parse as a browser does, which knows no NaN and no Infinity."""
 
     def refuse(name: str) -> object:
+        """Refuse a name that JSON does not know."""
         raise ValueError(name)
 
     return json.loads(text, parse_constant=refuse)
