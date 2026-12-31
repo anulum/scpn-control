@@ -34,7 +34,7 @@ def _lock(tmp_path: Path, content: str = "example-distribution==1.0\n") -> Path:
     return path
 
 
-@pytest.mark.parametrize("constraint", [">=3.11", ">=3.10,<3.14", "", None])
+@pytest.mark.parametrize("constraint", [">=3.11", ">=3.10,<3.15", "", None])
 def test_compatibility_admits_each_applicable_declared_python_floor(tmp_path: Path, constraint: str | None) -> None:
     """Actual release metadata covers every target, with a single fetch per release."""
     path = _lock(tmp_path, "# locked\n\nExample_Distribution[extra]==1.0 \\\n    --hash=sha256:" + "a" * 64 + "\n")
@@ -46,12 +46,12 @@ def test_compatibility_admits_each_applicable_declared_python_floor(tmp_path: Pa
 @pytest.mark.parametrize(
     "constraint,rejected",
     [
-        ("<3.12", ["3.12.0", "3.13.0"]),
+        ("<3.12", ["3.12.0", "3.13.0", "3.14.0"]),
         (">=3.12", ["3.11.5"]),
         ("!=3.12.0", ["3.12.0"]),
         (">=3.11.5", []),
         (">=3.11.6", ["3.11.5"]),
-        ("~=3.11.0", ["3.12.0", "3.13.0"]),
+        ("~=3.11.0", ["3.12.0", "3.13.0", "3.14.0"]),
     ],
 )
 def test_compatibility_rejects_upper_bounds_exclusions_and_patch_floors(
@@ -147,6 +147,18 @@ def test_compatibility_preserves_prerelease_markers_and_checks_each_release(tmp_
     with metadata_service(payloads) as (url, requests):
         assert python_compatibility_errors([path], ["3.13rc1", "3.13"], metadata_base_url=url) == []
     assert requests == list(payloads)
+
+
+def test_compatibility_reads_implementation_markers_as_cpython(tmp_path: Path) -> None:
+    """A pin for CPython is asked for, and one for another implementation is not."""
+    path = _lock(
+        tmp_path,
+        "example-distribution==1.0; platform_python_implementation != 'PyPy'\n"
+        "example-distribution==2.0; implementation_name == 'pypy'\n",
+    )
+    with metadata_service(release_metadata()) as (url, requests):
+        assert python_compatibility_errors([path], metadata_base_url=url) == []
+    assert requests == ["/pypi/example-distribution/1.0/json"]
 
 
 def test_compatibility_refuses_no_required_locks() -> None:

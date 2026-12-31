@@ -2,6 +2,19 @@
 
 ## Unreleased
 
+### Changed — 2026-12-31 — the package runs beside SCPN Phase Orchestrator 2 and on Python 3.14
+
+- The package requires `scpn-phase-orchestrator>=2.0.0,<3` instead of `>=1.7.1,<1.8`. A later 2.x release can stand beside it.
+  The admission of device diagnostic reviews still binds one exact release, now the wheel of 2.0.0; with another release it
+  refuses every review as `spo_distribution_version_mismatch`. The decoder is the same file in 1.7.1 and 2.0.0, and the
+  bundled review and the assessments keep their bytes.
+- Python 3.14 is supported (`>=3.11.5,<3.15`), and CI runs the tests on it in a lane of its own.
+
+### Fixed — 2026-12-31 — the check of Python constraints reads its own locks
+
+- `python tools/python_dependency_compatibility.py` refused the committed test lock since a package in it has a marker for
+  PyPy. The check reads markers about the implementation as CPython does, the only one that CI runs. It covers 3.14 too.
+
 ## [0.26.0] - 2026-12-31
 
 ### Changed — 2026-12-30 — the locks take the releases of 29 and 30 December

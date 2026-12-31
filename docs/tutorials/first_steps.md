@@ -6,7 +6,7 @@ A hands-on introduction to scpn-control. No plasma physics background required.
 
 ## Prerequisites
 
-- Python 3.11.5 or newer, up to 3.13
+- Python 3.11.5 or newer, up to 3.14
 - numpy (installed automatically as a dependency)
 
 ## What this tutorial proves

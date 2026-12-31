@@ -1144,7 +1144,7 @@
   },
   "profile": {
     "ruff_version": "0.17.8",
-    "configuration_sha256": "86660011392fef6c7984ff1e3372ffad6465553872bc9f8dded206c62d0610b8"
+    "configuration_sha256": "0f34ce9dec5ce05607417a357c593d01ede5ea0f2b5e98682715868c04a44d56"
   },
   "source_fingerprints": {
     "tests/test_adaptive_knm.py": "05244a5872a455cc4f16ae3ea9e86eae7f8a5d346eb512534935f61c4bb59f55",

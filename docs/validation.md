@@ -4075,7 +4075,7 @@ PCS.
 
 ## CI quality gates in the distributed core CI
 
-- `python-shard` (3.11/3.12/3.13 Ubuntu + 3.12 Windows + 3.12 macOS, each lane
+- `python-shard` (3.11/3.12/3.13/3.14 Ubuntu + 3.12 Windows + 3.12 macOS, each lane
   in six duration-balanced shards) and `python-coverage-shard` (Ubuntu 3.12
   with the coverage extras, eight shards)
 - `python-tests` (the required check: every lane's shards selected each test

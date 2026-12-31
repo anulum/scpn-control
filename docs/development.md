@@ -63,7 +63,7 @@ python tools/python_dependency_compatibility.py
 This standalone gate reads both common CI locks, `requirements/ci-deps.txt`
 and `requirements/ci-test.txt`, and compares every applicable exact release's
 published `requires_python` against the lowest declared Python, 3.11.5, and the
-3.12 and 3.13 minor floors. A minor floor means patch zero. PEP 440 upper bounds, exclusions
+3.12, 3.13 and 3.14 minor floors. A minor floor means patch zero. PEP 440 upper bounds, exclusions
 and patch requirements are evaluated along with lower bounds. The aggregate
 `tools/preflight.py` uses the same public `python_compatibility_errors` API;
 the standalone command launches no other preflight gates.

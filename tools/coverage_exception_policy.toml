@@ -9,7 +9,7 @@
 schema = "scpn-control.coverage-exception-policy.v1"
 last_review = "2026-11-18"
 expected_total = 327
-expected_sha256 = "0869b891d92e38ba6d3bda02998a2d64d82395522fc49b0d3572dff61f20806e"
+expected_sha256 = "bf2fdb149bfa3a9a089c6d7f5a68b39cafba491f8b4d0431876b05a3e3ac199d"
 
 [[rules]]
 id = "spo-installation-boundary"
@@ -33,10 +33,10 @@ workflow_evidence = "python -m pytest -p hypothesis.extra.pytestplugin"
 id = "python-version"
 pattern = "python_version|sys\\.version|python [0-9]"
 external_dependency = "supported Python interpreter matrix"
-execution_lane = "python-shard: Python 3.11-3.13"
+execution_lane = "python-shard: Python 3.11-3.14"
 status = "variant-ci-lane"
 removal_condition = "Remove when the guarded interpreter is no longer supported or the branch executes in the baseline lane."
-workflow_evidence = "lane: [linux-3.11, linux-3.12, linux-3.13, windows-3.12, macos-3.12]"
+workflow_evidence = "lane: [linux-3.11, linux-3.12, linux-3.13, linux-3.14, windows-3.12, macos-3.12]"
 
 [[rules]]
 id = "file-system-name-semantics"

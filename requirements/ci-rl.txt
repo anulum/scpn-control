@@ -3,37 +3,37 @@
 --index-url https://pypi.org/simple
 --extra-index-url https://download.pytorch.org/whl/cpu
 
-cloudpickle==3.1.3 ; python_full_version < '3.14' \
+cloudpickle==3.1.3 ; python_full_version < '3.15' \
     --hash=sha256:1654f4f18e416447210a63c5c25a135d65a292156aa5fa519dfa4baf7726dddb \
     --hash=sha256:cbe9fde14429a5db009ea05ce94e5182cf998c97b96918d50c10f73f9c2f4f33
     # via
     #   -c requirements/ci-test.txt
     #   gymnasium
     #   stable-baselines3
-farama-notifications==0.0.6 ; python_full_version < '3.14' \
+farama-notifications==0.0.6 ; python_full_version < '3.15' \
     --hash=sha256:b19acac4bb41d76e59e03394b5dd165f4761c86fa327f56307a35cbee3b60158 \
     --hash=sha256:f84839188efa1ce5bb361c2a84881b2dc2c0d0d7fb661ff00421820170930935
     # via gymnasium
-filelock==4.7.0 ; python_full_version < '3.14' \
+filelock==4.7.0 ; python_full_version < '3.15' \
     --hash=sha256:4683ff145006a0a568ae9ebcacedab5b7c36974ff1852beb8d24eb543b68769b \
     --hash=sha256:e8bd243a446fc6d5b72beaf66ea9c8fe861b9c9282cd22866c41e9899182c076
     # via torch
-fsspec==2026.9.0 ; python_full_version < '3.14' \
+fsspec==2026.9.0 ; python_full_version < '3.15' \
     --hash=sha256:0f08147951c8cb31d844c3547d631053b127863b60be04cf06e121333ee0e2fe \
     --hash=sha256:8dd6e646e99ea382bd85f97a45e6b526a442d79423a7dc673f1e2756d05fcb5f
     # via torch
-gymnasium==1.4.0 ; python_full_version < '3.14' \
+gymnasium==1.4.0 ; python_full_version < '3.15' \
     --hash=sha256:1cb947c59e7c72d8eabb2c2274c00cd20948e69f8452a9ef4092223be24fdf0e \
     --hash=sha256:9754f630a32abfdbb76386abe1bc1e706c982db2d62dfa119c9952eb2de7697d
     # via
     #   -r requirements/ci-rl.in
     #   stable-baselines3
-jinja2==3.1.6 ; python_full_version < '3.14' \
+jinja2==3.1.6 ; python_full_version < '3.15' \
     --hash=sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67
     # via
     #   -c requirements/ci-test.txt
     #   torch
-markupsafe==3.0.4 ; python_full_version < '3.14' \
+markupsafe==3.0.4 ; python_full_version < '3.15' \
     --hash=sha256:007e1ffd9bf65bb6ee96df7b258fc632a4868dd5566037986c64781f35a36e98 \
     --hash=sha256:02fa4acbc6a3fc5c693c34d4dd8c1130b7fe99cc915181b0ddd6f72aeb296002 \
     --hash=sha256:03470d1a8268e692ecf79ecd565593e59d44219377a7ead61f1f1b94c1f7ff6b \
@@ -188,7 +188,7 @@ markupsafe==3.0.4 ; python_full_version < '3.14' \
     # via
     #   -c requirements/ci-test.txt
     #   jinja2
-mpmath==1.3.0 ; python_full_version < '3.14' \
+mpmath==1.3.0 ; python_full_version < '3.15' \
     --hash=sha256:7a28eb2a9774d00c7bc92411c19a89209d5da7c4c9a9e227be8330a23a25b91f \
     --hash=sha256:a0b2b9fe80bbcd81a6647ff13108738cfb482d481d826cc0e02f5b35e5c88d2c
     # via sympy
@@ -196,7 +196,7 @@ networkx==3.6.1 ; python_full_version < '3.12' \
     --hash=sha256:26b7c357accc0c8cde558ad486283728b65b6a95d85ee1cd66bafab4c8168509 \
     --hash=sha256:d47fbf302e7d9cbbb9e2555a0d267983d2aa476bac30e90dfbe5669bd57f3762
     # via torch
-networkx==3.7 ; python_full_version >= '3.12' and python_full_version < '3.14' \
+networkx==3.7 ; python_full_version >= '3.12' and python_full_version < '3.15' \
     --hash=sha256:e3fd2c13a7814cee3746340d8d7f8598a67f16a58bf47fb7f8793fab6efca1b0 \
     --hash=sha256:fd77a511bd90f39f3d016351345b52cf5319b813bdca01de3f755d3cca62e96a
     # via torch
@@ -280,7 +280,7 @@ numpy==2.4.6 ; python_full_version < '3.12' \
     #   gymnasium
     #   pandas
     #   stable-baselines3
-numpy==2.5.5 ; python_full_version >= '3.12' and python_full_version < '3.14' \
+numpy==2.5.5 ; python_full_version >= '3.12' and python_full_version < '3.15' \
     --hash=sha256:08f1b9abf1707fa89c125aaa17e78389c063fb20ce37a141b47821e996f4a1db \
     --hash=sha256:095113ee2ceab6a9501b184eff5ea806973d3a63d74a8cbc15e4911e754da9c1 \
     --hash=sha256:10396f7c5ebc37d8f3cbdec44e3313912ccc2dc5841cc905de5de54ebbe8e2d3 \
@@ -354,7 +354,7 @@ numpy==2.5.5 ; python_full_version >= '3.12' and python_full_version < '3.14' \
     #   gymnasium
     #   pandas
     #   stable-baselines3
-pandas==3.1.2 ; python_full_version < '3.14' \
+pandas==3.1.2 ; python_full_version < '3.15' \
     --hash=sha256:00c808db534954484d487793bad8205dab2f8dc4370d6347183e9d6169859c26 \
     --hash=sha256:042e8696c5c5b2595c2b3ff830923076d73c1bbaeed95a628b24a63072b97bd0 \
     --hash=sha256:06f6e4e9c336555fe91371d65a54c81e920dc87e09f64cb0b3c2eab6e63f965a \
@@ -414,27 +414,27 @@ pandas==3.1.2 ; python_full_version < '3.14' \
     --hash=sha256:fd9db4e343bdea7949c1daa8c532839ebf3ab00176b435b51cd8528af1e3d045 \
     --hash=sha256:fdfc776463ab8c597cc918e4a194489a9b1572228c7d6ef0c7e3f2d7c63e966d
     # via -r requirements/ci-rl.in
-python-dateutil==4.0.0 ; python_full_version < '3.14' \
+python-dateutil==4.0.0 ; python_full_version < '3.15' \
     --hash=sha256:a5e246f79eb80475e691bf93862cead98decd8a498cf53ba0516fcdc0f50dc1c \
     --hash=sha256:d7295ff14fdc0f92f662100bfb6c551d160ca090f2939f1ec5b9794265c03f06
     # via
     #   -c requirements/ci-viz.txt
     #   pandas
-setuptools==84.2.1 ; python_full_version < '3.14' \
+setuptools==84.2.1 ; python_full_version < '3.15' \
     --hash=sha256:3ff8b3b5492a0aa66960f4419365a86b84e013070d4313e4d4a6894f5d64d6bc \
     --hash=sha256:ca140b45d5325a9478f880e351484f62fef15f336462e449ca0c03c873d589c2
     # via
     #   -c requirements/ci-test.txt
     #   torch
-stable-baselines3==2.9.2 ; python_full_version < '3.14' \
+stable-baselines3==2.9.2 ; python_full_version < '3.15' \
     --hash=sha256:0b7db1789bea31d43b3e9be4f88abf639549b587f2bf2a2461ee9d3d77c68e96 \
     --hash=sha256:8af267e9513343f481b3f0680b7740ad79a746873db24f18a9fb2edcbd9a2df7
     # via -r requirements/ci-rl.in
-sympy==1.14.0 ; python_full_version < '3.14' \
+sympy==1.14.0 ; python_full_version < '3.15' \
     --hash=sha256:d3d3fe8df1e5a0b42f0e7bdf50541697dbe7d23746e894990c030e2b05e72517 \
     --hash=sha256:e091cc3e99d2141a0ba2847328f5479b05d94a6635cb96148ccb3f34671bd8f5
     # via torch
-torch==2.15.0 ; python_full_version < '3.14' and sys_platform == 'darwin' \
+torch==2.15.0 ; python_full_version < '3.15' and sys_platform == 'darwin' \
     --hash=sha256:02ac0b22211c1984e5dc002d2e57fdbc13d32116537ea6ae1a0c9d07cafce0c9 \
     --hash=sha256:06a686eb717cd3d1662363082820be45497318887c596d691af0af0c7649c8f0 \
     --hash=sha256:0d2b2d9674fa0b9b3f50e83231aa6545a0b19e437a52f0af939a224faaa45515 \
@@ -445,7 +445,7 @@ torch==2.15.0 ; python_full_version < '3.14' and sys_platform == 'darwin' \
     # via
     #   -r requirements/ci-rl.in
     #   stable-baselines3
-torch==2.15.0+cpu ; python_full_version < '3.14' and sys_platform != 'darwin' \
+torch==2.15.0+cpu ; python_full_version < '3.15' and sys_platform != 'darwin' \
     --hash=sha256:01bdc7d291e3f6b5c03cf72d8a1718a5012d9fad5f380e67b563b0a76592055a \
     --hash=sha256:086f79c78c941b428410dc15f898ce2420a4580ae6983ea314692d71ce76c619 \
     --hash=sha256:0955c7e3446326293f48af18fad67872fa31dee5a36a87690eb9e5be8b465be3 \
@@ -478,7 +478,7 @@ torch==2.15.0+cpu ; python_full_version < '3.14' and sys_platform != 'darwin' \
     # via
     #   -r requirements/ci-rl.in
     #   stable-baselines3
-typing-extensions==4.16.0 ; python_full_version < '3.14' \
+typing-extensions==4.16.0 ; python_full_version < '3.15' \
     --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8 \
     --hash=sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5
     # via
@@ -486,7 +486,7 @@ typing-extensions==4.16.0 ; python_full_version < '3.14' \
     #   -c requirements/ci-test.txt
     #   gymnasium
     #   torch
-tzdata==2026.6 ; python_full_version < '3.14' \
+tzdata==2026.6 ; python_full_version < '3.15' \
     --hash=sha256:0a10eec6e13ef16b627fabed9a5f2ba61a62b1c67f327305f4e7e412a70b4aec \
     --hash=sha256:85d2cd9c09f81f0bb29db27759fc83af4f1e620efb814f8c5bf8b4cc4feece6d
     # via

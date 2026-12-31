@@ -18,8 +18,8 @@ saturation, slew or delay, diagnostic transfer and latency, sampled plant
 dynamics, reset and failure behavior, facility safety, performance, or
 closed-loop guarantees.
 
-The current package requirement is `scpn-phase-orchestrator>=1.7.1,<1.8` in
-`pyproject.toml`; the CI dependency lock pins `1.7.1` with hashes. The earlier
+The current package requirement is `scpn-phase-orchestrator>=2.0.0,<3` in
+`pyproject.toml`; the CI dependency lock pins `2.0.0` with hashes. The earlier
 `v1.3.1` exchange is historical evidence, not the current dependency contract.
 Neither the portable three-project exchange nor a successful admission may be
 represented as a deployed control path.

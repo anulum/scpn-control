@@ -34,7 +34,9 @@ if __package__ in {None, ""}:
 from tools.python_dependency_metadata import PYPI_METADATA_URL, DependencyMetadataError, read_python_constraint
 
 REPOSITORY_ROOT = Path(__file__).resolve().parents[1]
-CI_PYTHON_VERSIONS = ("3.11.5", "3.12", "3.13")
+CI_PYTHON_VERSIONS = ("3.11.5", "3.12", "3.13", "3.14")
+#: What markers about the implementation see: every lane runs CPython.
+CPYTHON = {"implementation_name": "cpython", "platform_python_implementation": "CPython"}
 
 
 @dataclass(frozen=True)
@@ -70,7 +72,7 @@ def _pins(path: Path) -> list[_Pin]:
         if marker is not None:
             unquoted = re.sub(r"'[^']*'|\"[^\"]*\"", "", str(marker))
             tokens = set(re.findall(r"[a-zA-Z_][a-zA-Z_0-9]*", unquoted))
-            if tokens - {"python_version", "python_full_version", "and", "or", "not", "in"}:
+            if tokens - {"python_version", "python_full_version", *CPYTHON, "and", "or", "not", "in"}:
                 raise DependencyMetadataError("Non-Python markers require a separately qualified platform profile.")
         pins.append(_Pin(canonicalize_name(requirement.name), version, marker))
     if not pins:
@@ -92,7 +94,8 @@ def python_compatibility_errors(
     requirements : sequence of pathlib.Path
         Nonempty list of nonempty hash-lock or exact-pin files. Paths are read
         from the caller's working directory. Includes, URLs, ranges, options
-        and non-Python environment markers refuse this Python-only profile.
+        and markers about the platform refuse this profile. Markers about the
+        implementation are read as CPython reads them.
     python_versions : sequence of str
         Nonempty unique Python versions, including prerelease/dev suffixes.
         Epochs, post/local versions and releases with more than three numeric
@@ -145,6 +148,7 @@ def python_compatibility_errors(
             environment = {
                 "python_version": f"{target.major}.{target.minor}",
                 "python_full_version": str(target),
+                **CPYTHON,
             }
             if pin.marker is None or pin.marker.evaluate(environment):
                 releases.setdefault((pin.name, pin.version), set()).add(target)

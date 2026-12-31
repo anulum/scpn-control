@@ -62,12 +62,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        lane: [linux-3.11, linux-3.12, linux-3.13, windows-3.12, macos-3.12]
+        lane: [linux-3.11, linux-3.12, linux-3.13, linux-3.14, windows-3.12, macos-3.12]
         shard: [1, 2, 3, 4, 5, 6]
         include:
           - {lane: linux-3.11, os: ubuntu-24.04, python-version: "3.11"}
           - {lane: linux-3.12, os: ubuntu-24.04, python-version: "3.12"}
           - {lane: linux-3.13, os: ubuntu-24.04, python-version: "3.13"}
+          - {lane: linux-3.14, os: ubuntu-24.04, python-version: "3.14"}
           - {lane: windows-3.12, os: windows-2025, python-version: "3.12"}
           - {lane: macos-3.12, os: macos-latest, python-version: "3.12"}
     steps:
@@ -287,7 +288,7 @@ jobs:
           path: .ci-test-inputs
       - name: Verify complete selections and record the next timing snapshots
         run: |
-          for lane in linux-3.11 linux-3.12 linux-3.13 windows-3.12 macos-3.12; do
+          for lane in linux-3.11 linux-3.12 linux-3.13 linux-3.14 windows-3.12 macos-3.12; do
             python -m tools.pytest_shards verify --count 6 .ci-test-inputs/test-shards-test-"$lane"-*/selection.json
           done
           python -m tools.pytest_shards verify --count 8 .ci-test-inputs/test-shards-coverage-*/selection.json

@@ -26,6 +26,7 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
     "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Physics",
 ]
@@ -36,9 +37,9 @@ dependencies = [
     "osqp>=0.6",
     "click>=8.0",
     "pydantic>=2.14.2",
-    "scpn-phase-orchestrator>=1.7.1,<1.8",
+    "scpn-phase-orchestrator>=2.0.0,<3",
 ]
-requires-python = ">=3.11.5,<3.14"
+requires-python = ">=3.11.5,<3.15"
 
 [project.urls]
 Homepage = "https://github.com/anulum/scpn-control"

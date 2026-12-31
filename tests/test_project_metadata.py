@@ -43,7 +43,7 @@ def test_python_and_spo_dependency_contract_is_bounded_and_locked() -> None:
     dependencies = [Requirement(item) for item in cast("list[str]", project["dependencies"])]
     spo = next(item for item in dependencies if item.name == "scpn-phase-orchestrator")
 
-    assert project["requires-python"] == ">=3.11.5,<3.14"
+    assert project["requires-python"] == ">=3.11.5,<3.15"
     assert "Programming Language :: Python :: 3.10" not in classifiers
     assert {
         item.rsplit(" :: ", 1)[-1] for item in classifiers if item.startswith("Programming Language :: Python :: 3.")
@@ -51,24 +51,26 @@ def test_python_and_spo_dependency_contract_is_bounded_and_locked() -> None:
         "3.11",
         "3.12",
         "3.13",
+        "3.14",
     }
     assert spo.url is None
-    # Device review admission binds one exact SPO release, so the range admits
-    # only that minor line and starts at the release the lock installs.
-    assert Version("1.7.1") in spo.specifier
-    assert Version("1.7.0") not in spo.specifier
-    assert Version("1.8.0") not in spo.specifier
+    # The range starts at the release that the lock installs and that the device review
+    # admission binds. A later 2.x may stand beside it; that one gate then refuses.
+    assert Version("2.0.0") in spo.specifier
+    assert Version("2.9.0") in spo.specifier
+    assert Version("1.7.1") not in spo.specifier
+    assert Version("3.0.0") not in spo.specifier
 
     lock_input = (ROOT / "requirements/ci-deps.in").read_text(encoding="utf-8")
     lock = (ROOT / "requirements/ci-deps.txt").read_text(encoding="utf-8")
     workflow = read_ci_workflow_source()
-    assert "scpn-phase-orchestrator==1.7.1" in lock_input
-    assert "scpn-phase-orchestrator==1.7.1" in lock
-    assert "d3c74fa4440bb617c396749cd619191c00e96fdb532c4d8e5f818ae6a9378bb6" in lock
-    assert "4d6deadf8c02a670b54b098fdd18b3300218c9e1ef863f4a5843a8aeb6412379" in lock
+    assert "scpn-phase-orchestrator==2.0.0" in lock_input
+    assert "scpn-phase-orchestrator==2.0.0" in lock
+    assert "d181091f24741ec49f9cf3f3e8e8e9bde26f7c2be25a9b820425fbc9a6969bff" in lock
+    assert "2d59ea6506edda59dd6ce80dc981aa1cca97bbe160ffaf44a9a60673ac89939f" in lock
     # Each supported version runs in its own Ubuntu test lane (sharded in CI).
-    assert "lane: [linux-3.11, linux-3.12, linux-3.13, windows-3.12, macos-3.12]" in workflow
-    for version in ("3.11", "3.12", "3.13"):
+    assert "lane: [linux-3.11, linux-3.12, linux-3.13, linux-3.14, windows-3.12, macos-3.12]" in workflow
+    for version in ("3.11", "3.12", "3.13", "3.14"):
         assert f'{{lane: linux-{version}, os: ubuntu-24.04, python-version: "{version}"}}' in workflow
 
 
