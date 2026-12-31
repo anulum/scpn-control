@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Security — 2026-12-31 — the exception for one advisory in Pillow runs until 5 February
+
+- No repaired release of Pillow exists for GHSA-rr9w-vmjp-9cg9 (13.0.0 is the newest, read today). `pip-audit` and OSV-Scanner
+  leave it out until 2027-02-05 instead of 2027-01-05. Nothing here uses the faulty part, `ImageMath`.
+
 ### Changed — 2026-12-31 — the package runs beside SCPN Phase Orchestrator 2 and on Python 3.14
 
 - The package requires `scpn-phase-orchestrator>=2.0.0,<3` instead of `>=1.7.1,<1.8`. A later 2.x release can stand beside it.

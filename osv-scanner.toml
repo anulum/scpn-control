@@ -17,5 +17,5 @@
 # this repository uses ImageMath.
 [[IgnoredVulns]]
 id = "GHSA-rr9w-vmjp-9cg9"
-ignoreUntil = 2027-01-05T00:00:00Z
-reason = "Pillow 13.0.0 ImageMath integer division can crash the process; no fixed release exists; reached only through matplotlib and streamlit; owner-approved, review by 2027-01-05"
+ignoreUntil = 2027-02-05T00:00:00Z
+reason = "Pillow 13.0.0 ImageMath integer division can crash the process; no fixed release exists; reached only through matplotlib and streamlit; owner-approved, review by 2027-02-05"
