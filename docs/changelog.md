@@ -27,6 +27,11 @@
 - Every crate has `rust-version = "1.94.0"`, the first release with `f64::consts::GOLDEN_RATIO`. CI checks the workspace with
   exactly that compiler besides the pinned 1.101.0. The locked dependencies alone would build with 1.89.
 
+### Changed — 2026-12-31 — each hosted job has a time limit
+
+- 40 jobs had none, so GitHub ended a hanging one only after six hours. The limits are at least four times what a job takes,
+  and a test asks each job for one.
+
 ### Changed — 2026-12-31 — the web client is built with Node 26
 
 - `studio-web` and the five jobs that use it take Node 26.15.1 in place of 22.24.0. Node 26 brings no corepack; the jobs

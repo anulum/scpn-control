@@ -21,6 +21,7 @@ jobs:
   # ─── Job 3: Package quality gate ───
   package-quality:
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
@@ -80,6 +81,7 @@ jobs:
 
   docs-build:
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
@@ -101,6 +103,7 @@ jobs:
 
   release-env-smoke:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1

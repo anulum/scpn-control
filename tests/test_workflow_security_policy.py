@@ -68,6 +68,18 @@ def test_no_run_block_expands_an_event_field_or_input_inline() -> None:
     assert checked >= 100
 
 
+def test_every_job_has_a_time_limit() -> None:
+    """GitHub ends a hanging job only after six hours; a limit is generous, not tight."""
+    limits = {
+        f"{path.name}:{name}": job.get("timeout-minutes")
+        for path in WORKFLOWS
+        for name, job in yaml.safe_load(path.read_text(encoding="utf-8"))["jobs"].items()
+        if "uses" not in job
+    }
+    assert len(limits) >= 50
+    assert [name for name, limit in limits.items() if not isinstance(limit, int)] == []
+
+
 def test_static_governance_runs_both_workflow_linters_from_pinned_sources() -> None:
     """The actionlint binary is checksum-verified before it runs; zizmor is hash-locked and fails on medium."""
     path = ROOT / ".github" / "workflows" / "ci-static-governance.yml"

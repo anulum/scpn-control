@@ -21,6 +21,7 @@ jobs:
   # ─── Job 8: Rust benchmarks ───
   rust-benchmarks:
     runs-on: ubuntu-24.04
+    timeout-minutes: 120
     defaults:
       run:
         working-directory: scpn-control-rs

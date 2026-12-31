@@ -338,6 +338,7 @@ jobs:
   rmse-gate:
     # Independent diagnostics; still required by the python-quality/ci-gate aggregate.
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
@@ -394,6 +395,7 @@ jobs:
   e2e-diiid:
     needs: python-tests
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1
@@ -423,6 +425,7 @@ jobs:
   synthetic-diiid-reference:
     needs: python-tests
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     steps:
       - name: Harden the runner and record its egress
         uses: step-security/harden-runner@2729a7c62761011636927c1fdd6ae297c79cf96c  # v2.24.1

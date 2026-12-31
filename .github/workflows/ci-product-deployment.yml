@@ -26,6 +26,7 @@ jobs:
   # ─── Job: Control Studio web remote (Module Federation 2.x) ───
   studio-web:
     runs-on: ubuntu-24.04
+    timeout-minutes: 60
     defaults:
       run:
         working-directory: studio-web
