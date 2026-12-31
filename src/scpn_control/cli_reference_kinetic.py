@@ -18,6 +18,7 @@ import json
 
 import click
 
+from scpn_control._json_text import finite_or_null
 from scpn_control.cli_reference_paths import _ReportOutputPath
 
 
@@ -51,7 +52,7 @@ def validate_gk_crosscode_command(
         click.echo("GK cross-code evidence FAILED: could not inspect declarations or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"GK cross-code evidence: {report['status']} external_runs={report['external_runs']}")
         for error in report["errors"]:
@@ -85,7 +86,7 @@ def validate_gk_geometry_reference_command(
         click.echo("GK geometry reference FAILED: could not inspect reference or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"GK geometry reference: {report['status']} cases={report['cases']}")
         for error in report["errors"]:
@@ -121,7 +122,7 @@ def validate_gk_species_reference_command(
         click.echo("GK species reference FAILED: could not inspect reference or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"GK species reference: {report['status']} cases={report['cases']}")
         for error in report["errors"]:
@@ -162,7 +163,7 @@ def validate_jax_gk_parity_command(
             click.echo("JAX GK parity FAILED: could not write report without overwriting selected input", err=True)
             raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"JAX GK parity: {report['status']} parity_artifacts={report['parity_artifacts']}")
         for error in report["errors"]:
@@ -198,7 +199,7 @@ def validate_gk_ood_calibration_command(
         click.echo("GK OOD calibration FAILED: could not inspect campaigns or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"GK OOD calibration: {report['status']} campaign_artifacts={report['campaign_artifacts']}")
         for error in report["errors"]:
@@ -234,7 +235,7 @@ def validate_gk_interface_artifacts_command(
         click.echo("GK interface artifacts FAILED: could not inspect declarations or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"GK interface artifacts: {report['status']} interface_artifacts={report['interface_artifacts']}")
         for error in report["errors"]:

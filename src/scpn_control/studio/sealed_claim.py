@@ -195,7 +195,7 @@ def render_sealed_claim_json(payload: Mapping[str, Any]) -> str:
         for a given payload so the sha256 the keeper receives is reproducible.
     """
     assert_jcs_safe(payload)
-    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n"
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False) + "\n"
 
 
 def write_sealed_claim(payload: Mapping[str, Any], path: Path) -> str:

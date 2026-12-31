@@ -140,7 +140,7 @@ def write_z3_formal_report(
     json_target.parent.mkdir(parents=True, exist_ok=True)
     markdown_target.parent.mkdir(parents=True, exist_ok=True)
     payload = build_z3_formal_report_payload(report)
-    write_text_atomic(json_target, json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(json_target, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n")
     write_text_atomic(markdown_target, _render_markdown(payload))
 
 
@@ -416,7 +416,9 @@ def _payload_digest(payload: dict[str, Any]) -> str:
     """Return the SHA-256 of the canonical JSON payload without its own digest field."""
     canonical = dict(payload)
     canonical.pop("payload_sha256", None)
-    blob = json.dumps(canonical, ensure_ascii=True, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    blob = json.dumps(canonical, ensure_ascii=True, separators=(",", ":"), sort_keys=True, allow_nan=False).encode(
+        "utf-8"
+    )
     return hashlib.sha256(blob).hexdigest()
 
 

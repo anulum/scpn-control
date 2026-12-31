@@ -733,7 +733,7 @@ def write_jax_gk_parity_artifact(
         artifact_name = _safe_artifact_token(f"{payload['case']}_{payload['backend']}_{payload['device_kind']}")
         path = path / f"{artifact_name}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(path, json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(path, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return payload, path
 
 
@@ -900,5 +900,7 @@ def _dist_version(package: str) -> str:
 def _sha256_json(payload: dict[str, Any]) -> str:
     """Return the SHA-256 of the canonical JSON payload without its own digest field."""
     digest_payload = {key: value for key, value in payload.items() if key != "payload_sha256"}
-    encoded = json.dumps(digest_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+    encoded = json.dumps(
+        digest_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+    ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()

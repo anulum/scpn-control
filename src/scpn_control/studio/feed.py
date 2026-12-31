@@ -402,7 +402,7 @@ def render_feed_json() -> str:
         The representative feed as sorted-key, two-space-indented JSON with a
         trailing newline — the on-disk artefact the standalone panel fetches.
     """
-    return json.dumps(representative_feed(), indent=2, sort_keys=True) + "\n"
+    return json.dumps(representative_feed(), indent=2, sort_keys=True, allow_nan=False) + "\n"
 
 
 if __name__ == "__main__":

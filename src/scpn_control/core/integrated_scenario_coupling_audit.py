@@ -28,6 +28,7 @@ import numpy as np
 from scipy.integrate import trapezoid
 
 from scpn_control._atomic import write_text_atomic
+from scpn_control._json_text import finite_or_null
 from scpn_control._typing import AnyFloatArray, FloatArray
 from scpn_control.core.integrated_scenario_presets import (
     JsonScalar,
@@ -336,4 +337,4 @@ def save_scenario_coupling_report(audit: ScenarioCouplingAudit, path: Path) -> N
     """Persist a scenario-coupling audit report with deterministic JSON layout."""
     data = scenario_coupling_audit_to_dict(audit)
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(path, json.dumps(data, indent=2, sort_keys=True))
+    write_text_atomic(path, json.dumps(finite_or_null(data), indent=2, sort_keys=True, allow_nan=False))

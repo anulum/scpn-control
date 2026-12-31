@@ -18,6 +18,8 @@ import json
 
 import click
 
+from scpn_control._json_text import finite_or_null
+
 
 @click.command("validate-rzip-reference")
 @click.option("--artifact-root", help="Directory or JSON artifact containing persisted RZIP reference evidence")
@@ -42,7 +44,7 @@ def validate_rzip_reference_command(
         click.echo("RZIP reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"RZIP reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -80,7 +82,7 @@ def validate_free_boundary_reference_command(
         click.echo("Free-boundary reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"Free-boundary reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -116,7 +118,7 @@ def validate_digital_twin_reference_command(
         click.echo("Digital twin reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"Digital twin reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:

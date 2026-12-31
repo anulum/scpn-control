@@ -117,7 +117,7 @@ def _sha256_text(name: str, value: object) -> str:
 
 def _stable_json(payload: Mapping[str, Any]) -> str:
     """Return ``payload`` as compact, key-sorted ASCII JSON."""
-    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
 
 
 def _claim_payload_sha256(payload: Mapping[str, Any]) -> str:
@@ -453,7 +453,7 @@ def save_static_mu_analysis_claim_evidence(evidence: StaticMuAnalysisClaimEviden
     admitted = _validate_static_mu_analysis_claim_payload(asdict(evidence), require_validated_claim=False)
     output_path = Path(path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(output_path, json.dumps(asdict(admitted), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(output_path, json.dumps(asdict(admitted), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def load_static_mu_analysis_claim_evidence(

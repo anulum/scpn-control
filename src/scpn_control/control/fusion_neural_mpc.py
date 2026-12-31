@@ -75,6 +75,7 @@ def _evidence_digest(payload: Mapping[str, float | str | bool]) -> str:
         sort_keys=True,
         separators=(",", ":"),
         ensure_ascii=True,
+        allow_nan=False,
     ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 

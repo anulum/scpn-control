@@ -1212,7 +1212,7 @@ def save_neural_equilibrium_claim_evidence(evidence: NeuralEquilibriumClaimEvide
         raise ValueError("evidence must be NeuralEquilibriumClaimEvidence")
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(out, json.dumps(asdict(evidence), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(out, json.dumps(asdict(evidence), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 __all__ = [

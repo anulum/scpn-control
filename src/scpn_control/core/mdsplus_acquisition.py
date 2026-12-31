@@ -169,7 +169,7 @@ def acquire_mdsplus_shot(
             for signal in signals
         ],
     }
-    write_text_atomic(manifest_path, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(manifest_path, json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n")
     load_real_data_manifest(manifest_path, verify_artifact=True)
     return MDSplusAcquisitionResult(
         output_npz=output_path,

@@ -295,7 +295,7 @@ def assert_hil_replay_evidence_admissible(
     if deployment_claim_allowed:
         raise ValueError("HIL deployment claim requires independent target hardware provenance")
 
-    return cast(dict[str, Any], json.loads(json.dumps(payload, sort_keys=True)))
+    return cast(dict[str, Any], json.loads(json.dumps(payload, sort_keys=True, allow_nan=False)))
 
 
 def save_hil_replay_evidence(
@@ -311,7 +311,7 @@ def save_hil_replay_evidence(
     )
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(out, json.dumps(admitted, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(out, json.dumps(admitted, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return out
 
 

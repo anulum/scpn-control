@@ -139,6 +139,7 @@ class BenchmarkOutputLease:
                             "pid": os.getpid(),
                         },
                         handle,
+                        allow_nan=False,
                     )
                     handle.flush()
                     os.fsync(handle.fileno())

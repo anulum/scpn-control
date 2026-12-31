@@ -417,7 +417,7 @@ class HTTPChatProvider:
 
     def _post_json(self, payload: dict[str, Any], policy: ProviderPolicy) -> bytes:
         """POST ``payload`` as JSON within the timeout and return the size-capped response body."""
-        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
         headers = {"Content-Type": "application/json", **dict(self.headers)}
         request = urllib.request.Request(self.endpoint, data=encoded, headers=headers, method="POST")
         try:
@@ -501,7 +501,7 @@ class PhysicsDebugGuardrailProvider:
             safety_policy=safety_policy,
             guardrail_policy=guardrail_policy,
         )
-        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"))
+        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
         if len(encoded) > policy.max_prompt_chars:
             raise ValueError("physics debug guardrail prompt exceeds policy max_prompt_chars")
         if self.transport is not None:
@@ -518,7 +518,7 @@ class PhysicsDebugGuardrailProvider:
 
     def _post_json(self, payload: dict[str, Any], policy: ProviderPolicy) -> bytes:
         """POST ``payload`` as JSON within the timeout and return the size-capped response body."""
-        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
         headers = {"Content-Type": "application/json", **dict(self.headers)}
         request = urllib.request.Request(self.endpoint, data=encoded, headers=headers, method="POST")
         try:
@@ -756,7 +756,7 @@ def write_physics_debug_report(payload: dict[str, Any], json_path: str | Path) -
     validated = validate_physics_debug_report(payload)
     path = Path(json_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(path, json.dumps(validated, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(path, json.dumps(validated, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return validated
 
 
@@ -877,7 +877,7 @@ def write_physics_debug_quorum_report(payload: dict[str, Any], json_path: str | 
     validated = validate_physics_debug_quorum_report(payload)
     path = Path(json_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(path, json.dumps(validated, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(path, json.dumps(validated, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return validated
 
 
@@ -911,7 +911,7 @@ def _build_physics_debug_prompt(evidence: list[dict[str, Any]], gaps: list[dict[
         "evidence": evidence,
         "gaps": gaps,
     }
-    return json.dumps(prompt_payload, sort_keys=True, separators=(",", ":"))
+    return json.dumps(prompt_payload, sort_keys=True, separators=(",", ":"), allow_nan=False)
 
 
 def _provider_request_payload(protocol: str, model: str, prompt: str) -> dict[str, Any]:
@@ -1604,7 +1604,9 @@ def _require_non_empty_string_list(name: str, value: object) -> list[str]:
 def _payload_digest(payload: Mapping[str, Any]) -> str:
     """Return the SHA-256 of the canonical JSON payload without its own digest field."""
     digest_payload = {key: value for key, value in payload.items() if key != "payload_sha256"}
-    encoded = json.dumps(_jsonable(digest_payload), sort_keys=True, separators=(",", ":")).encode("utf-8")
+    encoded = json.dumps(_jsonable(digest_payload), sort_keys=True, separators=(",", ":"), allow_nan=False).encode(
+        "utf-8"
+    )
     return hashlib.sha256(encoded).hexdigest()
 
 

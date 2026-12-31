@@ -280,13 +280,13 @@ def synthetic_online_update_benchmark(seed: int = 20240531) -> BayesianUpdateRes
 
 def artifact_payload_sha256(payload: dict[str, Any]) -> str:
     """Stable SHA-256 digest for a simulator metadata payload."""
-    blob = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()
 
 
 def _canonical_sha256(value: Any) -> str:
     payload = asdict(value) if hasattr(value, "__dataclass_fields__") else value
-    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str, allow_nan=False).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()
 
 

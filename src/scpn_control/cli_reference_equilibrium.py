@@ -18,6 +18,7 @@ import json
 
 import click
 
+from scpn_control._json_text import finite_or_null
 from scpn_control.cli_reference_paths import _ReportOutputPath as _ReportOutputPath
 
 
@@ -63,7 +64,7 @@ def validate_neural_equilibrium_reference_command(
             "Neural equilibrium reference FAILED: could not inspect artifacts or write report"
         ) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(
             f"Neural equilibrium reference: {report['status']} reference_artifacts={report['reference_artifacts']}"
@@ -103,7 +104,7 @@ def validate_orbit_reference_command(
     except (OSError, UnicodeError, ValueError, RuntimeError) as exc:
         raise click.ClickException("Orbit reference FAILED: could not inspect artifacts or write report") from exc
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"Orbit reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -139,7 +140,7 @@ def validate_uncertainty_reference_command(
         click.echo("Uncertainty reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"Uncertainty reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -171,7 +172,7 @@ def validate_vmec_reference_command(
         click.echo("VMEC reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"VMEC reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -207,7 +208,7 @@ def validate_ida_same_case_command(
     )
     payload = admission.as_dict()
     if json_out:
-        click.echo(json.dumps(payload, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(payload), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(
             "IDA same-case evidence: "

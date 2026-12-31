@@ -187,7 +187,7 @@ class TransportFullFidelityReadinessEvidence:
 def _canonical_sha256(value: Any) -> str:
     """Return the SHA-256 of the canonical JSON of ``value`` (a dataclass or a mapping)."""
     payload = asdict(value) if hasattr(value, "__dataclass_fields__") else value
-    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str, allow_nan=False).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()
 
 
@@ -298,7 +298,7 @@ def save_transport_campaign_metadata(metadata: TransportCampaignMetadata, path: 
         "metadata": asdict(metadata),
     }
     destination.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(destination, json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(destination, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def load_transport_campaign_metadata(path: str | Path) -> TransportCampaignMetadata:
@@ -610,7 +610,7 @@ def save_transport_gradient_latency_report(report: TransportGradientLatencyRepor
     _validate_transport_gradient_latency_report(report)
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(destination, json.dumps(asdict(report), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(destination, json.dumps(asdict(report), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def save_transport_rollout_gradient_latency_report(
@@ -621,7 +621,7 @@ def save_transport_rollout_gradient_latency_report(
     _validate_transport_rollout_gradient_latency_report(report)
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(destination, json.dumps(asdict(report), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(destination, json.dumps(asdict(report), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def _validate_transport_gradient_latency_report(report: TransportGradientLatencyReport) -> None:

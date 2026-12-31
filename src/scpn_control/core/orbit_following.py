@@ -232,7 +232,7 @@ def save_orbit_following_claim_evidence(evidence: OrbitFollowingClaimEvidence, p
     """Persist orbit-following claim evidence as deterministic JSON."""
     output_path = Path(path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(output_path, json.dumps(asdict(evidence), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(output_path, json.dumps(asdict(evidence), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 class GuidingCenterOrbit:

@@ -1199,7 +1199,7 @@ def test_validate_quorum_rejects_provider_guardrail_policy_mismatch() -> None:
         (lambda c: c.__setitem__("required_evidence_ids", ["e", "e"]), "required_evidence_ids must be unique"),
         (lambda c: c.__setitem__("provider_count", 1), "provider_count must meet min_providers"),
         (lambda c: c.__setitem__("provider_names", ["only-one"]), "provider_names must match provider_count"),
-        (lambda c: c.__setitem__("mean_confidence", float("inf")), "mean_confidence must be finite"),
+        (lambda c: c.__setitem__("mean_confidence", "high"), "mean_confidence must be finite"),
         (lambda c: c.__setitem__("mean_confidence", 2.0), r"mean_confidence must be in \[0, 1\]"),
     ],
 )

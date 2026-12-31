@@ -322,7 +322,7 @@ def save_uq_claim_evidence(evidence: UQClaimEvidence, path: str | Path) -> None:
     """Persist UQ claim evidence as deterministic JSON."""
     output_path = Path(path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(output_path, json.dumps(asdict(evidence), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(output_path, json.dumps(asdict(evidence), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def ipb98_tau_e(scenario: PlasmaScenario, params: dict[str, Any] | None = None) -> float:

@@ -48,6 +48,7 @@ import numpy as np
 from scipy.integrate import trapezoid
 
 from scpn_control._atomic import write_text_atomic
+from scpn_control._json_text import finite_or_null
 from scpn_control._typing import AnyFloatArray, FloatArray
 from scpn_control.core.current_diffusion import (
     CurrentDiffusionSolver,
@@ -339,7 +340,7 @@ class IntegratedScenarioSimulator:
             "control": {"P_aux": self.config.P_aux_MW},
         }
         with tempfile.NamedTemporaryFile("w", delete=False, suffix=".json") as f:
-            json.dump(cfg_dict, f)
+            json.dump(cfg_dict, f, allow_nan=False)
             config_path = Path(f.name)
 
         try:
@@ -950,4 +951,4 @@ class IntegratedScenarioSimulator:
                 audit_scenario_coupling([state], self.config, scenario_name="instantaneous_state_export")
             ),
         }
-        write_text_atomic(path, json.dumps(data, indent=2))
+        write_text_atomic(path, json.dumps(finite_or_null(data), indent=2, allow_nan=False))

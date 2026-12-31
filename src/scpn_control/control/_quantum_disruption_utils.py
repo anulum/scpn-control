@@ -37,7 +37,9 @@ def _bounded_score(name: str, value: object) -> float:
 
 def _payload_digest(payload: Mapping[str, Any]) -> str:
     digest_payload = {key: value for key, value in payload.items() if key != "payload_sha256"}
-    encoded = json.dumps(_jsonable(digest_payload), sort_keys=True, separators=(",", ":")).encode("utf-8")
+    encoded = json.dumps(_jsonable(digest_payload), sort_keys=True, separators=(",", ":"), allow_nan=False).encode(
+        "utf-8"
+    )
     return hashlib.sha256(encoded).hexdigest()
 
 

@@ -773,7 +773,7 @@ def save_current_drive_claim_evidence(evidence: CurrentDriveClaimEvidence, path:
         raise ValueError("evidence must be CurrentDriveClaimEvidence")
     output_path = Path(path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(output_path, json.dumps(asdict(evidence), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(output_path, json.dumps(asdict(evidence), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 __all__ = [

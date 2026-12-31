@@ -206,7 +206,7 @@ def write_safety_certificate(
     markdown_target = Path(markdown_path)
     json_target.parent.mkdir(parents=True, exist_ok=True)
     markdown_target.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(json_target, json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(json_target, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n")
     write_text_atomic(markdown_target, _render_safety_certificate_markdown(payload))
     return payload
 
@@ -375,7 +375,7 @@ def write_safety_certificate_bundle(
     markdown_target = Path(markdown_path)
     json_target.parent.mkdir(parents=True, exist_ok=True)
     markdown_target.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(json_target, json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(json_target, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n")
     write_text_atomic(markdown_target, _render_safety_certificate_bundle_markdown(payload))
     return payload
 
@@ -675,7 +675,9 @@ def _payload_digest(payload: dict[str, Any]) -> str:
     """Return the SHA-256 of the canonical JSON payload without its own digest field."""
     canonical = dict(payload)
     canonical.pop("payload_sha256", None)
-    blob = json.dumps(canonical, ensure_ascii=True, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    blob = json.dumps(canonical, ensure_ascii=True, separators=(",", ":"), sort_keys=True, allow_nan=False).encode(
+        "utf-8"
+    )
     return hashlib.sha256(blob).hexdigest()
 
 
@@ -753,7 +755,7 @@ def _require_utc_timestamp(name: str, value: object) -> str:
 def _bundle_artifact_digest(artifact: dict[str, Any]) -> str:
     """Return the SHA-256 of a bundle artifact's canonical JSON without its own digest."""
     payload = {key: value for key, value in artifact.items() if key != "artifact_sha256"}
-    encoded = json.dumps(_jsonable(payload), sort_keys=True, separators=(",", ":")).encode("utf-8")
+    encoded = json.dumps(_jsonable(payload), sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
 

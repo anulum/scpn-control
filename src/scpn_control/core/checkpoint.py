@@ -121,7 +121,7 @@ def save_checkpoint(
         "timestamp": float(np.datetime64("now").astype(float)),  # Simple epoch
     }
 
-    write_text_atomic(path, json.dumps(data, indent=2))
+    write_text_atomic(path, json.dumps(data, indent=2, allow_nan=False))
 
 
 def load_checkpoint(path: Path | str) -> tuple[dict[str, Any], int, dict[str, Any]]:

@@ -116,7 +116,7 @@ def _utc_now() -> str:
 
 def _canonical_json(payload: Mapping[str, Any]) -> str:
     """Return ``payload`` as compact, key-sorted ASCII JSON."""
-    return json.dumps(payload, ensure_ascii=True, separators=(",", ":"), sort_keys=True)
+    return json.dumps(payload, ensure_ascii=True, separators=(",", ":"), sort_keys=True, allow_nan=False)
 
 
 def _payload_sha256(payload: Mapping[str, Any]) -> str:
@@ -1012,7 +1012,7 @@ def save_hdl_export_evidence(evidence: HDLExportEvidence, output_path: str | Pat
         raise ValueError("evidence must be HDLExportEvidence")
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(path, json.dumps(asdict(evidence), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(path, json.dumps(asdict(evidence), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def load_hdl_export_evidence(

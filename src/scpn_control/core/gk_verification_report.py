@@ -22,6 +22,7 @@ from pathlib import Path
 import numpy as np
 
 from scpn_control._atomic import write_text_atomic
+from scpn_control._json_text import finite_or_null
 from scpn_control.core.gk_corrector import CorrectionRecord
 
 
@@ -149,7 +150,7 @@ class VerificationReport:
         str
             The JSON text of the report summary.
         """
-        text = json.dumps(self.to_dict(), indent=2)
+        text = json.dumps(finite_or_null(self.to_dict()), indent=2, allow_nan=False)
         if path is not None:
             write_text_atomic(path, text)
         return text

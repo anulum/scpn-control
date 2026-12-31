@@ -853,6 +853,7 @@ class Z3BoundedModelChecker:
                 "weight_bounds": {k: [float(lo), float(hi)] for k, (lo, hi) in validated_bounds.items()},
             },
             sort_keys=True,
+            allow_nan=False,
         )
         return {
             "sby": sby_config,

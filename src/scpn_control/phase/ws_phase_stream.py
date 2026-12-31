@@ -46,6 +46,7 @@ from typing import Any, Mapping
 from urllib.parse import parse_qs, urlsplit
 
 from scpn_control._atomic import write_text_atomic
+from scpn_control._json_text import finite_or_null
 from scpn_control.phase.realtime_monitor import RealtimeMonitor
 
 logger = logging.getLogger(__name__)
@@ -226,7 +227,7 @@ def _utc_now() -> str:
 
 def _canonical_json(payload: Mapping[str, Any]) -> str:
     """Return ``payload`` as compact, key-sorted ASCII JSON."""
-    return json.dumps(payload, ensure_ascii=True, separators=(",", ":"), sort_keys=True)
+    return json.dumps(payload, ensure_ascii=True, separators=(",", ":"), sort_keys=True, allow_nan=False)
 
 
 def _payload_sha256(payload: Mapping[str, Any]) -> str:
@@ -612,7 +613,7 @@ class PhaseStreamServer:
 
     async def _send_response(self, websocket: Any, payload: dict[str, str]) -> bool:
         """Send a JSON response; return whether it was delivered."""
-        return await self._send_frame_or_dead(websocket, json.dumps(payload)) is None
+        return await self._send_frame_or_dead(websocket, json.dumps(payload, allow_nan=False)) is None
 
     async def _tick_loop(self) -> None:
         """Broadcast one phase snapshot per tick to every connected client."""
@@ -622,7 +623,7 @@ class PhaseStreamServer:
                 await asyncio.sleep(0.05)
                 continue
             snap = self.monitor.tick()
-            frame = json.dumps(snap)
+            frame = json.dumps(finite_or_null(snap), allow_nan=False)
             dead: set[Any] = set()
             sent_count = 0
             # Bound fan-out to avoid coroutine amplification under large client counts.
@@ -933,7 +934,7 @@ def save_websocket_runtime_evidence(evidence: WebSocketRuntimeEvidence, output_p
         raise ValueError("evidence must be WebSocketRuntimeEvidence")
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(path, json.dumps(asdict(evidence), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(path, json.dumps(asdict(evidence), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def load_websocket_runtime_evidence(

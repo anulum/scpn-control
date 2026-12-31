@@ -120,6 +120,18 @@ def test_controller_step_logs_aer_admission_metadata(tmp_path: Path) -> None:
     }
 
 
+def test_a_log_line_says_null_for_a_number_that_json_does_not_have(tmp_path: Path) -> None:
+    """A channel that no axis reads may be NaN; the step must go on, and every parser has to read its line."""
+    artifact = _compile_aer_artifact(tmp_path / "aer.scpnctl.json")
+    log_path = tmp_path / "controller.jsonl"
+    observation = {"aer_0": 1.0 / 3.0, "aer_1": 1.0 / 3.0, "spare_channel": float("nan")}
+    action = _controller(artifact).step(observation, k=0, log_path=log_path.name, log_root=tmp_path)
+    assert action["dI_PF3_A"] == pytest.approx(1000.0)
+    text = log_path.read_text(encoding="utf-8")
+    assert "NaN" not in text
+    assert json.loads(text)["obs"]["spare_channel"] is None
+
+
 def test_controller_step_propagates_aer_monotonic_rejection(tmp_path: Path) -> None:
     """Strict monotonic AER admission fails before controller injection."""
     artifact = _compile_aer_artifact(tmp_path / "aer.scpnctl.json")

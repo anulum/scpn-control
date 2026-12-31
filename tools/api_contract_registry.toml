@@ -16,8 +16,8 @@ typescript_semantics = "Studio exports require TypeDoc with requiredToBeDocument
 operator_semantics = "Shell entrypoints and GitHub workflows are operator contracts, not library APIs; ShellCheck/actionlint and pinned-action gates own them."
 
 [inventory]
-python_candidate_count = 1433
-python_candidate_sha256 = "840b21f109abfeda83a91e20f253688bb1ca502423ab2e14e23dfa384abfe601"
+python_candidate_count = 1434
+python_candidate_sha256 = "1f18169ec567ad47ecfb61d5887bfa2cf87019134901256f8ca2be012312cac8"
 python_stable_export_count = 51
 python_stable_export_sha256 = "b505f3c9c4a927d8a0b75ccfd1056fed8a8fa8ff5fd81367dc9300d25d95e88b"
 rust_export_count = 421
@@ -50,12 +50,12 @@ lean_symbols = [
 
 [inventory.python_classifications]
 documented-module-reference = 518
-nonstable-module-surface = 866
+nonstable-module-surface = 867
 stable-root-owner = 49
 
 [inventory.python_classification_sha256]
 documented-module-reference = "71f2fab1276f1840e3c24e91c5f68512b42cf743545b578f250a5958b78517f2"
-nonstable-module-surface = "ee32d70f35fff85fa51bb342e7c35bb7997b2119a176fe17fe4538186b0128e6"
+nonstable-module-surface = "4c4cf7e0296e554e9f0e6c8f0a8ac39a25ac9c4849b6973076f170c99ae685dd"
 stable-root-owner = "4d8e0177a1a1d2873e114e42321f19a14f0b2ef45e9a1c713b31e6d117aebd2d"
 
 [renderer_contracts]

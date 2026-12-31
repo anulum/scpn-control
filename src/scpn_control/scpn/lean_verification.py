@@ -113,6 +113,7 @@ def _canonical_payload_sha256(payload: dict[str, Any]) -> str:
         ensure_ascii=True,
         separators=(",", ":"),
         sort_keys=True,
+        allow_nan=False,
     ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
@@ -144,6 +145,7 @@ def compute_assumption_sha256(proof_assumptions: list[str]) -> str:
         proof_assumptions,
         ensure_ascii=True,
         separators=(",", ":"),
+        allow_nan=False,
     ).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
 
@@ -470,7 +472,7 @@ def write_lean_formal_report(report: LeanFormalVerificationReport, path: str | P
     payload = build_lean_formal_report_payload(report)
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(out, json.dumps(payload, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(out, json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n")
     return payload
 
 

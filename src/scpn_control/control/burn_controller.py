@@ -334,7 +334,7 @@ def save_burn_control_claim_evidence(evidence: BurnControlClaimEvidence, path: s
         raise ValueError("evidence must be BurnControlClaimEvidence")
     output_path = Path(path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(output_path, json.dumps(asdict(evidence), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(output_path, json.dumps(asdict(evidence), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 class AlphaHeating:

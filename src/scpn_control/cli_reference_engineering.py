@@ -18,6 +18,7 @@ import json
 
 import click
 
+from scpn_control._json_text import finite_or_null
 from scpn_control.cli_reference_paths import _ReportOutputPath
 
 
@@ -64,7 +65,7 @@ def validate_current_drive_reference_command(
         except (OSError, UnicodeError, ValueError, RuntimeError) as exc:
             raise click.ClickException("could not write current-drive reference report") from exc
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"Current-drive reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -96,7 +97,7 @@ def validate_density_reference_command(
         click.echo("Density reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"Density reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -132,7 +133,7 @@ def validate_volt_second_reference_command(
         click.echo("Volt-second reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"Volt-second reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -168,7 +169,7 @@ def validate_burn_reference_command(
         click.echo("Burn reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"Burn reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:

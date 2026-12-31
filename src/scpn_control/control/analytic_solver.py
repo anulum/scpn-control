@@ -282,7 +282,7 @@ class AnalyticEquilibriumSolver:
                     key: existing[key] for key in _PRESERVED_METADATA_KEYS if key in existing and key not in cfg
                 }
                 cfg = {**preserved, **cfg}
-        write_text_atomic(out_path, json.dumps(cfg, indent=4) + "\n")
+        write_text_atomic(out_path, json.dumps(cfg, indent=4, allow_nan=False) + "\n")
         self._log(f"Saved analytic configuration: {out_path}")
         return str(out_path)
 

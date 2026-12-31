@@ -192,7 +192,7 @@ def save_rwm_claim_evidence(evidence: RWMClaimEvidence, path: str | Path) -> Non
     """Persist RWM claim evidence as deterministic JSON."""
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(destination, json.dumps(asdict(evidence), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(destination, json.dumps(asdict(evidence), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 class RWMPhysics:

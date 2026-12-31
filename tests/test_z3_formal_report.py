@@ -292,7 +292,7 @@ def test_validator_rejects_section_structural_tampering(mutate: Any, match: str)
         (lambda v: v[0].__setitem__("marking", "n/a"), "violation marking must be an object"),
         (lambda v: v[0].__setitem__("marking", {"": 1.0}), "violation marking keys must be non-empty strings"),
         (
-            lambda v: v[0].__setitem__("marking", {"sink": float("inf")}),
+            lambda v: v[0].__setitem__("marking", {"sink": "many"}),
             "violation marking values must be finite numbers",
         ),
         (lambda v: v[0].__setitem__("path", [""]), "violation path must contain transition-name strings"),
@@ -302,6 +302,17 @@ def test_validator_rejects_section_structural_tampering(mutate: Any, match: str)
 def test_validator_rejects_violation_record_tampering(mutate: Any, match: str) -> None:
     payload = _fail_with_violation(mutate)
     with pytest.raises(ValueError, match=match):
+        validate_z3_formal_report_payload(payload)
+
+
+def test_validator_refuses_infinity_that_another_writer_has_sealed() -> None:
+    """Its digest fits the text with ``Infinity`` in it, but that text is not JSON."""
+    payload = _valid_fail_payload()
+    payload["safety"]["violations"][0]["marking"] = {"sink": float("inf")}
+    del payload["payload_sha256"]
+    text = json.dumps(payload, separators=(",", ":"), sort_keys=True, allow_nan=True)
+    payload["payload_sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    with pytest.raises(ValueError, match="not JSON compliant"):
         validate_z3_formal_report_payload(payload)
 
 

@@ -99,7 +99,7 @@ class ReadinessArtifactEvidence:
 def _canonical_sha256(value: Any) -> str:
     """Return the SHA-256 of the canonical JSON of ``value`` (a dataclass or a mapping)."""
     payload = asdict(value) if hasattr(value, "__dataclass_fields__") else value
-    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str).encode("utf-8")
+    blob = json.dumps(payload, sort_keys=True, separators=(",", ":"), default=str, allow_nan=False).encode("utf-8")
     return hashlib.sha256(blob).hexdigest()
 
 
@@ -520,7 +520,7 @@ def save_controller_safety_case_readiness(readiness: SafetyCaseReadinessEvidence
     }
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(destination, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(destination, json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def load_controller_safety_case_readiness(path: str | Path) -> SafetyCaseReadinessEvidence:
@@ -652,7 +652,7 @@ def save_controller_safety_case_evidence(evidence: ControllerSafetyCaseEvidence,
     }
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(destination, json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(destination, json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def load_controller_safety_case_evidence(path: str | Path) -> ControllerSafetyCaseEvidence:

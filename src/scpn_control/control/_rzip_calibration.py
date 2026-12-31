@@ -40,10 +40,14 @@ _FIELDS = frozenset(
 
 
 def _payload_digest(payload: Mapping[str, object]) -> str:
-    """Hash detached unsigned fields using the historical ASCII JSON representation."""
+    """Hash detached unsigned fields using the historical ASCII JSON representation.
+
+    A stable plant has an infinite growth time, which version 1 of this evidence writes as
+    ``Infinity``: extended JSON that only Python reads. The digest covers that text.
+    """
     unsigned = dict(payload)
     unsigned.pop("evidence_payload_sha256", None)
-    blob = json.dumps(unsigned, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    blob = json.dumps(unsigned, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=True)
     return hashlib.sha256(blob.encode("utf-8")).hexdigest()
 
 

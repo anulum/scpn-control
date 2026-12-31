@@ -299,7 +299,7 @@ def _pulse_id(campaign_id: str, shot_id: str) -> str:
 
 
 def _stable_json(payload: Any) -> str:
-    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
 
 
 def _payload_sha256(payload: dict[str, Any]) -> str:

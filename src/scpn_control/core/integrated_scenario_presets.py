@@ -223,7 +223,7 @@ def scenario_config_payload(config: ScenarioConfig) -> dict[str, JsonScalar]:
 
 def scenario_config_sha256(config: ScenarioConfig) -> str:
     """Hash the exact scenario configuration used by a replay artefact."""
-    payload = json.dumps(scenario_config_payload(config), sort_keys=True, separators=(",", ":"))
+    payload = json.dumps(scenario_config_payload(config), sort_keys=True, separators=(",", ":"), allow_nan=False)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 

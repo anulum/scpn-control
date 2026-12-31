@@ -194,13 +194,15 @@ def save_rzip_calibration_evidence(evidence: RZIPCalibrationEvidence, path: str 
     Coherent non-admitted observations are writable. Parents are created and
     existing files replaced directly; IO errors propagate and no lock/atomicity
     or rollback is promised. Invalid evidence raises ValueError before any IO.
+    The infinite growth time of a stable plant is written as ``Infinity``, as
+    version 1 of this evidence defines it; only Python reads that text.
     """
     if not isinstance(evidence, RZIPCalibrationEvidence):
         raise ValueError("evidence must be RZIPCalibrationEvidence")
     _calibration._inspect_calibration_payload(asdict(evidence))
     destination = Path(path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(destination, json.dumps(asdict(evidence), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(destination, json.dumps(asdict(evidence), indent=2, sort_keys=True, allow_nan=True) + "\n")
 
 
 class RZIPModel:

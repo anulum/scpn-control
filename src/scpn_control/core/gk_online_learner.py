@@ -35,6 +35,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from scpn_control._atomic import write_text_atomic
+from scpn_control._json_text import finite_or_null
 from scpn_control.core._gk_learner_mlp import (
     LAYER_SHAPES,
     Standardiser,
@@ -46,7 +47,7 @@ from scpn_control.core._gk_learner_mlp import (
 _logger = logging.getLogger(__name__)
 
 LOSS_SCALING = "mse_of_targets_standardised_by_train_split"
-REPORT_SCHEMA_VERSION = "2.0"
+REPORT_SCHEMA_VERSION = "2.1"
 
 
 @dataclass
@@ -323,7 +324,11 @@ class OnlineLearner:
         return RetrainDecision(**self.retrain_history[-1])
 
     def save_retrain_report(self, path: str | Path) -> None:
-        """Persist retraining decisions and current learner state as JSON."""
+        """Persist retraining decisions and current learner state as JSON.
+
+        A loss that does not exist, such as that of the incumbent before the first
+        accepted retraining, is ``null``.
+        """
         report = {
             "schema_version": REPORT_SCHEMA_VERSION,
             "generation": self.generation,
@@ -343,7 +348,7 @@ class OnlineLearner:
         }
         output = Path(path)
         output.parent.mkdir(parents=True, exist_ok=True)
-        write_text_atomic(output, json.dumps(report, indent=2, sort_keys=True) + "\n")
+        write_text_atomic(output, json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
     def _append_decision(
         self,

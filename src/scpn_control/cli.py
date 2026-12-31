@@ -65,6 +65,7 @@ from typing import TYPE_CHECKING, Mapping, cast
 import click
 import numpy as np
 
+from scpn_control._json_text import finite_or_null
 from scpn_control.cli_evidence_validators import EVIDENCE_VALIDATOR_COMMANDS
 from scpn_control.cli_reference_validators import REFERENCE_VALIDATOR_COMMANDS
 
@@ -109,7 +110,7 @@ def _coerce_float(name: str, value: str | None) -> float | None:
 def _emit_campaign_result(summary: dict[str, object], *, json_out: bool) -> None:
     """Print the campaign summary as JSON or as a short text report."""
     if json_out:
-        click.echo(json.dumps(summary, indent=2))
+        click.echo(json.dumps(finite_or_null(summary), indent=2, allow_nan=False))
     else:
         click.echo(f"Hardware campaign completed: {summary.get('status', 'unknown')}")
         if "execution" in summary:
@@ -274,7 +275,7 @@ def demo(scenario: str, steps: int, json_out: bool) -> None:
         result["integrated_scenario_closed_loop"] = closed_loop_scenario_result_to_dict(closed_loop)
 
     if json_out:
-        click.echo(json.dumps(result, indent=2))
+        click.echo(json.dumps(finite_or_null(result), indent=2, allow_nan=False))
     else:
         click.echo(f"Scenario: {scenario}")
         click.echo(f"Steps: {steps}")
@@ -387,7 +388,7 @@ def benchmark(n_bench: int, n_warmup: int, json_out: bool) -> None:
     }
 
     if json_out:
-        click.echo(json.dumps(result, indent=2))
+        click.echo(json.dumps(finite_or_null(result), indent=2, allow_nan=False))
     else:
         click.echo(f"Benchmarked steps: {n_bench} (warmup: {n_warmup})")
         click.echo(f"PID: {result['pid_us_per_step']} us/step")
@@ -602,7 +603,7 @@ def run_hardware_campaign(
             emergency = {}
         payload = {"status": "runtime_aborted", "error": str(exc), "emergency": emergency}
         if json_out:
-            click.echo(json.dumps(payload, indent=2))
+            click.echo(json.dumps(finite_or_null(payload), indent=2, allow_nan=False))
         else:
             click.echo(f"Campaign aborted: {exc}", err=True)
             click.echo(f"Emergency telemetry: {emergency}", err=True)
@@ -610,7 +611,7 @@ def run_hardware_campaign(
         emergency = engine.execute_emergency_shutdown()
         payload = {"status": "keyboard_interrupt", "emergency": emergency}
         if json_out:
-            click.echo(json.dumps(payload, indent=2))
+            click.echo(json.dumps(finite_or_null(payload), indent=2, allow_nan=False))
         else:
             click.echo("Campaign interrupted by operator", err=True)
             click.echo(f"Emergency telemetry: {emergency}", err=True)
@@ -680,7 +681,7 @@ def acquire_mdsplus_shot_command(
     except (RuntimeError, ValueError, json.JSONDecodeError, KeyError) as exc:
         payload: dict[str, object] = {"status": "fail", "error": str(exc)}
         if json_out:
-            click.echo(json.dumps(payload, indent=2))
+            click.echo(json.dumps(finite_or_null(payload), indent=2, allow_nan=False))
         else:
             click.echo(f"Status: {payload['status']}")
             click.echo(f"Error: {payload['error']}")
@@ -694,7 +695,7 @@ def acquire_mdsplus_shot_command(
         "checksum_sha256": result.checksum_sha256,
     }
     if json_out:
-        click.echo(json.dumps(payload, indent=2))
+        click.echo(json.dumps(finite_or_null(payload), indent=2, allow_nan=False))
     else:
         click.echo(f"Dataset: {payload['dataset_id']}")
         click.echo(f"Output NPZ: {payload['output_npz']}")
@@ -874,7 +875,7 @@ def hil_test(shots_dir: str, json_out: bool) -> None:
     }
 
     if json_out:
-        click.echo(json.dumps(summary, indent=2))
+        click.echo(json.dumps(finite_or_null(summary), indent=2, allow_nan=False))
     else:
         click.echo(f"Loaded {len(results)} shots from {shots_dir}")
         for r in results:
@@ -909,7 +910,7 @@ def info(json_out: bool) -> None:
     }
 
     if json_out:
-        click.echo(json.dumps(result, indent=2))
+        click.echo(json.dumps(finite_or_null(result), indent=2, allow_nan=False))
     else:
         click.echo(f"scpn-control {result['version']}")
         click.echo(f"  Rust backend: {rust_status}")

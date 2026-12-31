@@ -9,6 +9,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
 from dataclasses import asdict, replace
 from pathlib import Path
@@ -425,7 +426,7 @@ def test_validate_payload_rejects_unsupported_field() -> None:
         ({"schema_version": 2}, "schema_version is unsupported"),
         ({"source": "unlisted_source"}, "source must be one of"),
         ({"static_dc_analysis_only": False}, "must declare static_dc_analysis_only"),
-        ({"closed_loop_spectral_abscissa": float("inf")}, "closed_loop_spectral_abscissa must be finite"),
+        ({"closed_loop_spectral_abscissa": "n/a"}, "closed_loop_spectral_abscissa must be finite"),
         ({"closed_loop_spectral_abscissa": 0.1}, "must be negative"),
         ({"d_scalings": [1.0, 2.0]}, "one positive value per uncertainty block"),
         ({"claim_status": "wrong"}, "claim_status does not match"),
@@ -437,6 +438,15 @@ def test_validate_bounded_payload_rejects(overrides: dict[str, Any], match: str)
     payload = asdict(replace(_bounded_evidence(), **overrides))
     _reseal(payload)
     with pytest.raises(ValueError, match=match):
+        mu._validate_static_mu_analysis_claim_payload(payload, require_validated_claim=False)
+
+
+def test_refuses_infinity_that_another_writer_has_sealed() -> None:
+    """Its digest fits the text with ``Infinity`` in it, but that text is not JSON."""
+    payload = asdict(replace(_bounded_evidence(), closed_loop_spectral_abscissa=float("inf"), payload_sha256=""))
+    text = json.dumps(payload, separators=(",", ":"), sort_keys=True, allow_nan=True)
+    payload["payload_sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+    with pytest.raises(ValueError, match="not JSON compliant"):
         mu._validate_static_mu_analysis_claim_payload(payload, require_validated_claim=False)
 
 

@@ -95,7 +95,7 @@ def _normalise_rust_config_path(config_path: str) -> tuple[dict[str, Any], str, 
 
     handle, normalised_path = tempfile.mkstemp(prefix="scpn_control_rust_cfg_", suffix=".json")
     with os.fdopen(handle, "w", encoding="utf-8") as f:
-        json.dump(normalised_config, f)
+        json.dump(normalised_config, f, allow_nan=False)
     return normalised_config, normalised_path, normalised_path
 
 

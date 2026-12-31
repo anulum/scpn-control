@@ -82,12 +82,14 @@ def declared_surface() -> dict[str, bytes]:
         :func:`scpn_studio_platform.manifest.content_digest`.
     """
     surface: dict[str, bytes] = {
-        f"verb/{verb.name}": json.dumps(verb.to_dict(), sort_keys=True, separators=(",", ":")).encode("utf-8")
+        f"verb/{verb.name}": json.dumps(verb.to_dict(), sort_keys=True, separators=(",", ":"), allow_nan=False).encode(
+            "utf-8"
+        )
         for verb in CONTROL_VERBS
     }
-    surface["evidence/schemas"] = json.dumps(list(evidence_schemas()), sort_keys=True, separators=(",", ":")).encode(
-        "utf-8"
-    )
+    surface["evidence/schemas"] = json.dumps(
+        list(evidence_schemas()), sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("utf-8")
     return surface
 
 

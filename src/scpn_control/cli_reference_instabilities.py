@@ -18,6 +18,8 @@ import json
 
 import click
 
+from scpn_control._json_text import finite_or_null
+
 
 @click.command("validate-elm-reference")
 @click.option("--artifact-root", help="Directory or JSON artifact containing persisted ELM reference evidence")
@@ -46,7 +48,7 @@ def validate_elm_reference_command(
         click.echo("ELM reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"ELM reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -78,7 +80,7 @@ def validate_eped_reference_command(
         click.echo("EPED reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"EPED reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -110,7 +112,7 @@ def validate_marfe_reference_command(
         click.echo("MARFE reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"MARFE reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -142,7 +144,7 @@ def validate_ntm_reference_command(
         click.echo("NTM reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"NTM reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:
@@ -178,7 +180,7 @@ def validate_disruption_reference_command(
         click.echo("Disruption reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"Disruption reference: {report['status']} reference_artifacts={report['reference_artifacts']}")
         for error in report["errors"]:

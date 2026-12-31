@@ -20,6 +20,8 @@ digest-mismatch guard masks the intended branch.
 
 from __future__ import annotations
 
+import hashlib
+import json
 from datetime import datetime
 
 import numpy as np
@@ -204,8 +206,16 @@ class TestPayloadFieldValidation:
             _validate_kuramoto_runtime_payload(payload, require_deployment_claim=False)
 
     def test_rejects_nonfinite_zeta(self):
-        payload = _reseal({**_valid_deployment_payload(), "zeta": float("inf")})
+        payload = _reseal({**_valid_deployment_payload(), "zeta": "1e999"})
         with pytest.raises(ValueError, match="zeta must be finite"):
+            _validate_kuramoto_runtime_payload(payload, require_deployment_claim=False)
+
+    def test_refuses_infinity_that_another_writer_has_sealed(self) -> None:
+        """Its digest fits the text with ``Infinity`` in it, but that text is not JSON."""
+        payload = {**_valid_deployment_payload(), "zeta": float("inf"), "payload_sha256": ""}
+        text = json.dumps(payload, separators=(",", ":"), sort_keys=True, allow_nan=True)
+        payload["payload_sha256"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
+        with pytest.raises(ValueError, match="not JSON compliant"):
             _validate_kuramoto_runtime_payload(payload, require_deployment_claim=False)
 
     def test_rejects_negative_parity_tolerance(self):

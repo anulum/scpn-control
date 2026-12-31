@@ -44,7 +44,7 @@ def _sha256_bytes(data: bytes) -> str:
 
 def _json_bytes(payload: Mapping[str, Any]) -> bytes:
     """Encode the canonical sorted UTF-8 record spelling with its final newline."""
-    return (json.dumps(payload, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    return (json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n").encode("utf-8")
 
 
 def _require_source_provenance(manifest: Mapping[str, Any]) -> None:

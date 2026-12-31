@@ -94,7 +94,7 @@ class GeometryNeutralReplayEvidence:
 
 def _stable_json(payload: Any) -> str:
     """Return ``payload`` as compact, key-sorted ASCII JSON."""
-    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+    return json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False)
 
 
 def _signature(payload: Mapping[str, Any]) -> str:
@@ -1008,7 +1008,7 @@ def save_geometry_neutral_replay_evidence(
         raise ValueError("evidence must be GeometryNeutralReplayEvidence")
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(path, json.dumps(asdict(evidence), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(path, json.dumps(asdict(evidence), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def load_geometry_neutral_replay_evidence(
@@ -1111,7 +1111,7 @@ def main(argv: list[str] | None = None) -> int:
     out_md = Path(args.output_md)
     out_json.parent.mkdir(parents=True, exist_ok=True)
     out_md.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(out_json, json.dumps(report, indent=2, sort_keys=True) + "\n")
+    write_text_atomic(out_json, json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n")
     write_text_atomic(out_md, render_markdown(report))
 
     bench = report["geometry_neutral_replay"]

@@ -428,7 +428,7 @@ def save_codac_runtime_evidence(evidence: CODACRuntimeEvidence, output_path: Pat
     validated = _validate_evidence_payload(asdict(evidence), require_facility_claim=False)
     path = Path(output_path)
     path.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(path, json.dumps(asdict(validated), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(path, json.dumps(asdict(validated), indent=2, sort_keys=True, allow_nan=False) + "\n")
 
 
 def load_codac_runtime_evidence(

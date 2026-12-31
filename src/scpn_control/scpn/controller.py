@@ -26,6 +26,7 @@ from typing import Any, Callable, Mapping, Sequence, cast
 import numpy as np
 from numpy.typing import NDArray
 
+from scpn_control._json_text import finite_or_null
 from scpn_control.core._validators import require_int
 
 from .artifact import Artifact, validate_artifact
@@ -125,12 +126,12 @@ def _append_jsonl_record(path: Path, record: Mapping[str, object]) -> None:
     except OSError as exc:
         raise ValueError("log_path must reference a regular file.") from exc
     with os.fdopen(fd, "a", encoding="utf-8") as fh:
-        fh.write(json.dumps(record, separators=(",", ":")) + "\n")
+        fh.write(json.dumps(finite_or_null(record), separators=(",", ":"), allow_nan=False) + "\n")
 
 
 def _canonical_json(value: object) -> str:
     """Return the canonical JSON representation used for controller digests."""
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
 def _matrix_entries(data: Sequence[float], shape: Sequence[int]) -> list[list[int | float]]:

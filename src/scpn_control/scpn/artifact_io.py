@@ -257,6 +257,7 @@ def compute_artifact_payload_sha256(artifact: Artifact) -> str:
         ensure_ascii=True,
         separators=(",", ":"),
         sort_keys=True,
+        allow_nan=False,
     ).encode("utf-8")
     return hashlib.sha256(payload).hexdigest()
 
@@ -425,4 +426,4 @@ def save_artifact(
         _validate_formal_verification(artifact.formal_verification)
         obj["formal_verification"] = _formal_verification_dict(artifact.formal_verification)
 
-    write_text_atomic(path, json.dumps(obj, indent=2) + "\n")
+    write_text_atomic(path, json.dumps(obj, indent=2, allow_nan=False) + "\n")

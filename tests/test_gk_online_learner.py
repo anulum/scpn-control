@@ -372,7 +372,7 @@ def test_try_retrain_rejects_nonfinite_current_weights() -> None:
 
 
 def test_save_retrain_report_persists_decisions(tmp_path: Path) -> None:
-    """The JSON report persists schema 2.0, the loss scaling and every decision."""
+    """The JSON report persists schema 2.1, the loss scaling and every decision."""
     learner = OnlineLearner(config=LearnerConfig(buffer_size=8, n_epochs=2, max_ood_score=2.0))
     rng = np.random.default_rng(123)
     for inp, tgt in _random_samples(8, rng):
@@ -386,11 +386,11 @@ def test_save_retrain_report_persists_decisions(tmp_path: Path) -> None:
     import json
 
     payload = json.loads(report_path.read_text(encoding="utf-8"))
-    assert payload["schema_version"] == "2.0"
+    assert payload["schema_version"] == "2.1"
     assert payload["generation"] == 1
     assert payload["loss_scaling"] == "mse_of_targets_standardised_by_train_split"
     assert payload["last_accepted_val_loss"] == pytest.approx(payload["decisions"][0]["val_loss"])
-    assert payload["decisions"][0]["incumbent_val_loss"] == float("inf")
+    assert payload["decisions"][0]["incumbent_val_loss"] is None
     assert payload["config"]["max_ood_score"] == pytest.approx(2.0)
     assert payload["decisions"][0]["accepted"] is True
     assert payload["decisions"][0]["train_samples"] > 0

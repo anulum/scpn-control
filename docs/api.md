@@ -3516,6 +3516,10 @@ conversion and protect their selected inputs during report persistence.
 
 ::: scpn_control._atomic
 
+#### Numbers That JSON Does Not Have
+
+::: scpn_control._json_text
+
 ### Control Modules
 
 #### Burn Controller

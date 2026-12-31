@@ -18,6 +18,8 @@ import json
 
 import click
 
+from scpn_control._json_text import finite_or_null
+
 
 def _run_static_mu_analysis_reference(
     artifact_root: str | None,
@@ -43,7 +45,7 @@ def _run_static_mu_analysis_reference(
         click.echo("Static mu-analysis reference FAILED: could not inspect artifacts or write report", err=True)
         raise click.exceptions.Exit(1) from None
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(
             f"Static mu-analysis reference: {report['status']} reference_artifacts={report['reference_artifacts']}"

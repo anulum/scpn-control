@@ -51,7 +51,7 @@ RUNTIME_SAFETY_CERTIFICATE_CLAIM_BOUNDARY = (
 
 
 def _canonical_json(value: Any) -> str:
-    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, allow_nan=False)
 
 
 def _digest(value: Any) -> str:

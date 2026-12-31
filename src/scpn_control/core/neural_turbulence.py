@@ -856,4 +856,4 @@ def save_neural_turbulence_claim_evidence(evidence: NeuralTurbulenceClaimEvidenc
         raise ValueError("evidence must be NeuralTurbulenceClaimEvidence")
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
-    write_text_atomic(out, json.dumps(asdict(evidence), indent=2, sort_keys=True) + "\n")
+    write_text_atomic(out, json.dumps(asdict(evidence), indent=2, sort_keys=True, allow_nan=False) + "\n")

@@ -26,6 +26,7 @@ from typing import Any
 import click
 
 from scpn_control._atomic import write_text_atomic
+from scpn_control._json_text import finite_or_null
 
 
 @click.command("validate")
@@ -241,7 +242,7 @@ def validate(
     result["native_formal_certificate"] = certificate_section
 
     if json_out:
-        click.echo(json.dumps(result, indent=2))
+        click.echo(json.dumps(finite_or_null(result), indent=2, allow_nan=False))
     else:
         click.echo(f"Transport solver: {'OK' if has_transport else 'MISSING'}")
         click.echo(f"Import clean: {'OK' if result['import_clean'] else 'FAIL'}")
@@ -344,7 +345,7 @@ def validate_release_evidence_command(report: str, json_out: bool) -> None:
         "admitted_gates": list(result.admitted_gates),
     }
     if json_out:
-        click.echo(json.dumps(payload, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(payload), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(f"Release evidence: {result.status}")
         if result.report_sha256 is not None:
@@ -378,7 +379,7 @@ def validate_manifest(manifest: str, json_out: bool, verify_artifact: bool) -> N
             "error": str(exc),
         }
         if json_out:
-            click.echo(json.dumps(result, indent=2))
+            click.echo(json.dumps(finite_or_null(result), indent=2, allow_nan=False))
         else:
             click.echo(f"Status: {result['status']}")
             click.echo(f"Error: {result['error']}")
@@ -400,7 +401,7 @@ def validate_manifest(manifest: str, json_out: bool, verify_artifact: bool) -> N
             or validated.source.kind in {"geqdsk", "local_archive"}
         )
     if json_out:
-        click.echo(json.dumps(result, indent=2))
+        click.echo(json.dumps(finite_or_null(result), indent=2, allow_nan=False))
     else:
         click.echo(f"Dataset: {result['dataset_id']}")
         click.echo(f"Kind: {result['kind']}")
@@ -473,12 +474,14 @@ def validate_data_manifests_command(
         try:
             output_path = checked_report_destination(output_json, inputs=manifest_report_inputs(validation_root))
             output_path.parent.mkdir(parents=True, exist_ok=True)
-            write_text_atomic(output_path, json.dumps(report, indent=2, sort_keys=True) + "\n")
+            write_text_atomic(
+                output_path, json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False) + "\n"
+            )
         except (OSError, ValueError, RuntimeError) as exc:
             report["status"] = "fail"
             report["errors"].append({"path": output_json, "error": f"cannot write report: {exc}"})
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(
             "Data manifests: "
@@ -545,11 +548,13 @@ def validate_physics_traceability_command(
         try:
             output_path = checked_report_destination(output_json, inputs=[registry_path])
             output_path.parent.mkdir(parents=True, exist_ok=True)
-            write_text_atomic(output_path, json.dumps(report, indent=2, sort_keys=True) + "\n")
+            write_text_atomic(
+                output_path, json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False) + "\n"
+            )
         except (OSError, ValueError, RuntimeError) as exc:
             raise click.ClickException("could not write physics traceability report") from exc
     if json_out:
-        click.echo(json.dumps(report, indent=2, sort_keys=True))
+        click.echo(json.dumps(finite_or_null(report), indent=2, sort_keys=True, allow_nan=False))
     else:
         click.echo(
             "Physics traceability: "

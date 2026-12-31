@@ -39,6 +39,15 @@
 - Rust: bitflags 2.13.4, thiserror 2.0.28, syn 3.0.14 and the wasm-bindgen family 0.2.132. For checks and notebooks:
   wcwidth 0.9.7.
 
+### Fixed — 2026-12-31 — no document holds a number that JSON does not have
+
+- Python writes `NaN` and `Infinity`, which no other parser reads. Digests, evidence, certificates and requests refuse such a
+  number now. The output of the commands, the frames of the phase stream, the trace lines of the controller, the audit of a
+  scenario and the report of the online learner say `null` instead; the audit of an empty trajectory held two infinities. The
+  report of the online learner has schema 2.1 for that.
+- The evidence of the vertical growth time keeps the infinity of a stable plant, as version 1 of it defines. A test asks every
+  writer of the package to say what it does with such a number.
+
 ### Fixed — 2026-12-31 — the check of Python constraints reads its own locks
 
 - `python tools/python_dependency_compatibility.py` refused the committed test lock since a package in it has a marker for
