@@ -74,7 +74,9 @@ updates:
       - "rust"
 
   - package-ecosystem: "npm"
-    directory: "/studio-web"
+    directories:
+      - "/studio-web"
+      - "/.github/requirements/pnpm"
     schedule:
       interval: "monthly"
     # pnpm regenerates pnpm-lock.yaml without the mandatory seven-line header.

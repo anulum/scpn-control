@@ -71,9 +71,13 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce  # v7.2.0
         with:
-          node-version: "22.24.0"
+          node-version: "26.15.1"
       - name: Enable pnpm
-        run: corepack enable && corepack prepare pnpm@12.31.0 --activate
+        # The lock holds the SHA-512 of pnpm and of its program for each system.
+        working-directory: .
+        run: |
+          npm ci --prefix .github/requirements/pnpm
+          echo "$GITHUB_WORKSPACE/.github/requirements/pnpm/node_modules/.bin" >> "$GITHUB_PATH"
       # Fails on every advisory in the committed lock, except one named by an
       # owner-granted, at most seven-day, development-only exception in
       # .github/npm-audit-exceptions.json (tools/pnpm_audit_gate.py).

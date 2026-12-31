@@ -15,6 +15,13 @@
 - Every crate has `rust-version = "1.94.0"`, the first release with `f64::consts::GOLDEN_RATIO`. CI checks the workspace with
   exactly that compiler besides the pinned 1.101.0. The locked dependencies alone would build with 1.89.
 
+### Changed — 2026-12-31 — the web client is built with Node 26
+
+- `studio-web` and the five jobs that use it take Node 26.15.1 in place of 22.24.0. Node 26 brings no corepack; the jobs
+  install pnpm from a lock in `.github/requirements/pnpm`, which holds the digest that `package.json` names. A test holds
+  the releases and the digest of all places together.
+- markdown-it 14.5.0 repairs GHSA-h3w3-h3f6-6jhg. Only the generator of the API pages uses it.
+
 ### Fixed — 2026-12-31 — the check of Python constraints reads its own locks
 
 - `python tools/python_dependency_compatibility.py` refused the committed test lock since a package in it has a marker for

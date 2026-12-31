@@ -31,13 +31,14 @@ from tools.docstring_debt_ledger import read_owner_ledger
 from tools.source_quality_scope import select_changed_files
 
 ROOT = Path(__file__).resolve().parents[1]
-_TOOL_VERSIONS = {"node": "v22.24.0", "pnpm": "12.31.0"}
+#: The releases of Node and pnpm that the checks are qualified with.
+TOOL_VERSIONS = {"node": "v26.15.1", "pnpm": "12.31.0"}
 _CONFIGURATION = {
     "eslint.config.mjs": "196bfc4c6e6a6daaf75cddabdd306bf763e1daab4757b4829052afe9a30665f3",
     "tsconfig.json": "974ccb2c633c405c0de9ea42d26e39f7de1d172b8f0edc1eeb2f4936bd556781",
     "vitest.config.ts": "b913a0746048b3da8eb003d3fbcd2ed8b1052a193253be7aafa8142219e3218f",
-    "package.json": "afbaf66bf1553f07a5f1e837e28d085e1af7e63a5c7987d6d6fbe9b779b64651",
-    "pnpm-lock.yaml": "58055d75a737bca539ecd29c76ed1665cff7a0b4e11fc85585ae0cdea91e5763",
+    "package.json": "cd649e37e98ce861a33c5a245d8b4baeea2cec11989eb2ed0cf9b16429c4c706",
+    "pnpm-lock.yaml": "b3e974f69772f75a58d477ae06a2f8a3e1f2a6920d0f18097cd33adbc3f3cd81",
     ".prettierrc.json": "ebe733191f06a29fdd34a4683327d9a36c008ed8da564d8e7def1c700d7463ff",
 }
 _NO_WAIVERS = json.dumps(
@@ -121,7 +122,7 @@ def changed_studio_errors(repo: Path, base_revision: str, *, timeout_s: float = 
     studio = repo / "studio-web"
     try:
         _configuration(studio)
-        for executable, expected in _TOOL_VERSIONS.items():
+        for executable, expected in TOOL_VERSIONS.items():
             argv = [executable, "--version"]
             result = _native(studio, argv, timeout_s)
             if result.returncode or result.stdout.strip() != expected:

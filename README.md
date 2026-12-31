@@ -233,7 +233,7 @@ blocked until the required external artefacts exist.
 | Rust PyO3 exports | 39 |
 | Validation scripts | 275 |
 | Optional extras | 25 |
-| Python test files | 909 |
+| Python test files | 910 |
 | Public documentation pages | 83 |
 | GitHub Actions workflows | 26 |
 

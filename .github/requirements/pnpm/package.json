@@ -1,0 +1,9 @@
+{
+  "name": "scpn-control-pinned-pnpm",
+  "description": "The package manager of the hosted jobs, locked with its digests",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "pnpm": "12.31.0"
+  }
+}

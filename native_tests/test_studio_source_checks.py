@@ -26,7 +26,7 @@ from test_tools.test_source_quality_scope import ROOT, _write
 from test_tools.test_source_quality_scope import git_repo as git_repo
 
 from tools.preflight import GATES, run_gate
-from tools.studio_source_checks import _TOOL_VERSIONS, changed_studio_errors, main
+from tools.studio_source_checks import TOOL_VERSIONS, changed_studio_errors, main
 from tools.studio_source_checks import _native as actual_native
 
 _VALID = "export const value: number = 1;\n"
@@ -202,7 +202,7 @@ def test_native_version_must_match_the_declared_qualified_profile(
 ) -> None:
     """Compare real native version output against an intentionally invalid declaration."""
     repo, base = studio_repo
-    monkeypatch.setitem(_TOOL_VERSIONS, tool, "0.0.0-invalid")
+    monkeypatch.setitem(TOOL_VERSIONS, tool, "0.0.0-invalid")
     with pytest.raises(RuntimeError, match="requires qualified"):
         changed_studio_errors(repo, base)
 
