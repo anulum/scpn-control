@@ -200,3 +200,7 @@ jobs:
           use-github-cache: true
           test: false
           lint: false
+      - name: Check the proofs, with every warning as an error, and their axioms
+        run: bash tools/check_lean_proofs.sh
+      - name: Check that the gate refuses planted faults
+        run: bash tools/check_lean_gate_refusals.sh

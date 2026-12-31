@@ -10,6 +10,13 @@
   bundled review and the assessments keep their bytes.
 - Python 3.14 is supported (`>=3.11.5,<3.15`), and CI runs the tests on it in a lane of its own.
 
+### Added — 2026-12-31 — the Lean proofs are checked for warnings and axioms
+
+- `tools/check_lean_proofs.sh` builds the proofs with every warning as an error and refuses a proof that rests on more than
+  `propext`, `Classical.choice` and `Quot.sound`, a placeholder, a disabled linter and a module without an import. CI ran a
+  plain build before, which passes a warning and a proof by `native_decide`. A second script plants five faults in a copy
+  and checks that each is refused. All present proofs pass.
+
 ### Added — 2026-12-31 — the crates state the oldest Rust that builds them
 
 - Every crate has `rust-version = "1.94.0"`, the first release with `f64::consts::GOLDEN_RATIO`. CI checks the workspace with
