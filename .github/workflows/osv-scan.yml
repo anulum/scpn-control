@@ -62,5 +62,5 @@ jobs:
               *.txt) args+=(--lockfile "requirements.txt:$path") ;;
               *) args+=(--lockfile "$path") ;;
             esac
-          done < <(git ls-files -z -- 'requirements*.txt' 'requirements/*.txt' '*Cargo.lock' '*pnpm-lock.yaml' 'uv.lock')
+          done < <(git ls-files -z -- 'requirements*.txt' 'requirements/*.txt' '*Cargo.lock' '*package-lock.json' '*pnpm-lock.yaml' 'uv.lock')
           "$RUNNER_TEMP/osv-scanner" scan source --config osv-scanner.toml "${args[@]}"

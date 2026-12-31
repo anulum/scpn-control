@@ -219,7 +219,10 @@ def test_committed_lock_inventory_requires_audit_ownership_for_every_lock() -> N
         "uv.lock",
         *[p.relative_to(REPOSITORY_ROOT).as_posix() for p in (REPOSITORY_ROOT / "requirements").glob("ci-*.txt")],
     }
+    scan = (REPOSITORY_ROOT / ".github/workflows/osv-scan.yml").read_text(encoding="utf-8")
+    assert "'*package-lock.json'" in scan
     assert locks <= python_locks | {
+        ".github/requirements/pnpm/package-lock.json",
         "scpn-control-rs/Cargo.lock",
         "scpn-control-rs/fuzz/Cargo.lock",
         "studio-web/pnpm-lock.yaml",
