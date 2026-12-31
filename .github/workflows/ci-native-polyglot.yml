@@ -68,6 +68,11 @@ jobs:
         run: cargo doc --workspace --all-features --no-deps
       - name: Test
         run: cargo test --workspace
+      - name: Check with the oldest supported compiler
+        # The rust-version of the workspace; tests/test_project_metadata.py keeps both in step.
+        run: |
+          rustup toolchain install 1.94.0 --profile minimal --no-self-update
+          cargo +1.94.0 check --workspace --all-targets --locked
 
   # ─── Job 7: Rust-Python interop ───
   rust-python-interop:

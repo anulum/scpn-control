@@ -74,6 +74,19 @@ def test_python_and_spo_dependency_contract_is_bounded_and_locked() -> None:
         assert f'{{lane: linux-{version}, os: ubuntu-24.04, python-version: "{version}"}}' in workflow
 
 
+def test_every_crate_states_the_oldest_compiler_that_ci_checks() -> None:
+    """Each manifest carries the one oldest release, and the Rust job checks with it."""
+    crates = ROOT / "scpn-control-rs"
+    workspace = tomllib.loads((crates / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]
+    oldest = workspace["package"]["rust-version"]
+    for member in workspace["members"]:
+        package = tomllib.loads((crates / member / "Cargo.toml").read_text(encoding="utf-8"))["package"]
+        assert package["rust-version"] == {"workspace": True}, member
+    fuzz = tomllib.loads((crates / "fuzz/Cargo.toml").read_text(encoding="utf-8"))["package"]
+    assert fuzz["rust-version"] == oldest
+    assert f"cargo +{oldest} check --workspace --all-targets --locked" in read_ci_workflow_source()
+
+
 def _write_release_metadata(root: Path, version: str) -> None:
     """Create a minimal metadata tree that satisfies the version-sync guard."""
     (root / "docs").mkdir()

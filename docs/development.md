@@ -252,6 +252,9 @@ ABI, generated-source, coverage and benchmark gates retain their own scope.
 Use the Rust toolchain pinned in `rust-toolchain.toml` and maturin. Rustup
 selects the pinned toolchain automatically inside the repository:
 
+The workspace states the oldest compiler that builds it, `rust-version = "1.94.0"`, and CI
+checks the crates with exactly that release besides the pinned one.
+
 The Rust crates link the system OpenBLAS, so install its development files first, where `pkg-config` can find them (Debian and Ubuntu: `sudo apt-get install libopenblas-dev`).
 
 ```bash

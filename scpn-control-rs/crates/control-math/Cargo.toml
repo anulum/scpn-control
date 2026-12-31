@@ -10,6 +10,7 @@
 name = "control-math"
 version = "0.1.0"
 edition = "2021"
+rust-version.workspace = true
 license = "AGPL-3.0-or-later"
 description = "SCPN Control - Mathematical primitives (LIF neuron, boris pusher, matrix ops)"
 repository = "https://github.com/anulum/scpn-control"

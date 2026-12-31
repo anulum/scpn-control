@@ -10,6 +10,11 @@
   bundled review and the assessments keep their bytes.
 - Python 3.14 is supported (`>=3.11.5,<3.15`), and CI runs the tests on it in a lane of its own.
 
+### Added — 2026-12-31 — the crates state the oldest Rust that builds them
+
+- Every crate has `rust-version = "1.94.0"`, the first release with `f64::consts::GOLDEN_RATIO`. CI checks the workspace with
+  exactly that compiler besides the pinned 1.101.0. The locked dependencies alone would build with 1.89.
+
 ### Fixed — 2026-12-31 — the check of Python constraints reads its own locks
 
 - `python tools/python_dependency_compatibility.py` refused the committed test lock since a package in it has a marker for

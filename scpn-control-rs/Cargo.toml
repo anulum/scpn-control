@@ -17,6 +17,10 @@ members = [
 exclude = ["fuzz"]
 resolver = "2"
 
+[workspace.package]
+# The oldest compiler that builds the workspace: f64::consts::GOLDEN_RATIO is stable from it on.
+rust-version = "1.94.0"
+
 [workspace.dependencies]
 ndarray = { version = "0.17", features = ["serde"] }
 rayon = "1.12"
