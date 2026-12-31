@@ -29,6 +29,11 @@
   the releases and the digest of all places together.
 - markdown-it 14.5.0 repairs GHSA-h3w3-h3f6-6jhg. Only the generator of the API pages uses it.
 
+### Changed — 2026-12-31 — the locks take the releases of 30 and 31 December
+
+- Rust: bitflags 2.13.4, thiserror 2.0.28, syn 3.0.14 and the wasm-bindgen family 0.2.132. For checks and notebooks:
+  wcwidth 0.9.7.
+
 ### Fixed — 2026-12-31 — the check of Python constraints reads its own locks
 
 - `python tools/python_dependency_compatibility.py` refused the committed test lock since a package in it has a marker for

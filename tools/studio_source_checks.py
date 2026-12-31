@@ -38,7 +38,7 @@ _CONFIGURATION = {
     "tsconfig.json": "974ccb2c633c405c0de9ea42d26e39f7de1d172b8f0edc1eeb2f4936bd556781",
     "vitest.config.ts": "b913a0746048b3da8eb003d3fbcd2ed8b1052a193253be7aafa8142219e3218f",
     "package.json": "cd649e37e98ce861a33c5a245d8b4baeea2cec11989eb2ed0cf9b16429c4c706",
-    "pnpm-lock.yaml": "b3e974f69772f75a58d477ae06a2f8a3e1f2a6920d0f18097cd33adbc3f3cd81",
+    "pnpm-lock.yaml": "bd5a6258ff3eada593eca6ff0e2bd2e006894dfb0cf5b0b817cd7a85486339f7",
     ".prettierrc.json": "ebe733191f06a29fdd34a4683327d9a36c008ed8da564d8e7def1c700d7463ff",
 }
 _NO_WAIVERS = json.dumps(
