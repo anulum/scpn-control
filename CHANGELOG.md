@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Fixed — 2027-01-01 — a file that cannot be looked at is not reported as absent
+
+- Since Python 3.14 `Path.is_file` and `Path.exists` say `False` for a file in a folder without access. The guard of the public
+  files passed over such a file, and the plan and the training of the neural equilibrium stated that no dataset exists on this
+  host. They refuse now, on every Python version. The inventory of a MAST pilot left out a folder without access on all of them.
+- The tests of a JSON text that is nested too deeply use 500 000 levels. Python 3.14 reads 131 000 with the stack of a hosted
+  runner, so the former 10 000 and 20 000 levels were no error there.
+
 ### Fixed — 2027-01-01 — the manifest of the studio states the package as it is
 
 - It said that the studio builds on `scpn-studio-platform` `>=0.1,<0.9` and is version 0.23.0. It states the range of the extra

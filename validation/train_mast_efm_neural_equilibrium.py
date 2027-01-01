@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — MAST EFM neural-equilibrium trainer
@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import argparse
 import shlex
+import stat
 import sys
 from collections.abc import Sequence
 from pathlib import Path
@@ -146,8 +147,12 @@ def build_training_report(inputs: TrainingInputs) -> dict[str, Any]:
     _validate_reports(dataset_report, campaign_plan)
     try:
         inputs.dataset_path.resolve()
-        dataset_exists = inputs.dataset_path.is_file()
-        if not dataset_exists and (inputs.dataset_path.exists() or inputs.dataset_path.is_symlink()):
+        try:
+            # Not is_file(): since Python 3.14 it says False for a file that it cannot look at.
+            present, dataset_exists = True, stat.S_ISREG(inputs.dataset_path.stat().st_mode)
+        except (FileNotFoundError, NotADirectoryError):
+            present, dataset_exists = inputs.dataset_path.is_symlink(), False
+        if present and not dataset_exists:
             raise ValueError("selected dataset_path must be a regular file when present")
     except (OSError, ValueError, RuntimeError) as exc:
         raise ValueError(f"cannot inspect selected training dataset: {exc}") from exc

@@ -4062,10 +4062,10 @@
       "condition": "os.name == \"nt\"",
       "execution_lane": "python-shard: windows-2025 / Python 3.12",
       "external_dependency": "Windows runtime",
-      "id": "covexc-3aa31806d34984db",
+      "id": "covexc-267faa91b30008e0",
       "kind": "pytest-skipif",
       "last_review": "2026-11-18",
-      "line": 637,
+      "line": 635,
       "owner": "tests/real_data_manifest",
       "path": "tests/test_real_data_manifest.py",
       "reason": "Windows has a root per drive, so no path is relative to a single filesystem root",
@@ -4914,7 +4914,7 @@
     }
   ],
   "entry_count": 327,
-  "entry_sha256": "16e168c493ddb3cc97f179ed470624e12265ab6342237882a92a49c4c11e3e0d",
+  "entry_sha256": "ab701192982549507c6bfd3e641590027d84a31793c40c55c2738009585c6279",
   "generated_from": [
     "src/scpn_control/**/*.py",
     "tests/**/*.py",

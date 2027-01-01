@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — CLI validate manifest / data-manifest / traceability tests
@@ -15,6 +15,7 @@ from pathlib import Path
 
 import pytest
 from click.testing import CliRunner
+from deep_json_text import DEEP_JSON
 
 from scpn_control.cli import main
 
@@ -328,10 +329,7 @@ def test_validate_physics_traceability_text_reports_errors(runner: CliRunner, tm
 @pytest.mark.parametrize("kind", ["json", "utf8", "decoder-depth"])
 def test_actual_registered_manifest_cli_reports_decode_refusal(runner: CliRunner, tmp_path: Path, kind: str) -> None:
     """The registered command translates actual JSON/UTF-8/depth errors into FAIL."""
-    depth = 10_000
-    contents = b"\xff" if kind == "utf8" else b"{"
-    if kind == "decoder-depth":
-        contents = b"[" * depth + b"]" * depth
+    contents = {"utf8": b"\xff", "json": b"{", "decoder-depth": DEEP_JSON}[kind]
     path = tmp_path / "m.json"
     path.write_bytes(contents)
     result = runner.invoke(main, ["validate-manifest", str(path), "--json-out"])

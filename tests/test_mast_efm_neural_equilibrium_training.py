@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — MAST EFM neural-equilibrium training tests
@@ -24,6 +24,7 @@ from zipfile import ZipFile
 
 import numpy as np
 import pytest
+from deep_json_text import DEEP_JSON
 from mast_efm_zarr_fixtures import dataset_from_reference, write_zarr
 
 from validation.audit_mast_efm_feature_provenance import build_audit
@@ -487,7 +488,7 @@ def test_public_training_controls_refuse_coercion(
         b'{"x":Infinity}',
         b'{"x":1e9999}',
         b'{"a":{"x":1,"x":2}}',
-        b"[" * 10000 + b"0" + b"]" * 10000,
+        DEEP_JSON,
     ],
 )
 def test_public_training_plan_reader_refuses_actual_decoder_errors(
@@ -531,6 +532,21 @@ def test_public_training_reports_actual_path_and_absence_refusals(canonical_inpu
     with pytest.raises((ValueError, FileNotFoundError)):
         build_training_report(inputs)
     assert not inputs.weights_out.exists()
+
+
+def test_a_dataset_that_cannot_be_looked_at_is_not_reported_as_absent(
+    canonical_inputs: TrainingInputs, tmp_path: Path
+) -> None:
+    """A dry run without tensors is allowed, one that only cannot see them is not."""
+    folder = tmp_path / "without access"
+    folder.mkdir()
+    (folder / "dataset.npz").write_bytes(b"payload")
+    folder.chmod(0)
+    try:
+        with pytest.raises(ValueError, match="cannot inspect selected training dataset"):
+            build_training_report(replace(canonical_inputs, dataset_path=folder / "dataset.npz"))
+    finally:
+        folder.chmod(0o700)
 
 
 @pytest.mark.parametrize(

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Real Data Manifest Tests
@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any, cast
 
 import pytest
+from deep_json_text import DEEP_JSON
 
 from scpn_control.core.real_data_manifest import (
     DataSourceManifest,
@@ -547,10 +548,7 @@ def test_public_loader_allows_finite_unknown_json_metadata(tmp_path: Path) -> No
 @pytest.mark.parametrize("kind", ["utf8", "json", "decoder-depth"])
 def test_public_loader_translates_decode_failures(tmp_path: Path, kind: str) -> None:
     """Malformed UTF-8/JSON and decoder-depth errors use the public manifest error."""
-    depth = 10_000
-    contents = b"\xff" if kind == "utf8" else b"{"
-    if kind == "decoder-depth":
-        contents = b"[" * depth + b"]" * depth
+    contents = {"utf8": b"\xff", "json": b"{", "decoder-depth": DEEP_JSON}[kind]
     path = tmp_path / "m.json"
     path.write_bytes(contents)
     with pytest.raises(RealDataManifestError, match="cannot load manifest"):

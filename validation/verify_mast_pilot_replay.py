@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Exact-object FAIR-MAST pilot replay gate
@@ -23,6 +23,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import stat
 import sys
 import tempfile
 from collections.abc import Callable, Mapping, Sequence
@@ -151,17 +153,29 @@ def _hash_file_once(path: Path) -> tuple[str, int]:
 
 
 def _native_object_inventory(object_root: Path, *, shot_id: int) -> set[str]:
-    """List every file under the shot's Zarr root, refusing symbolic links."""
+    """List every file under the shot's Zarr root, refusing symbolic links.
+
+    A folder or a file that cannot be looked at ends the inventory with an error.
+    ``Path.rglob`` passes over such a folder, and ``Path.is_file`` says ``False`` for
+    such a file since Python 3.14, so an object could be left out without a word.
+    """
     shot_root = object_root / "raw" / f"{shot_id}.zarr"
     if not shot_root.is_dir():
         raise MastPilotReplayError("pilot shot root does not resolve to a directory")
     inventory: set[str] = set()
+
+    def refuse(error: OSError) -> None:
+        """Raise what ``os.walk`` would pass over."""
+        raise error
+
     try:
-        for path in shot_root.rglob("*"):
-            if path.is_symlink():
-                raise MastPilotReplayError(f"pilot object tree contains a symbolic link: {path}")
-            if path.is_file():
-                inventory.add(path.relative_to(object_root).as_posix())
+        for folder, folders, files in os.walk(shot_root, onerror=refuse):
+            for name in (*folders, *files):
+                path = Path(folder, name)
+                if path.is_symlink():
+                    raise MastPilotReplayError(f"pilot object tree contains a symbolic link: {path}")
+                if stat.S_ISREG(path.stat().st_mode):
+                    inventory.add(path.relative_to(object_root).as_posix())
     except OSError as exc:
         raise MastPilotReplayError(f"cannot inventory pilot object tree: {exc}") from exc
     return inventory

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Neural-equilibrium campaign-plan tests
@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from deep_json_text import DEEP_JSON
 
 from validation.build_mast_efm_neural_equilibrium_dataset import DATASET_SCHEMA
 from validation.plan_neural_equilibrium_training_campaign import (
@@ -279,7 +280,7 @@ def test_public_plan_refuses_incomplete_ragged_policy(campaign_inputs: CampaignI
         b'{"x":Infinity}',
         b'{"x":1e9999}',
         b'{"x":{"a":1,"a":2}}',
-        b"[" * 10000 + b"0" + b"]" * 10000,
+        DEEP_JSON,
     ],
 )
 def test_public_plan_reports_real_json_decode_refusals(campaign_inputs: CampaignInputs, raw: bytes) -> None:
@@ -392,6 +393,19 @@ def test_public_plan_storage_attestation_cannot_hide_local_refusals(campaign_inp
                 verified_storage_payload=True,
             )
         )
+
+
+def test_a_payload_that_cannot_be_looked_at_is_not_reported_as_absent(campaign_inputs: CampaignInputs) -> None:
+    """A folder without access hides the payload; the plan must not state that none exists on this host."""
+    folder = campaign_inputs.storage_root / "processed/neural_equilibrium"
+    folder.mkdir(parents=True)
+    (folder / "mast_efm_supervised_dataset.npz").write_bytes(b"payload")
+    folder.chmod(0)
+    try:
+        with pytest.raises(CampaignPlanError, match="cannot verify storage payload"):
+            build_plan(campaign_inputs)
+    finally:
+        folder.chmod(0o700)
 
 
 def test_public_plan_attestation_is_explicit_and_shell_arguments_are_quoted(campaign_inputs: CampaignInputs) -> None:

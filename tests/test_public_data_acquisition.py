@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Public Data Acquisition Manifest Tests
@@ -21,6 +21,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, cast
 
 import pytest
+from deep_json_text import DEEP_JSON
 
 from validation.validate_public_data_acquisition import (
     SCHEMA_VERSION,
@@ -339,7 +340,7 @@ def test_public_containment_refusals_use_real_symlinks(tmp_path: Path, kind: str
 def test_public_json_decoder_refusals(tmp_path: Path, kind: str) -> None:
     """Malformed and deep/nonfinite real JSON files raise the authored loader error."""
     path = _write_manifest(tmp_path)
-    content = {"utf8": b"\xff", "json": b"{", "depth": b"[" * 10_000 + b"]" * 10_000, "array": b"[]"}.get(kind)
+    content = {"utf8": b"\xff", "json": b"{", "depth": DEEP_JSON, "array": b"[]"}.get(kind)
     if content is None:
         token = "NaN" if kind == "nonfinite" else "1e9999"
         content = (path.read_text()[:-1] + ', "extra": {"value": ' + token + "}}").encode()

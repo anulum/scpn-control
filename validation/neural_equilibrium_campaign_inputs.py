@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Campaign metadata and local storage custody
@@ -19,6 +19,7 @@ import hashlib
 import json
 import math
 import re
+import stat
 from pathlib import Path, PureWindowsPath
 from typing import Any
 
@@ -199,9 +200,13 @@ def inspect_storage_payload(
         absolute = root / relative
         for field in ("dataset_path", "candidate_report"):
             (root / report[field]).resolve().relative_to(root)
-        exists = absolute.exists() or absolute.is_symlink()
+        try:
+            # Not exists(): since Python 3.14 it says False for a file that it cannot look at.
+            exists, regular = True, stat.S_ISREG(absolute.stat().st_mode)
+        except (FileNotFoundError, NotADirectoryError):
+            exists, regular = absolute.is_symlink(), False
         if exists:
-            if not absolute.is_file():
+            if not regular:
                 raise CampaignPlanError("selected storage payload must be a regular file")
             digest = hashlib.sha256()
             with absolute.open("rb") as handle:

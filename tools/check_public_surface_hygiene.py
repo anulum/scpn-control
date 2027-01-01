@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Public-surface claim hygiene guard.
@@ -30,6 +30,7 @@ import argparse
 import errno
 import os
 import re
+import stat
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
@@ -406,10 +407,13 @@ def iter_scanned_files(repo: Path) -> Iterable[Path]:
         if not _is_scanned_path(tracked_path):
             continue
         try:
-            is_file = candidate.is_file()
+            # Not is_file(): since Python 3.14 it says False for a file that it cannot look at.
+            mode = candidate.stat().st_mode
         except OSError as exc:
+            if exc.errno in {errno.ENOENT, errno.ENOTDIR, errno.ELOOP}:
+                continue
             raise PublicSurfaceScanError("could not inspect tracked public path") from exc
-        if is_file:
+        if stat.S_ISREG(mode):
             yield candidate
 
 

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Persisted current-drive reference inspection contracts
@@ -26,6 +26,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from deep_json_text import DEEP_JSON
 
 from validation import validate_current_drive_reference as reference
 
@@ -166,11 +167,7 @@ def test_invalid_metric_scalars_are_refused(
         b'{"metadata":',
         b'{"metadata":' + b"9" * 5000 + b"}",
         pytest.param(
-            b'{"metadata":'
-            + b"[" * max(20000, sys.getrecursionlimit() + 100)
-            + b"0"
-            + b"]" * max(20000, sys.getrecursionlimit() + 100)
-            + b"}",
+            b'{"metadata":' + DEEP_JSON + b"}",
             id="decoder-depth-limit",
         ),
     ],

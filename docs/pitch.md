@@ -133,7 +133,7 @@ The architecture *could* support future integration, but:
 
 ```text
 287 Python control/physics modules | 5 Rust crates / 68 Rust source files
-911 Python test files | 26 GitHub Actions workflows
+912 Python test files | 26 GitHub Actions workflows
 ```
 
 ```text

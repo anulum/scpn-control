@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Exact-object FAIR-MAST pilot replay tests
@@ -35,7 +35,10 @@ _SHOT_ID = 27707
 
 
 class _FakeVar:
+    """A variable of a group: values, dimensions and units."""
+
     def __init__(self, values: NDArray[np.float64], *, dims: tuple[str, ...], units: str | None) -> None:
+        """Hold the values; without units the attribute is absent."""
         self.values = values
         self.dims = dims
         self.attrs = {"units": units} if units is not None else {}
@@ -43,18 +46,24 @@ class _FakeVar:
 
 
 class _FakeDataset:
+    """A group of the pilot with its variables."""
+
     def __init__(self, variables: Mapping[str, _FakeVar]) -> None:
+        """Hold the variables by name."""
         self.variables = dict(variables)
         self.closed = False
 
     def __getitem__(self, key: str) -> _FakeVar:
+        """Return a variable by its name."""
         return self.variables[key]
 
     def close(self) -> None:
+        """Note that the reader closed the group."""
         self.closed = True
 
 
 def _fake_groups() -> dict[str, _FakeDataset]:
+    """Return the groups of one short shot with aligned time bases."""
     time = np.linspace(0.0, 0.02, 21, dtype=np.float64)
     time_mirnov = np.linspace(0.0, 0.02, 201, dtype=np.float64)
     time_saddle = np.linspace(0.0, 0.02, 101, dtype=np.float64)
@@ -91,6 +100,7 @@ def _fake_groups() -> dict[str, _FakeDataset]:
 
 
 def _write_fixture(tmp_path: Path) -> tuple[Path, Path, str, str]:
+    """Write the objects of the shot and the provenance that pins them."""
     object_root = tmp_path / "disruption_shots"
     objects = {
         "raw/27707.zarr/summary/zarr.json": b'{"zarr_format":3,"node_type":"group"}',
@@ -137,7 +147,10 @@ def _write_fixture(tmp_path: Path) -> tuple[Path, Path, str, str]:
 
 
 def _opener(groups: Mapping[str, _FakeDataset]) -> Any:
+    """Return a reader that finds a group by the name of its folder."""
+
     def open_group(path: Path) -> _FakeDataset:
+        """Return the group of that folder."""
         return groups[path.name]
 
     return open_group
@@ -241,6 +254,7 @@ def test_pilot_replay_detects_native_object_change_during_read(tmp_path: Path) -
     changed = False
 
     def mutating_opener(path: Path) -> _FakeDataset:
+        """Replace an object after it was pinned, then return the group."""
         nonlocal changed
         if not changed:
             changed = True
@@ -410,17 +424,19 @@ def test_runtime_source_digest_fails_without_a_module_path(monkeypatch: pytest.M
         replay._runtime_source_sha256()
 
 
-def test_native_inventory_normalises_io_errors(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    """Filesystem traversal errors remain inside the replay error contract."""
-    shot_root = tmp_path / "raw" / f"{_SHOT_ID}.zarr"
-    shot_root.mkdir(parents=True)
-
-    def broken_rglob(_path: Path, _pattern: str) -> list[Path]:
-        raise OSError("inventory-failed")
-
-    monkeypatch.setattr(Path, "rglob", broken_rglob)
-    with pytest.raises(MastPilotReplayError, match="cannot inventory.*inventory-failed"):
-        replay._native_object_inventory(tmp_path, shot_id=_SHOT_ID)
+@pytest.mark.parametrize("mode", [0o000, 0o400])
+def test_an_object_that_cannot_be_looked_at_ends_the_inventory(tmp_path: Path, mode: int) -> None:
+    """Without access to a folder, or to the files it lists, the inventory would be short and look complete."""
+    folder = tmp_path / "raw" / f"{_SHOT_ID}.zarr" / "group"
+    folder.mkdir(parents=True)
+    (folder / "object").write_bytes(b"data")
+    assert replay._native_object_inventory(tmp_path, shot_id=_SHOT_ID) == {f"raw/{_SHOT_ID}.zarr/group/object"}
+    folder.chmod(mode)
+    try:
+        with pytest.raises(MastPilotReplayError, match="cannot inventory pilot object tree"):
+            replay._native_object_inventory(tmp_path, shot_id=_SHOT_ID)
+    finally:
+        folder.chmod(0o700)
 
 
 def test_group_directory_and_nonclosable_dataset_paths(tmp_path: Path) -> None:
@@ -438,10 +454,14 @@ def test_group_directory_and_nonclosable_dataset_paths(tmp_path: Path) -> None:
     groups = _fake_groups()
 
     class _NoCloseDataset:
+        """A group whose reader has nothing to close."""
+
         def __init__(self, dataset: _FakeDataset) -> None:
+            """Take over the variables of a group."""
             self.variables = dataset.variables
 
         def __getitem__(self, key: str) -> _FakeVar:
+            """Return a variable by its name."""
             return self.variables[key]
 
     arrays, _metadata, missing = replay._read_selected_arrays(
@@ -466,6 +486,7 @@ def test_impossible_alignment_and_post_pin_states_are_rejected(tmp_path: Path, m
     call_count = 0
 
     def changed_pin(*args: Any, **kwargs: Any) -> replay.PilotObjectPin:
+        """Return another pin at the second check."""
         nonlocal call_count
         call_count += 1
         pin = real_verify(*args, **kwargs)
@@ -496,6 +517,7 @@ def test_impossible_alignment_and_post_pin_states_are_rejected(tmp_path: Path, m
     real_alignment = verify_real_object_alignment
 
     def missing_mask(*args: Any, **kwargs: Any) -> dict[str, Any]:
+        """Leave the digest of one mask out of the report."""
         report = real_alignment(*args, **kwargs)
         channel = next(item for item in report["channels"] if item["status"] == "aligned_with_validity_mask")
         channel["valid_mask_sha256"] = None
@@ -546,6 +568,7 @@ def test_pilot_replay_normalises_group_open_and_missing_saddle_failures(tmp_path
     provenance, object_root, provenance_sha, aggregate = _write_fixture(tmp_path)
 
     def broken_opener(_path: Path) -> None:
+        """Fail as a damaged store does."""
         raise RuntimeError("broken-zarr")
 
     with pytest.raises(MastPilotReplayError, match="cannot open preserved pilot group"):
@@ -575,7 +598,10 @@ def test_local_group_opener_and_cli_output(tmp_path: Path, monkeypatch: pytest.M
     seen: dict[str, Any] = {}
 
     class _FakeXarrayModule(types.ModuleType):
+        """A module in place of xarray that notes how it is called."""
+
         def open_zarr(self, path: Path, *, consolidated: bool) -> str:
+            """Note the path and the option."""
             seen.update(path=path, consolidated=consolidated)
             return "dataset"
 

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Coverage exception policy.
@@ -9,7 +9,7 @@
 schema = "scpn-control.coverage-exception-policy.v1"
 last_review = "2026-11-18"
 expected_total = 327
-expected_sha256 = "16e168c493ddb3cc97f179ed470624e12265ab6342237882a92a49c4c11e3e0d"
+expected_sha256 = "ab701192982549507c6bfd3e641590027d84a31793c40c55c2738009585c6279"
 
 [[rules]]
 id = "spo-installation-boundary"

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Python release metadata transport contracts.
@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import pytest
+from deep_json_text import DEEP_JSON
 from dependency_metadata_server import metadata_service, release_metadata
 
 from tools.python_dependency_metadata import MAX_METADATA_BYTES, DependencyMetadataError, read_python_constraint
@@ -30,7 +31,7 @@ def test_metadata_binds_normalised_release_through_actual_http(constraint: str |
         (b" " * (MAX_METADATA_BYTES + 1), "exceeds"),
         (b"\xff", "UTF-8"),
         (b"{", "JSON"),
-        (b"[" * 20000 + b"0" + b"]" * 20000, "JSON"),
+        (DEEP_JSON, "JSON"),
         (b'{"integer":' + b"9" * 5000 + b"}", "JSON"),
         (b"[]", "info object"),
         (b'{"info": []}', "info object"),

@@ -31,8 +31,8 @@
     ]
   },
   "copyright": {
-    "code": "© Code 2020–2026 Miroslav Šotek. All rights reserved.",
-    "concepts": "© Concepts 1996–2026 Miroslav Šotek. All rights reserved.",
+    "code": "© Code 2020–2027 Miroslav Šotek. All rights reserved.",
+    "concepts": "© Concepts 1996–2027 Miroslav Šotek. All rights reserved.",
     "contact": "www.anulum.li | protoscience@anulum.li",
     "orcid": "0009-0009-3560-0851"
   },
@@ -42,7 +42,7 @@
     "public_class_count": 601,
     "public_markdown_count": 83,
     "pyo3_export_count": 39,
-    "python_test_file_count": 911,
+    "python_test_file_count": 912,
     "rust_source_file_count": 68,
     "source_module_count": 287,
     "validation_script_count": 275,
@@ -1249,6 +1249,7 @@
       "tests/child_coverage.py",
       "tests/conftest.py",
       "tests/current_drive_declaration_fixtures.py",
+      "tests/deep_json_text.py",
       "tests/dependency_metadata_server.py",
       "tests/differentiable_latency_observation.py",
       "tests/e2e_latency_observation.py",

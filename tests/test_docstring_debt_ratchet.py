@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — tests for the docstring debt ratchet.
@@ -24,6 +24,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from deep_json_text import DEEP_JSON
 
 from tools import check_docstring_debt as gate
 from tools import preflight
@@ -355,7 +356,7 @@ def test_public_measure_refuses_corrupted_real_ruff_response(
         elif fault == "integer":
             result.stdout = "[" + "9" * 5000 + "]"
         else:
-            result.stdout = "[" * 20000 + "0" + "]" * 20000
+            result.stdout = DEEP_JSON.decode()
         return result
 
     monkeypatch.setattr(subprocess, "run", capture_with_fault)
