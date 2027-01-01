@@ -396,7 +396,10 @@ def test_public_plan_storage_attestation_cannot_hide_local_refusals(campaign_inp
 
 
 def test_a_payload_that_cannot_be_looked_at_is_not_reported_as_absent(campaign_inputs: CampaignInputs) -> None:
-    """A folder without access hides the payload; the plan must not state that none exists on this host."""
+    """A folder without access hides the payload; the plan must not state that none exists on this host.
+
+    Windows keeps the access whatever the permission bits say, and then refuses the wrong bytes.
+    """
     folder = campaign_inputs.storage_root / "processed/neural_equilibrium"
     folder.mkdir(parents=True)
     (folder / "mast_efm_supervised_dataset.npz").write_bytes(b"payload")

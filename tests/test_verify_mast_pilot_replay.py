@@ -425,18 +425,24 @@ def test_runtime_source_digest_fails_without_a_module_path(monkeypatch: pytest.M
 
 
 @pytest.mark.parametrize("mode", [0o000, 0o400])
-def test_an_object_that_cannot_be_looked_at_ends_the_inventory(tmp_path: Path, mode: int) -> None:
-    """Without access to a folder, or to the files it lists, the inventory would be short and look complete."""
+def test_an_inventory_is_complete_or_ends_with_an_error(tmp_path: Path, mode: int) -> None:
+    """Without access to a folder, or to the files it lists, the inventory would be short and look complete.
+
+    Windows keeps the access whatever the permission bits say, and then lists the object.
+    """
     folder = tmp_path / "raw" / f"{_SHOT_ID}.zarr" / "group"
     folder.mkdir(parents=True)
     (folder / "object").write_bytes(b"data")
-    assert replay._native_object_inventory(tmp_path, shot_id=_SHOT_ID) == {f"raw/{_SHOT_ID}.zarr/group/object"}
+    complete = {f"raw/{_SHOT_ID}.zarr/group/object"}
+    assert replay._native_object_inventory(tmp_path, shot_id=_SHOT_ID) == complete
     folder.chmod(mode)
     try:
-        with pytest.raises(MastPilotReplayError, match="cannot inventory pilot object tree"):
-            replay._native_object_inventory(tmp_path, shot_id=_SHOT_ID)
+        found = replay._native_object_inventory(tmp_path, shot_id=_SHOT_ID)
+    except MastPilotReplayError as refusal:
+        found = complete if "cannot inventory pilot object tree" in str(refusal) else set()
     finally:
         folder.chmod(0o700)
+    assert found == complete
 
 
 def test_group_directory_and_nonclosable_dataset_paths(tmp_path: Path) -> None:

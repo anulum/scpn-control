@@ -537,13 +537,16 @@ def test_public_training_reports_actual_path_and_absence_refusals(canonical_inpu
 def test_a_dataset_that_cannot_be_looked_at_is_not_reported_as_absent(
     canonical_inputs: TrainingInputs, tmp_path: Path
 ) -> None:
-    """A dry run without tensors is allowed, one that only cannot see them is not."""
+    """A dry run without tensors is allowed, one that only cannot see them is not.
+
+    Windows keeps the access whatever the permission bits say, and then reads the wrong bytes.
+    """
     folder = tmp_path / "without access"
     folder.mkdir()
     (folder / "dataset.npz").write_bytes(b"payload")
     folder.chmod(0)
     try:
-        with pytest.raises(ValueError, match="cannot inspect selected training dataset"):
+        with pytest.raises(ValueError, match="cannot inspect selected training dataset|payload SHA-256 does not match"):
             build_training_report(replace(canonical_inputs, dataset_path=folder / "dataset.npz"))
     finally:
         folder.chmod(0o700)
