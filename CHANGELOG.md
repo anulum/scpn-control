@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Changed — 2027-01-01 — the studio extra admits SCPN Studio Platform 0.12
+
+- The extra `studio` asks for `scpn-studio-platform>=0.11.3,<0.13`. The tests run with 0.12.0 and `cryptography` 51.0.1, which
+  that release admits.
+
 ### Security — 2026-12-31 — the exception for one advisory in Pillow runs until 5 February
 
 - No repaired release of Pillow exists for GHSA-rr9w-vmjp-9cg9 (13.0.0 is the newest, read today). `pip-audit` and OSV-Scanner

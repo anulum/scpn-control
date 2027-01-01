@@ -4408,7 +4408,7 @@ requires-dist = [
     { name = "scpn-fusion", extras = ["ml"], marker = "extra == 'all'", specifier = ">=4.1,<5.0" },
     { name = "scpn-fusion", extras = ["ml"], marker = "extra == 'fusion'", specifier = ">=4.1,<5.0" },
     { name = "scpn-phase-orchestrator", specifier = ">=2.0.0,<3" },
-    { name = "scpn-studio-platform", marker = "python_full_version >= '3.12' and extra == 'studio'", specifier = ">=0.11.3,<0.12" },
+    { name = "scpn-studio-platform", marker = "python_full_version >= '3.12' and extra == 'studio'", specifier = ">=0.11.3,<0.13" },
     { name = "stable-baselines3", marker = "extra == 'all'", specifier = ">=2.8" },
     { name = "stable-baselines3", marker = "extra == 'dev'", specifier = ">=2.8" },
     { name = "stable-baselines3", marker = "extra == 'rl'", specifier = ">=2.8" },
@@ -4484,15 +4484,15 @@ wheels = [
 
 [[package]]
 name = "scpn-studio-platform"
-version = "0.11.4"
+version = "0.12.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "cryptography" },
     { name = "jsonschema" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/f6/ef/62a522c03990c3a78df8e96511311ccf8f66c81e4d0bbe5d0a993319652f/scpn_studio_platform-0.11.4.tar.gz", hash = "sha256:507c1c139f8fe509b0d8ba80b8af699bb5a29a969953c941f7ee825c2e46a589", size = 278419, upload-time = "2026-12-05T02:10:45.985Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/47/bf/fd98761e4a5b11ff0d05bc762d80c5587cd74d0fa94490734efc4294920b/scpn_studio_platform-0.12.0.tar.gz", hash = "sha256:33c4ddc5c0347537844bc41231c9a55caffc965d19a5aad08fde685ba36054ba", size = 373356, upload-time = "2027-01-01T04:38:26.196Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/84/9d/c88c344d41109e14c5d6cd254fb10b9a0a4c7e0201275d935fb684002785/scpn_studio_platform-0.11.4-py3-none-any.whl", hash = "sha256:c351bcc6d292e2e9a6fbe85bd5c7b9de617f765b6bdbefc8d2b57d40c3f560ee", size = 223797, upload-time = "2026-12-05T02:10:44.708Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/ef/580eec41c79726d4792928d34f357eeda452b2f69dc65157e52d5704267e/scpn_studio_platform-0.12.0-py3-none-any.whl", hash = "sha256:ac522b36839421eeeba7e6e2714e92b0cf78b5699cf082c2442ea615c0710970", size = 290209, upload-time = "2027-01-01T04:38:24.985Z" },
 ]
 
 [[package]]
