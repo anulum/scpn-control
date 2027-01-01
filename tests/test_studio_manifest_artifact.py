@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — studio schema-A manifest artifact drift guard
@@ -26,10 +26,13 @@ import pydoc
 import re
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 import pytest
 from _pytest.capture import CaptureFixture
+from packaging.requirements import Requirement
+from packaging.specifiers import SpecifierSet
 
 pytest.importorskip("scpn_studio_platform")
 
@@ -120,6 +123,16 @@ def test_artifact_is_schema_a_well_formed() -> None:
     assert ui_module["remote_entry"] == "https://anulum.github.io/scpn-control/studios/scpn-control/remoteEntry.js"
     assert ui_module["exposes"] == ["./Panel"]
     assert ui_module["federation"] == "module-federation-2"
+
+
+def test_the_manifest_states_the_range_and_the_version_of_the_package() -> None:
+    """A host reads both from the manifest, and pip reads them from the package."""
+    project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
+    (requirement,) = (Requirement(text) for text in project["optional-dependencies"]["studio"])
+    assert SpecifierSet(manifest_module.PLATFORM_SDK_RANGE) == requirement.specifier
+    committed = json.loads(_ARTIFACT.read_text(encoding="utf-8"))
+    assert committed["platform_sdk"] == manifest_module.PLATFORM_SDK_RANGE
+    assert committed["studio_version"] == project["version"]
 
 
 def test_manifest_ui_module_matches_studio_federation_contract() -> None:

@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: AGPL-3.0-or-later
 # Commercial license available
-# © Concepts 1996–2026 Miroslav Šotek. All rights reserved.
-# © Code 2020–2026 Miroslav Šotek. All rights reserved.
+# © Concepts 1996–2027 Miroslav Šotek. All rights reserved.
+# © Code 2020–2027 Miroslav Šotek. All rights reserved.
 # ORCID: 0009-0009-3560-0851
 # Contact: www.anulum.li | protoscience@anulum.li
 # SCPN Control — Studio capability manifest.
@@ -49,8 +49,8 @@ def _resolve_studio_version() -> str:
 STUDIO_VERSION = _resolve_studio_version()
 """The CONTROL studio version this manifest stamps (the installed package version)."""
 
-PLATFORM_SDK_RANGE = ">=0.1,<0.9"
-"""The platform SDK SemVer range the studio builds on (matches the ``studio`` extra)."""
+PLATFORM_SDK_RANGE = ">=0.11.3,<0.13"
+"""The platform SDK SemVer range the studio builds on, the one of the ``studio`` extra."""
 
 PROTOCOL_VERSION = "1"
 """The SYNAPSE wire protocol version the studio pins."""

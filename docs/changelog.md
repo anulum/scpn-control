@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Fixed — 2027-01-01 — the manifest of the studio states the package as it is
+
+- It said that the studio builds on `scpn-studio-platform` `>=0.1,<0.9` and is version 0.23.0. It states the range of the extra
+  `studio` and the version of the package now, and a test compares them.
+
 ### Changed — 2027-01-01 — the studio extra admits SCPN Studio Platform 0.12
 
 - The extra `studio` asks for `scpn-studio-platform>=0.11.3,<0.13`. The tests run with 0.12.0 and `cryptography` 51.0.1, which
